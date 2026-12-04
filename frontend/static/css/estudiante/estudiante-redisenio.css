@@ -1,0 +1,1351 @@
+/* ==========================================================
+   BIBLIOTECA INTELIGENTE UNAMBA
+   Rediseño compartido del panel del estudiante.
+   Se carga DESPUÉS de estudiante.css para conservar los
+   estilos y funciones particulares de cada sección.
+   ========================================================== */
+
+:root {
+  --student-navy: #082b4c;
+  --student-navy-deep: #061f3b;
+  --student-blue: #174c75;
+  --student-gold: #e3ad2f;
+  --student-gold-soft: #f8edcf;
+  --student-paper: #fffdf8;
+  --student-background: #f5f0e5;
+  --student-border: #e9e1d2;
+  --student-text: #18334d;
+  --student-muted: #78818a;
+  --student-shadow: 0 5px 18px rgba(30, 45, 60, .07);
+}
+
+/* BASE GENERAL */
+.pagina-estudiante {
+  min-height: 100vh;
+  width: 100%;
+  margin: 0;
+  color: var(--student-text);
+  background-color: var(--student-background);
+  background-image:
+    linear-gradient(
+      rgba(247, 243, 233, .94),
+      rgba(247, 243, 233, .95)
+    ),
+    url("../../img/campus/aaa.png");
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.pagina-estudiante *,
+.pagina-estudiante *::before,
+.pagina-estudiante *::after {
+  box-sizing: border-box;
+}
+
+.pagina-estudiante a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* CABECERA */
+.pagina-estudiante .student-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  background: rgba(255, 253, 249, .98);
+  border-bottom: 1px solid rgba(220, 208, 185, .8);
+  box-shadow: 0 2px 10px rgba(20, 39, 58, .035);
+}
+
+.pagina-estudiante .student-header-inner {
+  width: min(calc(100% - 48px), 1900px);
+  min-height: 94px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(10px, 1.2vw, 20px);
+}
+
+/* DOS LOGOTIPOS INDEPENDIENTES */
+.pagina-estudiante .student-brand-group {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 15px;
+  min-width: 0;
+}
+
+.pagina-estudiante .student-university-brand,
+.pagina-estudiante .student-library-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  flex: 0 0 auto;
+}
+
+.pagina-estudiante .student-university-brand img {
+  display: block;
+  width: auto;
+  max-width: 205px;
+  height: 57px;
+  object-fit: contain;
+}
+
+.pagina-estudiante .student-library-brand img {
+  display: block;
+  width: auto;
+  max-width: 285px;
+  height: 84px;
+  object-fit: contain;
+}
+
+.pagina-estudiante .student-brand-divider {
+  display: block;
+  width: 1px;
+  height: 56px;
+  background: var(--student-gold);
+  flex: 0 0 1px;
+}
+
+/* NAVEGACIÓN */
+.pagina-estudiante .student-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  flex: 1 1 auto;
+  gap: clamp(10px, 1.3vw, 22px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.pagina-estudiante .student-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 94px;
+  padding: 0 1px;
+  color: #263b50;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 0;
+  background: transparent;
+  transition: color .18s ease;
+}
+
+.pagina-estudiante .student-nav a:hover,
+.pagina-estudiante .student-nav a[aria-current="page"] {
+  color: var(--student-navy);
+}
+
+.pagina-estudiante .student-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 18px;
+  left: 0;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--student-gold);
+}
+
+/* CUENTA DEL ESTUDIANTE */
+.pagina-estudiante .student-account {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.pagina-estudiante .student-notifications {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.pagina-estudiante .student-notifications summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  color: #253b51;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.pagina-estudiante .student-notifications summary::-webkit-details-marker {
+  display: none;
+}
+
+.pagina-estudiante .student-notifications summary b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 20px;
+  color: white;
+  background: #c68c18;
+  font-size: 10px;
+}
+
+.pagina-estudiante .student-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  border-radius: 50%;
+  color: #15513f;
+  background: #e7f0e9;
+  font-size: 15px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.pagina-estudiante .student-logout-form {
+  display: inline-flex;
+  margin: 0;
+}
+
+.pagina-estudiante .student-logout {
+  padding: 8px 0;
+  border: 0;
+  color: #263b50;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pagina-estudiante .student-logout:hover {
+  color: #a47719;
+}
+
+/* PANEL DESPLEGABLE DE AVISOS */
+.pagina-estudiante .notifications-popover {
+  position: absolute;
+  top: calc(100% + 13px);
+  right: -25px;
+  z-index: 120;
+  width: min(360px, calc(100vw - 28px));
+  max-height: 420px;
+  overflow: auto;
+  padding: 17px;
+  border: 1px solid var(--student-border);
+  border-radius: 13px;
+  background: white;
+  box-shadow: 0 14px 38px rgba(16, 37, 58, .16);
+}
+
+.pagina-estudiante .notifications-popover h2 {
+  margin: 0 0 12px;
+  color: var(--student-navy);
+  font-size: 17px;
+}
+
+.pagina-estudiante .notifications-popover .notification {
+  display: grid;
+  gap: 5px;
+  padding: 12px 2px;
+  color: var(--student-text);
+  text-decoration: none;
+  border-bottom: 1px solid #eee9df;
+}
+
+.pagina-estudiante .notifications-popover .notification strong {
+  font-size: 13px;
+}
+
+.pagina-estudiante .notifications-popover .notification span,
+.pagina-estudiante .notifications-popover .notification small,
+.pagina-estudiante .notifications-popover .muted {
+  color: var(--student-muted);
+  font-size: 12px;
+}
+
+.pagina-estudiante .notifications-popover .notification:hover strong {
+  color: #a47719;
+}
+
+/* ÁREA DE CONTENIDO Y FONDO */
+.pagina-estudiante .student-main {
+  position: relative;
+  width: 100vw;
+  max-width: 100vw;
+  min-height: calc(100vh - 150px);
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  padding: 29px 26px 52px;
+  background: transparent;
+}
+
+.pagina-estudiante .student-container {
+  width: min(100%, 1400px);
+  margin: 0 auto;
+}
+
+/* MENSAJES DEL SISTEMA */
+.pagina-estudiante .student-main .messages,
+.pagina-estudiante .student-main .alert {
+  margin-bottom: 18px;
+}
+
+/* PIE DE PÁGINA */
+.pagina-estudiante .student-footer {
+  padding: 19px 26px;
+  color: var(--student-navy);
+  background: var(--student-paper);
+  border-top: 1px solid var(--student-border);
+}
+
+.pagina-estudiante .student-footer-inner {
+  width: min(100%, 1400px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.pagina-estudiante .student-footer strong {
+  display: block;
+  font-size: 13px;
+}
+
+.pagina-estudiante .student-footer span {
+  display: block;
+  margin-top: 4px;
+  color: var(--student-muted);
+  font-size: 11px;
+}
+
+.pagina-estudiante .student-footer a {
+  color: #8d681b;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+/* CLASES COMUNES PARA LAS SECCIONES */
+.pagina-estudiante .student-card {
+  border: 1px solid var(--student-border);
+  border-radius: 15px;
+  background: rgba(255, 253, 248, .97);
+  box-shadow: var(--student-shadow);
+}
+
+.pagina-estudiante .student-page-heading {
+  margin: 0 0 23px;
+}
+
+.pagina-estudiante .student-page-heading h1 {
+  margin: 0 0 7px;
+  color: var(--student-navy);
+  font-size: clamp(24px, 2.3vw, 31px);
+  font-weight: 760;
+  letter-spacing: -.5px;
+}
+
+.pagina-estudiante .student-page-heading p {
+  margin: 0;
+  color: var(--student-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.pagina-estudiante .student-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 28px 0 18px;
+}
+
+.pagina-estudiante .student-section-heading h2 {
+  margin: 7px 0;
+  color: var(--student-navy);
+  font-size: 24px;
+}
+
+.pagina-estudiante .student-section-heading p {
+  margin: 0;
+  color: var(--student-muted);
+  font-size: 13px;
+}
+
+/* TABLAS COMUNES */
+.pagina-estudiante .student-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+}
+
+.pagina-estudiante .student-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.pagina-estudiante .student-table th,
+.pagina-estudiante .student-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--student-border);
+  text-align: left;
+  vertical-align: middle;
+  font-size: 13px;
+}
+
+.pagina-estudiante .student-table th {
+  color: var(--student-navy);
+  background: #f8f3e8;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.pagina-estudiante .student-table tbody tr:hover {
+  background: #fcfaf5;
+}
+
+/* BOTONES COMUNES */
+.pagina-estudiante .student-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 17px;
+  border: 1px solid var(--student-gold);
+  border-radius: 9px;
+  color: var(--student-navy);
+  background: var(--student-gold);
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter .18s ease, transform .18s ease;
+}
+
+.pagina-estudiante .student-button:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.pagina-estudiante .student-button--secondary {
+  border-color: var(--student-navy);
+  color: white;
+  background: var(--student-navy);
+}
+
+.pagina-estudiante .student-button--outline {
+  color: var(--student-navy);
+  background: transparent;
+}
+
+/* FORMULARIOS COMUNES */
+.pagina-estudiante input,
+.pagina-estudiante select,
+.pagina-estudiante textarea {
+  max-width: 100%;
+}
+
+.pagina-estudiante .student-form-control {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #dcd6ca;
+  border-radius: 8px;
+  color: var(--student-text);
+  background: white;
+  font: inherit;
+  font-size: 13px;
+}
+
+.pagina-estudiante .student-form-control:focus {
+  outline: 3px solid rgba(227, 173, 47, .2);
+  border-color: var(--student-gold);
+}
+
+/* RESPONSIVE: TABLET */
+@media (max-width: 1250px) {
+  .pagina-estudiante .student-header-inner {
+    width: min(calc(100% - 34px), 1500px);
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 10px 0 0;
+    row-gap: 4px;
+  }
+
+  .pagina-estudiante .student-brand-group {
+    order: 1;
+  }
+
+  .pagina-estudiante .student-library-brand img {
+    max-width: 225px;
+    height: 66px;
+  }
+
+  .pagina-estudiante .student-university-brand img {
+    max-width: 190px;
+    height: 53px;
+  }
+
+  .pagina-estudiante .student-account {
+    order: 2;
+  }
+
+  .pagina-estudiante .student-nav {
+    order: 3;
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+    gap: clamp(15px, 3vw, 30px);
+  }
+
+  .pagina-estudiante .student-nav a {
+    min-height: 48px;
+  }
+
+  .pagina-estudiante .student-nav a[aria-current="page"]::after {
+    bottom: 3px;
+  }
+}
+
+@media (max-width: 760px) {
+  .pagina-estudiante .student-header-inner {
+    width: calc(100% - 26px);
+  }
+
+  .pagina-estudiante .student-university-brand img {
+    max-width: 145px;
+    height: 43px;
+  }
+
+  .pagina-estudiante .student-library-brand img {
+    max-width: 165px;
+    height: 52px;
+  }
+
+  .pagina-estudiante .student-brand-group {
+    gap: 10px;
+  }
+
+  .pagina-estudiante .student-brand-divider {
+    height: 37px;
+  }
+
+  .pagina-estudiante .student-account {
+    gap: 8px;
+  }
+
+  .pagina-estudiante .student-notifications summary span,
+  .pagina-estudiante .student-logout {
+    font-size: 11px;
+  }
+
+  .pagina-estudiante .student-nav {
+    justify-content: flex-start;
+    gap: 22px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding: 0 2px;
+  }
+
+  .pagina-estudiante .student-nav a {
+    font-size: 12px;
+  }
+
+  .pagina-estudiante .student-main {
+    padding: 21px 14px 36px;
+    background-attachment: scroll;
+  }
+
+  .pagina-estudiante {
+    background-attachment: scroll;
+  }
+}
+
+/* RESPONSIVE: MÓVIL */
+@media (max-width: 480px) {
+  .pagina-estudiante .student-header-inner {
+    gap: 8px;
+  }
+
+  .pagina-estudiante .student-brand-group {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .pagina-estudiante .student-university-brand img {
+    max-width: 135px;
+    height: 40px;
+  }
+
+  .pagina-estudiante .student-library-brand img {
+    max-width: 150px;
+    height: 47px;
+  }
+
+  .pagina-estudiante .student-account {
+    width: 100%;
+    justify-content: center;
+    padding: 2px 0 7px;
+  }
+
+  .pagina-estudiante .student-nav {
+    min-height: 43px;
+  }
+
+  .pagina-estudiante .student-nav a {
+    min-height: 43px;
+  }
+
+  .pagina-estudiante .student-footer-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pagina-estudiante .student-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+/* ==========================================================
+   BANNER DE INICIO - FOTO DEL CAMPUS + AZUL DEGRADADO
+   Solo afecta al panel principal del estudiante (panel.html).
+   ========================================================== */
+
+.pagina-estudiante .student-welcome {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  min-height: 350px;
+  padding: 42px;
+  overflow: hidden;
+  border-radius: 23px;
+  color: #fff;
+
+  /* Azul institucional suave, con degradado */
+  background: linear-gradient(
+    112deg,
+    #245b80 0%,
+    #2d6d8d 52%,
+    #397b98 100%
+  );
+}
+
+/* Texto y buscador por encima del fondo */
+.pagina-estudiante .student-welcome > div:first-child {
+  position: relative;
+  z-index: 4;
+  width: min(58%, 720px);
+}
+
+/* Fotografía del campus en el lado derecho */
+.pagina-estudiante .student-welcome .welcome-art {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 56%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  box-shadow: none;
+  color: transparent;
+  background-color: transparent;
+
+  /* La transición mezcla suavemente la foto con el azul */
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(36, 91, 128, .32) 0%,
+      rgba(36, 91, 128, .12) 30%,
+      rgba(36, 91, 128, 0) 68%
+    ),
+    url("../../img/campus/campus-universitario.png");
+  background-position: center, center;
+  background-size: cover;
+  background-repeat: no-repeat;
+
+  /* Borde curvo de la fotografía */
+  clip-path: polygon(
+    8% 0,
+    100% 0,
+    100% 100%,
+    8% 100%,
+    12% 92%,
+    17% 82%,
+    21% 70%,
+    25% 58%,
+    27% 50%,
+    25% 42%,
+    21% 30%,
+    17% 18%,
+    12% 8%
+  );
+
+  /* Línea dorada siguiendo la curva */
+  filter: drop-shadow(-5px 0 0 #e3ad2f);
+}
+
+/* Oculta el texto decorativo del bloque de imagen */
+.pagina-estudiante .student-welcome .welcome-art > * {
+  display: none;
+}
+
+/* Color y jerarquía del texto */
+.pagina-estudiante .student-welcome .student-eyebrow {
+  position: relative;
+  z-index: 5;
+  color: #f5d994;
+}
+
+.pagina-estudiante .student-welcome h1,
+.pagina-estudiante .student-welcome p:not(.student-eyebrow),
+.pagina-estudiante .student-welcome .student-search {
+  position: relative;
+  z-index: 5;
+}
+
+.pagina-estudiante .student-welcome .student-search {
+  width: 100%;
+  max-width: 610px;
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+  .pagina-estudiante .student-welcome {
+    min-height: 320px;
+    padding: 32px;
+  }
+
+  .pagina-estudiante .student-welcome > div:first-child {
+    width: 62%;
+  }
+
+  .pagina-estudiante .student-welcome h1 {
+    font-size: clamp(25px, 3.5vw, 32px);
+  }
+
+  .pagina-estudiante .student-welcome .welcome-art {
+    width: 52%;
+  }
+}
+
+/* CELULAR */
+@media (max-width: 760px) {
+  .pagina-estudiante .student-welcome {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 25px 23px 0;
+    gap: 0;
+  }
+
+  .pagina-estudiante .student-welcome > div:first-child {
+    width: 100%;
+    max-width: none;
+  }
+
+  .pagina-estudiante .student-welcome h1 {
+    font-size: clamp(25px, 7vw, 32px);
+    line-height: 1.2;
+  }
+
+  .pagina-estudiante .student-welcome .student-search {
+    max-width: none;
+  }
+
+  .pagina-estudiante .student-welcome .welcome-art {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    display: block;
+    flex: 0 0 165px;
+    width: calc(100% + 46px);
+    height: 165px;
+    min-height: 165px;
+    margin: 22px -23px 0;
+    border-radius: 0 0 20px 20px;
+    clip-path: none;
+    filter: none;
+    background-position: center, center 55%;
+  }
+}
+/* ==========================================================
+   BANNER DE INICIO - IMAGEN DE FONDO COMPLETA + DEGRADADO
+   ========================================================== */
+
+.pagina-estudiante .student-welcome {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: block;
+  min-height: 380px;
+  padding: 46px 52px;
+  border-radius: 26px;
+  color: #ffffff;
+  box-shadow: 0 18px 40px rgba(8, 32, 58, 0.12);
+
+  /* Imagen de fondo completa + degradado azul encima */
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(7, 39, 73, 0.92) 0%,
+      rgba(8, 45, 84, 0.88) 18%,
+      rgba(10, 56, 98, 0.78) 34%,
+      rgba(13, 71, 118, 0.58) 48%,
+      rgba(16, 86, 136, 0.28) 62%,
+      rgba(16, 86, 136, 0.06) 74%,
+      rgba(16, 86, 136, 0.00) 84%
+    ),
+    url("../../img/campus/aaa.png");
+
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+/* Línea curva dorada */
+.pagina-estudiante .student-welcome::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 46%;
+  width: 220px;
+  border-left: 5px solid #e3ad2f;
+  border-radius: 50%;
+  opacity: 0.95;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* El contenido debe quedar por encima */
+.pagina-estudiante .student-welcome > div:first-child {
+  position: relative;
+  z-index: 3;
+  width: min(46%, 620px);
+}
+
+.pagina-estudiante .student-welcome .student-eyebrow {
+  color: #f1cf7c;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+
+.pagina-estudiante .student-welcome h1 {
+  margin: 14px 0 14px;
+  color: #ffffff;
+  font-size: clamp(42px, 4vw, 58px);
+  line-height: 1.05;
+  font-weight: 900;
+}
+
+.pagina-estudiante .student-welcome p:not(.student-eyebrow) {
+  margin: 0 0 28px;
+  max-width: 560px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.pagina-estudiante .student-welcome .student-search {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 760px);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 18px;
+  padding: 9px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+}
+
+.pagina-estudiante .student-welcome .student-search input {
+  flex: 1;
+  min-width: 0;
+  height: 58px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  padding: 0 18px;
+  font-size: 18px;
+  color: #17314f;
+}
+
+.pagina-estudiante .student-welcome .student-search input::placeholder {
+  color: #7c8a98;
+}
+
+.pagina-estudiante .student-welcome .student-search button {
+  flex: 0 0 auto;
+  height: 58px;
+  border: 0;
+  border-radius: 14px;
+  padding: 0 28px;
+  background: linear-gradient(180deg, #efc44c 0%, #dfab24 100%);
+  color: #0e3156;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(223, 171, 36, 0.28);
+}
+
+/* Oculta la pieza decorativa anterior si existe */
+.pagina-estudiante .student-welcome .welcome-art {
+  display: none !important;
+}
+@media (max-width: 980px) {
+  .pagina-estudiante .student-welcome {
+    min-height: 340px;
+    padding: 36px 34px;
+    background-position: center center;
+  }
+
+  .pagina-estudiante .student-welcome > div:first-child {
+    width: min(58%, 560px);
+  }
+
+  .pagina-estudiante .student-welcome h1 {
+    font-size: clamp(34px, 4vw, 46px);
+  }
+
+  .pagina-estudiante .student-welcome p:not(.student-eyebrow) {
+    font-size: 17px;
+  }
+
+  .pagina-estudiante .student-welcome::after {
+    left: 50%;
+    width: 170px;
+  }
+}
+@media (max-width: 760px) {
+  .pagina-estudiante .student-welcome {
+    min-height: auto;
+    padding: 28px 22px;
+    border-radius: 20px;
+    background-position: center;
+  }
+
+  .pagina-estudiante .student-welcome > div:first-child {
+    width: 100%;
+    max-width: none;
+  }
+
+  .pagina-estudiante .student-welcome h1 {
+    font-size: clamp(28px, 8vw, 38px);
+    line-height: 1.12;
+  }
+
+  .pagina-estudiante .student-welcome p:not(.student-eyebrow) {
+    font-size: 15px;
+    margin-bottom: 20px;
+  }
+
+  .pagina-estudiante .student-welcome .student-search {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .pagina-estudiante .student-welcome .student-search input,
+  .pagina-estudiante .student-welcome .student-search button {
+    width: 100%;
+    height: 52px;
+  }
+
+  .pagina-estudiante .student-welcome::after {
+    display: none;
+  }
+}
+
+/* ==========================================
+   ENCABEZADO DEL ESTUDIANTE - TAMAÑOS MEJORADOS
+   ========================================== */
+
+@media (min-width: 761px) {
+
+    /* Altura general del encabezado */
+    .pagina-estudiante .student-header-inner {
+        min-height: 115px;
+        gap: 22px;
+    }
+
+    /* Separación entre los dos logotipos */
+    .pagina-estudiante .student-brand-group {
+        gap: 22px;
+        flex-shrink: 0;
+    }
+
+    /* LOGO UNIVERSIDAD */
+    .pagina-estudiante .student-university-brand img {
+        width: 225px !important;
+        max-width: 225px !important;
+        height: 66px !important;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    /* LOGO BIBLIOTECA INTELIGENTE */
+    .pagina-estudiante .student-library-brand img {
+        width: 250px !important;
+        max-width: 250px !important;
+        height: 82px !important;
+        max-height: 82px !important;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    /* NAVEGACIÓN */
+    .pagina-estudiante .student-nav {
+        gap: 9px;
+    }
+
+    .pagina-estudiante .student-nav a {
+        font-size: 17px !important;
+        padding: 14px 11px;
+        min-height: 55px;
+        white-space: nowrap;
+    }
+
+    /* AVISOS */
+    .pagina-estudiante .student-notifications summary {
+        font-size: 17px !important;
+    }
+
+    .pagina-estudiante .student-notifications summary span {
+        font-size: 16px !important;
+    }
+
+    /* CÍRCULO DEL USUARIO */
+    .pagina-estudiante .student-avatar {
+        width: 49px !important;
+        height: 49px !important;
+        min-width: 49px;
+        font-size: 19px !important;
+    }
+
+    /* CERRAR SESIÓN */
+    .pagina-estudiante .student-logout {
+        font-size: 16px !important;
+        padding: 13px 17px;
+        white-space: nowrap;
+    }
+}
+
+/* TABLET */
+@media (min-width: 761px) and (max-width: 1200px) {
+
+    .pagina-estudiante .student-university-brand img {
+        width: 185px !important;
+        max-width: 185px !important;
+    }
+
+    .pagina-estudiante .student-library-brand img {
+        width: 205px !important;
+        max-width: 205px !important;
+    }
+
+    .pagina-estudiante .student-nav a {
+        font-size: 14px !important;
+        padding: 10px 6px;
+    }
+
+    .pagina-estudiante .student-header-inner {
+        gap: 12px;
+    }
+}
+
+/* ==========================================
+   ENCABEZADO ESTUDIANTE - DISTRIBUCIÓN TOTAL
+   ========================================== */
+
+@media (min-width: 1201px) {
+
+    /* Aprovechar el ancho disponible */
+    .pagina-estudiante .student-header-inner {
+        width: calc(100% - 80px) !important;
+        max-width: 1900px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 28px !important;
+        min-height: 115px;
+        box-sizing: border-box;
+    }
+
+    /* Grupo de logotipos */
+    .pagina-estudiante .student-brand-group {
+        display: flex !important;
+        align-items: center !important;
+        gap: 18px !important;
+        flex: 0 0 auto !important;
+        min-width: 0;
+    }
+
+    /* Logo universidad */
+    .pagina-estudiante .student-university-brand img {
+        width: 225px !important;
+        max-width: 225px !important;
+        height: 66px !important;
+        object-fit: contain;
+    }
+
+    /* Logo Biblioteca Inteligente */
+    .pagina-estudiante .student-library-brand img {
+        width: 250px !important;
+        max-width: 250px !important;
+        height: 82px !important;
+        max-height: 82px !important;
+        object-fit: contain;
+    }
+
+    /* Navegación ocupa todo el espacio restante */
+    .pagina-estudiante .student-nav {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        width: auto !important;
+        max-width: none !important;
+
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: clamp(8px, 1vw, 22px) !important;
+
+        overflow: visible !important;
+        white-space: nowrap !important;
+    }
+
+    /* Cada botón */
+    .pagina-estudiante .student-nav a {
+        flex: 0 1 auto !important;
+        min-width: 0 !important;
+        white-space: nowrap !important;
+        font-size: 16px !important;
+        padding: 12px 5px !important;
+        text-align: center;
+    }
+
+    /* Evitar desplazamiento horizontal */
+    .pagina-estudiante .student-nav::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    .pagina-estudiante .student-nav {
+        scrollbar-width: none !important;
+    }
+}
+
+/* ==========================================
+   AJUSTE DE LOGO BIBLIOTECA INTELIGENTE
+   ========================================== */
+
+@media (min-width: 1201px) {
+
+    /* Reducir separación entre elementos de marca */
+    .pagina-estudiante .student-brand-group {
+        gap: 10px !important;
+    }
+
+    /* Acercar el logo a la línea amarilla */
+    .pagina-estudiante .student-library-brand {
+        margin-left: -50px !important;
+        display: flex !important;
+        align-items: center !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* Aumentar el tamaño del logo */
+    .pagina-estudiante .student-library-brand img {
+        width: 300px !important;
+        max-width: 300px !important;
+        height: 105px !important;
+        max-height: 105px !important;
+        object-fit: contain !important;
+        display: block !important;
+    }
+}
+
+/* =====================================
+   ENCABEZADOS DE SECCIONES DEL ESTUDIANTE
+   ===================================== */
+
+.pagina-estudiante .student-section {
+    margin-bottom: 42px;
+}
+
+.pagina-estudiante .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-right: 18px;
+    margin-bottom: 12px;
+}
+
+.pagina-estudiante .section-heading h2 {
+    color: #123452;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin: 5px 0 0;
+}
+
+.pagina-estudiante .section-heading > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 11px 20px;
+    margin-right: 10px;
+
+    color: #123452 !important;
+    background: #fffaf0;
+
+    border: 1.5px solid #dfb64f;
+    border-radius: 30px;
+
+    font-size: 15px !important;
+    font-weight: 750 !important;
+    text-decoration: none !important;
+    white-space: nowrap;
+
+    flex-shrink: 0;
+    transition: all .25s ease;
+}
+
+.pagina-estudiante .section-heading > a:hover {
+    background: #e8b83e;
+    color: #102f4d !important;
+    border-color: #e8b83e;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(18, 52, 82, .12);
+}
+
+.pagina-estudiante .section-description {
+    color: #687887;
+    font-size: 15px;
+    margin-bottom: 22px;
+}
+
+/* Adaptación para pantallas pequeñas */
+@media (max-width: 760px) {
+    .pagina-estudiante .section-heading {
+        gap: 10px;
+        padding-right: 0;
+    }
+
+    .pagina-estudiante .section-heading h2 {
+        font-size: 20px;
+    }
+
+    .pagina-estudiante .section-heading > a {
+        padding: 9px 12px;
+        font-size: 13px !important;
+        margin-right: 0;
+    }
+}
+/* =========================================
+   BOTÓN CONOCER EL LIBRO
+   ========================================= */
+
+.pagina-estudiante .book-detail-link {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 0;
+    color: #123653 !important;
+    font-size: 15px;
+    font-weight: 750;
+    text-decoration: none !important;
+    border-top: 1px solid #edf0f2;
+    transition: color .25s ease;
+}
+
+.pagina-estudiante .book-detail-text {
+    display: inline-block;
+    transition: transform .25s ease;
+}
+
+/* Círculo dorado de la flecha */
+.pagina-estudiante .book-detail-arrow {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #f5e9c5;
+    color: #123653;
+    transition:
+        background .25s ease,
+        color .25s ease,
+        transform .25s ease;
+}
+
+.pagina-estudiante .book-detail-arrow svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+}
+
+/* Efecto al pasar el cursor */
+.pagina-estudiante .book-detail-link:hover {
+    color: #bd8a17 !important;
+}
+
+.pagina-estudiante .book-detail-link:hover .book-detail-text {
+    transform: translateX(3px);
+}
+
+.pagina-estudiante .book-detail-link:hover .book-detail-arrow {
+    background: #e6b638;
+    color: #123653;
+    transform: translateX(4px);
+}
+
+/* Accesibilidad */
+.pagina-estudiante .book-detail-link:focus-visible {
+    outline: 3px solid #e6b638;
+    outline-offset: 4px;
+    border-radius: 5px;
+}

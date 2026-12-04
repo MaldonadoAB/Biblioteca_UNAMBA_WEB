@@ -59,21 +59,6 @@
                             <path d="M4 12h15M13 5l7 7-7 7"/>
                         </svg>
                     </a>
-
-                    {% if mostrar_panel_bibliotecario %}
-                    <form class="development-panel-form" method="post" action="{% url 'bib_abrir_desarrollo' %}">
-                        {% csrf_token %}
-                        <button class="primary-cta development-panel-button" type="submit">Panel del bibliotecario</button>
-                    </form>
-                    {% endif %}
-
-                    {% if user.rol %}
-                    <button class="reserve-test-trigger" type="button" id="abrirReserva">
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M4 16v4h4M16 20h4v-4" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M7 18c0-3 2-5 5-5s5 2 5 5" stroke="currentColor" stroke-width="1.8"/></svg>
-                        Probar reserva
-                    </button>
-                    {% endif %}
-
                 </div>
             </div>
         </section>

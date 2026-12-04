@@ -473,7 +473,10 @@ html, body {
 
 
 /* La misma paleta azul y dorada del panel, con un formulario más compacto. */
-.registro-page { grid-template-columns: minmax(300px, .85fr) minmax(0, 1.15fr); overflow: clip; }
+.registro-page {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    overflow: clip;
+}
 .registro-page .brand-panel { position: sticky; top: 0; height: 100vh; align-self: start; }
 .registro-page .brand-title { font-size: clamp(48px, 4.6vw, 72px); }
 .registro-page .brand-slogan { white-space: normal; font-size: 22px; }

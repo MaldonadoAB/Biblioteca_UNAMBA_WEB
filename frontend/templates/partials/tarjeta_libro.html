@@ -8,7 +8,19 @@
     <span class="book-category">{{ libro.id_categoria.nombre }}</span>
     <h3><a href="{% url 'est_libro' libro.pk %}">{{ libro.titulo }}</a></h3><p>{{ libro.autor }}</p>
     <span class="availability {% if libro.disponibles %}available{% else %}unavailable{% endif %}">{% if libro.disponibles %}● {{ libro.disponibles }} disponible{{ libro.disponibles|pluralize }}{% else %}Sin ejemplares libres{% endif %}</span>
-    <a class="book-detail-link" href="{% url 'est_libro' libro.pk %}">Conocer el libro <span>→</span></a>
+    <a class="book-detail-link" href="{% url 'est_libro' libro.pk %}">
+    <span class="book-detail-text">Conocer el libro</span>
+
+    <span class="book-detail-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 12H19M12 5L19 12L12 19"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"/>
+        </svg>
+    </span>
+</a>
   </div>
 </article>
 {% else %}
