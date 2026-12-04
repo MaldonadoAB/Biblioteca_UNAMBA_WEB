@@ -4,6 +4,7 @@ from app.views import categoria_view as categorias
 from app.views import libro_view as libros
 from app.views import ejemplar_view as ejemplares
 from app.views import reserva_view as reservas
+from app.views import recomendacion_view as recomendaciones
 from app.views import prestamo_view as prestamos
 from app.views import devolucion_view as devoluciones
 from app.views import usuario_bibliotecario_view as usuarios
@@ -40,4 +41,30 @@ urlpatterns = [
     path("bibliotecario/usuarios/<int:pk>/estado/", usuarios.usuario_estado, name="bib_usuario_estado"),
     path("bibliotecario/inventario/", inventario.inventario, name="bib_inventario"),
     path("bibliotecario/reportes/", reportes.reportes, name="bib_reportes"),
+        # RECOMENDACIONES DE LIBROS
+    path(
+        "bibliotecario/recomendaciones/",
+        recomendaciones.recomendaciones_panel,
+        name="bib_recomendaciones"
+    ),
+    path(
+        "bibliotecario/recomendaciones/agregar/",
+        recomendaciones.agregar,
+        name="bib_recomendacion_agregar"
+    ),
+    path(
+        "bibliotecario/recomendaciones/<int:pk>/estado/",
+        recomendaciones.cambiar_estado,
+        name="bib_recomendacion_estado"
+    ),
+    path(
+        "bibliotecario/recomendaciones/<int:pk>/retirar/",
+        recomendaciones.retirar,
+        name="bib_recomendacion_retirar"
+    ),
+    path(
+        "bibliotecario/recomendaciones/<int:pk>/mover/",
+        recomendaciones.mover,
+        name="bib_recomendacion_mover"
+    ),
 ]

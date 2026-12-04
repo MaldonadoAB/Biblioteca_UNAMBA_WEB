@@ -13,7 +13,10 @@
   <p class="sidebar-section">PRINCIPAL</p>
   <nav aria-label="Módulos del bibliotecario">
     <a href="{% url 'bib_inicio' %}" class="{% if modulo == 'inicio' %}selected{% endif %}"><span aria-hidden="true">◫</span>Inicio</a>
-    <a href="{% url 'bib_libros' %}" class="{% if modulo == 'libros' %}selected{% endif %}"><span aria-hidden="true">▤</span>Libros</a>
+    <a href="{% url 'bib_recomendaciones' %}" class="{% if modulo == 'recomendaciones' %}selected{% endif %}">
+    <span aria-hidden="true">★</span>
+    Recomendaciones
+</a>
     <a href="{% url 'bib_categorias' %}" class="{% if modulo == 'categorias' %}selected{% endif %}"><span aria-hidden="true">▦</span>Categorías</a>
     <a href="{% url 'bib_ejemplares' %}" class="{% if modulo == 'ejemplares' %}selected{% endif %}"><span aria-hidden="true">▥</span>Ejemplares</a>
     <a href="{% url 'bib_reservas' %}" class="{% if modulo == 'reservas' %}selected{% endif %}"><span aria-hidden="true">◷</span>Reservas</a>

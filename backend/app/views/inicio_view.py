@@ -1,3 +1,4 @@
+
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
@@ -6,17 +7,28 @@ from django.views.decorators.http import require_GET
 from app.models import Categoria, Libro
 from app.services.desarrollo_service import es_local
 from app.services.libro_service import catalogo_estudiante
+from app.services.recomendacion_service import recomendaciones_visibles
 from app.views.libro_view import respuesta_portada
 
 
 @never_cache
 @require_GET
 def inicio(request):
+    # Obtener únicamente las recomendaciones publicadas
+    recomendaciones = recomendaciones_visibles()
+
+    # Recuperar los libros con sus portadas y disponibilidad,
+    # respetando el orden establecido por el bibliotecario.
+    libros_recomendados = catalogo_estudiante({}).filter(
+        pk__in=recomendaciones.values('id_libro_id')
+    ).order_by(
+        'recomendacion_inicio__posicion',
+        'recomendacion_inicio__id_recomendacion'
+    )
+
     return render(request, 'inicio.html', {
         'mostrar_panel_bibliotecario': es_local(request),
-        'libros_recomendados': catalogo_estudiante({}).order_by(
-            '-disponibles', 'pk'
-        )[:8],
+        'libros_recomendados': libros_recomendados,
     })
 
 
