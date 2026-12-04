@@ -109,3 +109,42 @@ class RegistroForm(forms.Form):
             'codigo_estudiante', 'correo', 'nombres', 'apellidos', 'escuela',
             'password', 'password_confirmacion',
         )]
+
+class ActualizarFotoForm(forms.Form):
+    password = forms.CharField(
+        strip=False,
+        max_length=1024,
+        widget=forms.PasswordInput(
+            attrs={
+                'class': 'student-input',
+                'autocomplete': 'current-password',
+            }
+        ),
+        label='Contraseña actual',
+        error_messages={
+            'required': 'Ingresa tu contraseña actual.'
+        },
+    )
+
+    foto_registro = forms.CharField(
+        widget=forms.HiddenInput,
+        max_length=800_023,
+        error_messages={
+            'required': 'Completa la captura facial.'
+        },
+    )
+
+    captura_token = forms.CharField(
+        widget=forms.HiddenInput,
+        max_length=1024,
+        error_messages={
+            'required': 'Completa la captura automática.'
+        },
+    )
+
+    consentimiento_facial = forms.BooleanField(
+        label='Acepto el tratamiento de mi fotografía facial',
+        error_messages={
+            'required': 'Debes aceptar el tratamiento de tu fotografía facial.'
+        },
+    )

@@ -1,17 +1,250 @@
 {% extends "estudiante/base.html" %}
+{% load static %}
+
+{% block student_styles %}
+<link rel="stylesheet" href="{% static 'css/shared/facial.css' %}">
+
+<style>
+  #perfilFotoModal {
+    width: min(560px, calc(100% - 32px));
+    max-height: 90vh;
+    overflow: auto;
+    border: 0;
+    border-radius: 16px;
+    padding: 24px;
+    color: inherit;
+  }
+
+  #perfilFotoModal::backdrop {
+    background: rgba(15, 23, 42, .65);
+  }
+
+  .perfil-foto-heading,
+  .perfil-foto-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  #abrirPerfilFoto {
+    margin: 12px 0;
+  }
+</style>
+{% endblock %}
+
+{% block student_scripts %}
+<script src="{% static 'js/shared/facial.js' %}" defer></script>
+<script src="{% static 'js/estudiante/perfil.js' %}" defer></script>
+{% endblock %}
+
 {% block student_content %}
-<div class="student-page-heading"><p class="student-eyebrow">TU ESPACIO PERSONAL</p><h1>Mi perfil</h1><p>Tu información y la seguridad de tu cuenta.</p></div>
-<div class="student-operation">
-  <section class="student-surface profile-summary"><div class="profile-avatar">{{ user.nombres|first|upper }}</div><h2>{{ user.nombres }} {{ user.apellidos }}</h2><p class="muted">Estudiante de la UNAMBA</p>
-    <dl class="student-data"><dt>Código</dt><dd>{{ user.codigo_estudiante }}</dd><dt>Correo</dt><dd>{{ user.correo }}</dd><dt>Escuela</dt><dd>{{ user.id_escuela.nombre|default:"Sin escuela asignada" }}</dd><dt>Estado</dt><dd><span class="student-badge ACTIVO">Cuenta activa</span></dd><dt>Registro facial</dt><dd>{% if user.foto_registro %}<span class="student-badge ACTIVO">Fotografía registrada</span>{% else %}<span class="student-badge VENCIDO">Pendiente de revisión</span>{% endif %}</dd></dl>
-    <p class="student-notice">Para corregir tus datos o actualizar tu registro facial, contacta a la biblioteca.</p>
-  </section>
-  <section class="student-surface"><p class="student-eyebrow">SEGURIDAD DE TU CUENTA</p><h2>Cambia tu contraseña</h2>
-    <form method="post" class="password-change-form">{% csrf_token %}
-      {% for error in form.non_field_errors %}<p class="student-notice error">{{ error }}</p>{% endfor %}
-      {% for campo in form %}<div class="student-field"><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{% if campo.help_text %}<div class="password-help">{{ campo.help_text|safe }}</div>{% endif %}{% for error in campo.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}</div>{% endfor %}
-      <button class="student-button" type="submit">Guardar nueva contraseña</button>
-    </form>
-  </section>
+
+<div class="student-page-heading">
+  <p class="student-eyebrow">TU ESPACIO PERSONAL</p>
+  <h1>Mi perfil</h1>
+  <p>Tu información y la seguridad de tu cuenta.</p>
 </div>
+
+<div class="student-operation">
+
+  <section class="student-surface profile-summary">
+
+    <div class="profile-avatar">
+      {{ user.nombres|first|upper }}
+    </div>
+
+    <h2>{{ user.nombres }} {{ user.apellidos }}</h2>
+
+    <p class="muted">Estudiante de la UNAMBA</p>
+
+    <dl class="student-data">
+
+      <dt>Código</dt>
+      <dd>{{ user.codigo_estudiante }}</dd>
+
+      <dt>Correo</dt>
+      <dd>{{ user.correo }}</dd>
+
+      <dt>Escuela</dt>
+      <dd>
+        {{ user.id_escuela.nombre|default:"Sin escuela asignada" }}
+      </dd>
+
+      <dt>Estado</dt>
+      <dd>
+        <span class="student-badge ACTIVO">
+          Cuenta activa
+        </span>
+      </dd>
+
+      <dt>Registro facial</dt>
+
+      <dd>
+        {% if user.foto_registro %}
+        <span class="student-badge ACTIVO" id="estadoRegistroFacial">
+          Fotografía registrada
+        </span>
+        {% else %}
+        <span class="student-badge VENCIDO" id="estadoRegistroFacial">
+          Pendiente de revisión
+        </span>
+        {% endif %}
+      </dd>
+
+    </dl>
+
+    <button
+      type="button"
+      class="student-button"
+      id="abrirPerfilFoto">
+
+      {% if user.foto_registro %}
+        Actualizar fotografía facial
+      {% else %}
+        Registrar fotografía facial
+      {% endif %}
+
+    </button>
+
+    <p id="resultadoPerfilFoto"
+       class="student-notice"
+       role="status"
+       hidden>
+    </p>
+
+    <p class="student-notice">
+      Para corregir tus datos personales, contacta a la biblioteca.
+    </p>
+
+  </section>
+
+  <section class="student-surface">
+
+    <p class="student-eyebrow">SEGURIDAD DE TU CUENTA</p>
+
+    <h2>Cambia tu contraseña</h2>
+
+    <form method="post" class="password-change-form">
+
+      {% csrf_token %}
+
+      {% for error in form.non_field_errors %}
+        <p class="student-notice error">{{ error }}</p>
+      {% endfor %}
+
+      {% for campo in form %}
+
+        <div class="student-field">
+
+          <label for="{{ campo.id_for_label }}">
+            {{ campo.label }}
+          </label>
+
+          {{ campo }}
+
+          {% if campo.help_text %}
+            <div class="password-help">
+              {{ campo.help_text|safe }}
+            </div>
+          {% endif %}
+
+          {% for error in campo.errors %}
+            <p class="field-error" role="alert">
+              {{ error }}
+            </p>
+          {% endfor %}
+
+        </div>
+
+      {% endfor %}
+
+      <button class="student-button" type="submit">
+        Guardar nueva contraseña
+      </button>
+
+    </form>
+
+  </section>
+
+</div>
+
+<!-- Modal de actualización facial -->
+
+<dialog id="perfilFotoModal"
+        aria-labelledby="perfilFotoTitulo">
+
+  <div class="perfil-foto-heading">
+
+    <h2 id="perfilFotoTitulo">
+      {% if user.foto_registro %}
+        Actualizar fotografía facial
+      {% else %}
+        Registrar fotografía facial
+      {% endif %}
+    </h2>
+
+    <button
+      type="button"
+      class="student-button subtle"
+      id="cerrarPerfilFoto"
+      aria-label="Cerrar">
+      ×
+    </button>
+
+  </div>
+
+  <p class="muted">
+    Confirma tu contraseña y captura una nueva fotografía facial.
+  </p>
+
+  <form
+    method="post"
+    action="{% url 'est_actualizar_foto' %}"
+    id="perfilFotoForm">
+
+    {% csrf_token %}
+
+    <div class="student-field">
+
+      <label for="{{ foto_form.password.id_for_label }}">
+        Contraseña actual
+      </label>
+
+      {{ foto_form.password }}
+
+    </div>
+
+    {% include "partials/captura_facial.html" with form=foto_form modo_prueba=False %}
+
+    <p id="mensajePerfilFoto"
+       class="student-notice"
+       role="status"
+       aria-live="polite"
+       hidden>
+    </p>
+
+    <div class="perfil-foto-actions">
+
+      <button
+        type="button"
+        class="student-button subtle"
+        id="cancelarPerfilFoto">
+        Cancelar
+      </button>
+
+      <button
+        type="submit"
+        class="student-button"
+        id="guardarPerfilFoto">
+        Guardar fotografía
+      </button>
+
+    </div>
+
+  </form>
+
+</dialog>
+
 {% endblock %}

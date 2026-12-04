@@ -27,3 +27,6 @@ media/rostros_demo/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Fotografias faciales privadas
+/rostros/

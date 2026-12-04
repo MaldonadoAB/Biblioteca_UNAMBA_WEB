@@ -9,7 +9,10 @@ from django.utils.translation import override
 
 from app.models import EscuelaProfesional, Usuario
 from app.services.facial_service import validar_captura
-
+from app.reconocimiento_facial.almacenamiento import (
+    guardar_rostro,
+    eliminar_rostro,
+)
 
 def validar_datos_estudiante(*, codigo_estudiante, nombres, apellidos, correo,
                             escuela, password, password_confirmacion):
@@ -58,23 +61,49 @@ def validar_datos_estudiante(*, codigo_estudiante, nombres, apellidos, correo,
 
 def registrar_estudiante(*, foto_registro=None, captura_token=None,
                         consentimiento_facial=False, **datos):
-    """No acepta rol/estado desde formularios públicos; la BD decide duplicados."""
-    foto = validar_captura(foto_registro, captura_token, consentimiento_facial)
+
+    foto = validar_captura(
+        foto_registro,
+        captura_token,
+        consentimiento_facial
+    )
+
+    ruta = None
+
     try:
         with transaction.atomic():
             usuario = validar_datos_estudiante(**datos)
-            # Bloquea únicamente la escuela elegida mientras se registra.
-            usuario.id_escuela = EscuelaProfesional.objects.select_for_update().get(
-                pk=usuario.id_escuela_id, estado=True
+
+            usuario.id_escuela = (
+                EscuelaProfesional.objects
+                .select_for_update().get(
+                    pk=usuario.id_escuela_id,
+                    estado=True
+                )
             )
+
             usuario.password = make_password(datos['password'])
-            usuario.foto_registro = foto
+
+            ruta = guardar_rostro(usuario, foto)
+            usuario.foto_registro = ruta
+
             usuario.save(force_insert=True)
-    except EscuelaProfesional.DoesNotExist as exc:
-        raise ValidationError('La escuela seleccionada ya no está activa.') from exc
-    except IntegrityError as exc:
-        # La restricción UNIQUE resuelve también registros simultáneos.
-        if exc.args and exc.args[0] == 1062:
-            raise ValidationError('El código o correo ya está registrado.') from exc
+
+    except Exception as exc:
+        if ruta:
+            eliminar_rostro(ruta)
+
+        if isinstance(exc, EscuelaProfesional.DoesNotExist):
+            raise ValidationError(
+                'La escuela seleccionada ya no está activa.'
+            ) from exc
+
+        if isinstance(exc, IntegrityError):
+            if exc.args and exc.args[0] == 1062:
+                raise ValidationError(
+                    'El código o correo ya está registrado.'
+                ) from exc
+
         raise
+
     return usuario

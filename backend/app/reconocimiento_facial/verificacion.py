@@ -1,4 +1,6 @@
-"""Comparacion facial 1:1 mediante DeepFace y el modelo existente Facenet512."""
+
+"""Comparacion facial 1:1 mediante DeepFace y Facenet512."""
+
 import os
 import threading
 from pathlib import Path
@@ -10,28 +12,55 @@ MODELO = 'Facenet512'
 _comparacion_lock = threading.Lock()
 
 
-def comparar_fotografias(registrada, nueva):
-    """Comparación de dos fotografías; no se llama desde el registro ni login.
+def _preparar_imagen(valor):
+    """Preparar una fotografia para la comparacion facial."""
 
-    Admite rutas del script original o arrays BGR de OpenCV. Para un LONGBLOB,
-    se decodifican sus bytes en memoria antes de pasarlos a DeepFace.
-    """
-    # Caché del modelo dentro del entorno existente, sin carpetas de fotos.
-    os.environ.setdefault('DEEPFACE_HOME', str(Path(__file__).resolve().parents[3] / 'env'))
+    if isinstance(valor, (str, Path)):
+        ruta = Path(valor)
+
+        if not ruta.is_file():
+            raise ValueError(
+                'No se encontró la fotografía registrada.'
+            )
+
+        valor = ruta.read_bytes()
+
+    if isinstance(valor, (bytes, bytearray, memoryview)):
+        valor = cv2.imdecode(
+            np.frombuffer(valor, dtype=np.uint8),
+            cv2.IMREAD_COLOR
+        )
+
+    if not isinstance(valor, np.ndarray) or valor.size == 0:
+        raise ValueError(
+            'Fotografía de comparación inválida.'
+        )
+
+    return valor
+
+
+def comparar_fotografias(registrada, nueva):
+    """Comparar la fotografia registrada con una nueva captura."""
+
+    os.environ.setdefault(
+        'DEEPFACE_HOME',
+        str(Path(__file__).resolve().parents[3] / 'env')
+    )
+
     from deepface import DeepFace
 
-    def imagen(valor):
-        if isinstance(valor, (bytes, bytearray, memoryview)):
-            resultado = cv2.imdecode(np.frombuffer(valor, dtype=np.uint8), cv2.IMREAD_COLOR)
-            if resultado is None:
-                raise ValueError('Fotografía de comparación inválida.')
-            return resultado
-        return valor
+    imagen_registrada = _preparar_imagen(registrada)
+    imagen_nueva = _preparar_imagen(nueva)
 
-    # Evitar inicializaciones simultáneas y limitar el trabajo de la prueba.
     with _comparacion_lock:
-        return DeepFace.verify(
-            img1_path=imagen(registrada), img2_path=imagen(nueva),
-            model_name=MODELO, detector_backend='opencv', distance_metric='cosine',
-            enforce_detection=True, align=True,
+        resultado = DeepFace.verify(
+            img1_path=imagen_registrada,
+            img2_path=imagen_nueva,
+            model_name=MODELO,
+            detector_backend='opencv',
+            distance_metric='cosine',
+            enforce_detection=True,
+            align=True,
         )
+
+    return resultado

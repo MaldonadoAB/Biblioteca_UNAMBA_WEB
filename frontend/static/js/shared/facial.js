@@ -167,7 +167,7 @@ if (seccionFacial && registroForm) {
       clearTimeout(limite);
       if (marca === ciclo && stream) {
         solicitud = null;
-        temporizador = setTimeout(() => analizar(marca), 180);
+        temporizador = setTimeout(() => analizar(marca), 60);
       }
     }
   }

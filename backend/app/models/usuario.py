@@ -38,7 +38,8 @@ class Usuario(AbstractBaseUser):
         blank=True,
         null=True
     )
-    foto_registro = models.BinaryField(
+    foto_registro = models.CharField(
+        max_length=255,
         blank=True,
         null=True
     )

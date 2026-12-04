@@ -21,4 +21,5 @@ urlpatterns = [
     path("mi-cuenta/prestamos/", estudiantes.prestamos, name="est_prestamos"),
     path("mi-cuenta/historial/", estudiantes.historial, name="est_historial"),
     path("mi-cuenta/perfil/", estudiantes.perfil, name="est_perfil"),
+    path("mi-cuenta/perfil/actualizar-foto/", estudiantes.actualizar_foto, name="est_actualizar_foto"),
 ]
