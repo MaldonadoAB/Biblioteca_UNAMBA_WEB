@@ -6,6 +6,7 @@
 
 {% block styles %}
 <link rel="stylesheet" href="{% static 'css/public/inicio.css' %}">
+<link rel="stylesheet" href="{% static 'css/public/catalogo_publico.css' %}">
 {% if user.rol %}
 <link rel="stylesheet" href="{% static 'css/shared/facial.css' %}">
 <link rel="stylesheet" href="{% static 'css/estudiante/estudiante.css' %}">
@@ -21,7 +22,6 @@
 {% endblock %}
 
 {% block content %}
-<!-- ENCABEZADO -->
 
     {% include "partials/navbar.html" %}
 
@@ -45,7 +45,7 @@
                         con validación facial.
                     </p>
 
-                    <a class="primary-cta" href="{% url 'inicio' %}#catalogo">
+                    <a class="primary-cta" href="{% url 'catalogo_publico' %}">
                         <svg viewBox="0 0 24 24" fill="none"
                              stroke="currentColor" stroke-width="2">
                             <path d="M3 5.5C6.5 3.8 9.5 4.2 12 6v14c-2.5-1.8-5.5-2.2-9-0.5v-14Z"/>
@@ -59,6 +59,7 @@
                             <path d="M4 12h15M13 5l7 7-7 7"/>
                         </svg>
                     </a>
+
                 </div>
             </div>
         </section>
@@ -151,18 +152,20 @@
 
                     {% for libro in libros_recomendados %}
 
-                    {% include "partials/tarjeta_libro.html" %}
+                        {% include "partials/tarjeta_libro.html" with modo_estudiante=False %}
 
                     {% empty %}
 
-                    {% for numero in "1234" %}
-
-                    {% include "partials/tarjeta_libro.html" %}
+                        <p>No hay libros registrados actualmente.</p>
 
                     {% endfor %}
 
-                    {% endfor %}
+                </div>
 
+                <div class="catalog-more">
+                    <a class="catalog-button" href="{% url 'catalogo_publico' %}">
+                        Ver catálogo completo
+                    </a>
                 </div>
 
             </div>
@@ -179,15 +182,31 @@
 
     {% if user.rol %}
     <dialog id="reservaDialog" class="reserva-dialog" aria-labelledby="reservaTitulo">
-        <button type="button" class="reserva-close" id="cerrarReserva" aria-label="Cerrar prueba">×</button>
+
+        <button type="button" class="reserva-close"
+                id="cerrarReserva" aria-label="Cerrar prueba">×</button>
+
         <p class="reserva-eyebrow">PRUEBA DE RESERVA</p>
+
         <h2 id="reservaTitulo">Confirma tu identidad</h2>
-        <p class="reserva-subtitle">Solo valida tu rostro. No crea reservas.</p>
-        <form id="reservaPruebaForm" method="post" action="{% url 'probar_reserva' %}">
+
+        <p class="reserva-subtitle">
+            Solo valida tu rostro. No crea reservas.
+        </p>
+
+        <form id="reservaPruebaForm" method="post"
+              action="{% url 'probar_reserva' %}">
+
             {% csrf_token %}
+
             {% include "partials/captura_facial.html" with modo_prueba=True %}
+
         </form>
-        <div id="reservaResultado" class="reserva-result" role="status" aria-live="polite" hidden></div>
+
+        <div id="reservaResultado" class="reserva-result"
+             role="status" aria-live="polite" hidden></div>
+
     </dialog>
     {% endif %}
+
 {% endblock %}

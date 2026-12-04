@@ -53,3 +53,5 @@ def estado_libro(pk, activo, operador):
     libro = Libro.objects.select_for_update().get(pk=pk)
     libro.estado = activo
     libro.save(update_fields=['estado'])
+
+
