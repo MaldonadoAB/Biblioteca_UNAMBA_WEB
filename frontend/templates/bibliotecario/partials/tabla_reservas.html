@@ -1,1 +1,108 @@
-<div class="table-scroll"><table><thead><tr><th>Estudiante</th><th>Libro / ejemplar</th><th>Solicitud</th><th>Recojo hasta</th><th>Estado</th><th>Acción</th></tr></thead><tbody>{% for r in filas %}<tr><td><a href="{% url 'bib_usuario_detalle' r.id_usuario_id %}">{{ r.id_usuario.nombres }} {{ r.id_usuario.apellidos }}</a><small>{{ r.id_usuario.codigo_estudiante }}</small></td><td>{{ r.id_ejemplar.id_libro.titulo }}<small>{{ r.id_ejemplar.codigo_inventario }}</small></td><td>{{ r.fecha_reserva|date:"d/m/Y H:i" }}</td><td>{{ r.fecha_limite_recojo|date:"d/m/Y H:i" }}</td><td><span class="badge {{ r.estado_actual }}">{{ r.estado_actual|lower }}</span></td><td><div class="row-actions">{% if r.estado_actual == 'PENDIENTE' %}<a href="{% url 'bib_recojo' r.pk %}">Atender</a>{% endif %}{% if r.estado == 'PENDIENTE' or r.estado == 'BORRADOR' %}<form method="post" action="{% url 'bib_reserva_cancelar' r.pk %}" data-confirm="¿Cerrar esta reserva y liberar su ejemplar?">{% csrf_token %}{% if r.estado_actual == 'VENCIDA' %}<input type="hidden" name="accion" value="vencer"><button class="link-button">Vencer y liberar</button>{% else %}<button class="link-button">Cancelar</button>{% endif %}</form>{% endif %}</div></td></tr>{% empty %}<tr><td colspan="6" class="empty">No hay reservas que coincidan.</td></tr>{% endfor %}</tbody></table></div>
+
+<div class="table-scroll">
+    <table>
+        <thead>
+            <tr>
+                <th>Estudiante</th>
+                <th>Libro / ejemplar</th>
+                <th>Solicitud</th>
+                <th>Recojo hasta</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for r in filas %}
+            <tr>
+                <!-- ESTUDIANTE -->
+                <td>
+                    <a href="{% url 'bib_usuario_detalle' r.id_usuario_id %}">
+                        <strong>
+                            {{ r.id_usuario.nombres }}
+                            {{ r.id_usuario.apellidos }}
+                        </strong>
+                    </a>
+                    <small>
+                        {{ r.id_usuario.codigo_estudiante }}
+                    </small>
+                </td>
+
+                <!-- LIBRO Y EJEMPLAR -->
+                <td>
+                    <strong>
+                        {{ r.id_ejemplar.id_libro.titulo }}
+                    </strong>
+                    <small>
+                        {{ r.id_ejemplar.codigo_inventario }}
+                    </small>
+                </td>
+
+                <!-- FECHA DE SOLICITUD -->
+                <td>
+                    {{ r.fecha_reserva|date:"d/m/Y H:i" }}
+                </td>
+
+                <!-- FECHA LIMITE -->
+                <td>
+                    {{ r.fecha_limite_recojo|date:"d/m/Y H:i" }}
+                </td>
+
+                <!-- ESTADO -->
+                <td>
+                    <span class="badge {{ r.estado_actual }}">
+                        {{ r.estado_actual|lower }}
+                    </span>
+                </td>
+
+                <!-- ACCIONES -->
+                <td>
+                    <div class="row-actions">
+
+                        {% if r.estado_actual == 'PENDIENTE' %}
+                        <a class="action-btn action-edit"
+                           href="{% url 'bib_recojo' r.pk %}">
+                            Atender
+                        </a>
+                        {% endif %}
+
+                        {% if r.estado == 'PENDIENTE' or r.estado == 'BORRADOR' %}
+                        <form method="post"
+                              action="{% url 'bib_reserva_cancelar' r.pk %}"
+                              data-confirm="¿Cerrar esta reserva y liberar su ejemplar?">
+
+                            {% csrf_token %}
+
+                            {% if r.estado_actual == 'VENCIDA' %}
+                                <input type="hidden"
+                                       name="accion"
+                                       value="vencer">
+
+                                <button type="submit"
+                                        class="action-btn action-disable">
+                                    Vencer y liberar
+                                </button>
+                            {% else %}
+                                <button type="submit"
+                                        class="action-btn action-disable">
+                                    Cancelar
+                                </button>
+                            {% endif %}
+
+                        </form>
+                        {% endif %}
+
+                    </div>
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="6" class="empty">
+                    No hay reservas que coincidan.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
