@@ -1,2 +1,92 @@
+
 {% extends "bibliotecario/base.html" %}
-{% block panel_content %}<div class="page-toolbar"><p>Consulta cuentas e historial. Las contraseñas y fotos faciales no se muestran.</p></div><section class="panel"><form class="filters"><input class="control" name="q" value="{{ request.GET.q }}" placeholder="Código, nombre o correo"><select class="control" name="escuela"><option value="">Todas las escuelas</option>{% for e in escuelas %}<option value="{{ e.pk }}" {% if request.GET.escuela == e.pk|stringformat:'s' %}selected{% endif %}>{{ e.nombre }}</option>{% endfor %}</select><select class="control" name="estado"><option value="">Todos los estados</option><option value="ACTIVO" {% if request.GET.estado == 'ACTIVO' %}selected{% endif %}>Activos</option><option value="INACTIVO" {% if request.GET.estado == 'INACTIVO' %}selected{% endif %}>Inactivos</option></select><button class="btn primary">Buscar</button><a class="btn subtle" href="{% url 'bib_usuarios' %}">Limpiar</a></form><div class="table-scroll"><table><thead><tr><th>Código</th><th>Estudiante</th><th>Escuela</th><th>Estado</th><th>Acción</th></tr></thead><tbody>{% for u in pagina %}<tr><td>{{ u.codigo_estudiante }}</td><td><strong>{{ u.nombres }} {{ u.apellidos }}</strong><small>{{ u.correo }}</small></td><td>{{ u.id_escuela.nombre|default:"—" }}</td><td><span class="badge {{ u.estado }}">{{ u.get_estado_display }}</span></td><td><a href="{% url 'bib_usuario_detalle' u.pk %}">Ver historial</a></td></tr>{% empty %}<tr><td colspan="5" class="empty">No se encontraron estudiantes.</td></tr>{% endfor %}</tbody></table></div>{% include "bibliotecario/partials/paginacion.html" %}</section>{% endblock %}
+
+{% block panel_content %}
+
+<div class="page-toolbar">
+    <p>Consulta cuentas e historial. Las contraseñas y fotos faciales no se muestran.</p>
+</div>
+
+<section class="panel">
+
+    <form class="filters">
+        <input class="control" name="q"
+               value="{{ request.GET.q }}"
+               placeholder="Código, nombre o correo">
+
+        <select class="control" name="escuela">
+            <option value="">Todas las escuelas</option>
+            {% for e in escuelas %}
+            <option value="{{ e.pk }}"
+                {% if request.GET.escuela == e.pk|stringformat:'s' %}selected{% endif %}>
+                {{ e.nombre }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <select class="control" name="estado">
+            <option value="">Todos los estados</option>
+            <option value="ACTIVO" {% if request.GET.estado == 'ACTIVO' %}selected{% endif %}>Activos</option>
+            <option value="INACTIVO" {% if request.GET.estado == 'INACTIVO' %}selected{% endif %}>Inactivos</option>
+        </select>
+
+        <button class="btn primary">Buscar</button>
+        <a class="btn subtle" href="{% url 'bib_usuarios' %}">Limpiar</a>
+    </form>
+
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Estudiante</th>
+                    <th>Escuela</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for u in pagina %}
+                <tr>
+                    <td>{{ u.codigo_estudiante }}</td>
+
+                    <td>
+                        <strong>{{ u.nombres }} {{ u.apellidos }}</strong>
+                        <small>{{ u.correo }}</small>
+                    </td>
+
+                    <td>{{ u.id_escuela.nombre|default:"—" }}</td>
+
+                    <td>
+                        <span class="badge {{ u.estado }}">
+                            {{ u.get_estado_display }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="row-actions">
+                            <a class="action-btn action-view"
+                               href="{% url 'bib_usuario_detalle' u.pk %}">
+                                ◉ Ver historial
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty">
+                        No se encontraron estudiantes.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include "bibliotecario/partials/paginacion.html" %}
+
+</section>
+
+{% endblock %}

@@ -19,9 +19,45 @@
   <a href="{% url 'est_prestamos' %}" class="{% if vencidos %}stat-alert{% endif %}"><span class="stat-symbol green">{% if vencidos %}!{% else %}✓{% endif %}</span><div><strong>{{ vencidos }}</strong><span>Préstamos vencidos</span></div><b>↗</b></a>
 </div>
 {% if avisos %}
-<section class="student-section notice-section"><div class="section-heading"><div><p class="student-eyebrow">PARA TENER EN CUENTA</p><h2>No dejes pasar tus plazos</h2></div></div>
-  <div class="deadline-grid">{% for aviso in avisos %}<a class="deadline-card {{ aviso.tipo }}" href="{% if aviso.reserva %}{% url 'est_reserva_detalle' aviso.reserva %}{% else %}{% url 'est_prestamos' %}{% endif %}"><strong>{{ aviso.texto }}</strong><span>{{ aviso.libro }}</span><small>{{ aviso.fecha|date:"d M Y, H:i" }}</small></a>{% endfor %}</div>
+<section class="student-section notice-section">
+
+  <div class="section-heading notice-heading">
+    <div>
+      <p class="student-eyebrow">PARA TENER EN CUENTA</p>
+      <h2>No dejes pasar tus plazos</h2>
+      <p class="section-description">
+        Mantente al día con tus reservas y préstamos de biblioteca.
+      </p>
+    </div>
+
+    <span class="notice-count">
+      {{ avisos|length }} aviso{{ avisos|length|pluralize }}
+    </span>
+  </div>
+
+  <div class="deadline-grid">
+    {% for aviso in avisos %}
+
+    <a class="deadline-card {{ aviso.tipo }}"
+       href="{% if aviso.reserva %}{% url 'est_reserva_detalle' aviso.reserva %}{% else %}{% url 'est_prestamos' %}{% endif %}">
+
+      <span class="deadline-icon" aria-hidden="true">◷</span>
+
+      <span class="deadline-content">
+        <strong>{{ aviso.texto }}</strong>
+        <span>{{ aviso.libro }}</span>
+        <small>{{ aviso.fecha|date:"d M Y, H:i" }}</small>
+      </span>
+
+      <span class="deadline-arrow" aria-hidden="true">→</span>
+
+    </a>
+
+    {% endfor %}
+  </div>
+
 </section>
+
 {% endif %}
 <section class="student-section">
   <div class="section-heading"><div><p class="student-eyebrow">PENSADOS PARA TI</p><h2>Explora tu especialidad</h2></div><a href="{% url 'est_catalogo' %}{% if user.id_escuela_id %}?escuela={{ user.id_escuela_id }}{% endif %}">Ver todos →</a></div>

@@ -1,6 +1,15 @@
 {% load static %}
 <aside class="admin-sidebar" id="adminSidebar">
-  <a href="{% url 'bib_inicio' %}" class="admin-brand"><img src="{% static 'img/identidad/logo-unamba.png' %}" alt="UNAMBA"><span>Biblioteca<span class="brand-small">PANEL DEL BIBLIOTECARIO</span></span></a>
+  <a href="{% url 'bib_inicio' %}" class="admin-brand" aria-label="Biblioteca Inteligente UNAMBA">
+    <span class="admin-brand-logo admin-brand-university">
+      <img src="{% static 'img/identidad/logo-unamba1.png' %}" alt="Universidad Nacional Micaela Bastidas de Apurímac">
+    </span>
+    <span class="admin-brand-logo admin-brand-library">
+      <img src="{% static 'img/identidad/logoo1.png' %}" alt="Biblioteca Inteligente UNAMBA">
+    </span>
+    <span class="brand-small">PANEL DEL BIBLIOTECARIO</span>
+  </a>
+
   <p class="sidebar-section">PRINCIPAL</p>
   <nav aria-label="Módulos del bibliotecario">
     <a href="{% url 'bib_inicio' %}" class="{% if modulo == 'inicio' %}selected{% endif %}"><span aria-hidden="true">◫</span>Inicio</a>
@@ -14,6 +23,27 @@
     <a href="{% url 'bib_inventario' %}" class="{% if modulo == 'inventario' %}selected{% endif %}"><span aria-hidden="true">▣</span>Inventario</a>
     <a href="{% url 'bib_reportes' %}" class="{% if modulo == 'reportes' %}selected{% endif %}"><span aria-hidden="true">▥</span>Reportes</a>
   </nav>
-  <div class="sidebar-bottom"><a href="{% url 'inicio' %}">← Sitio principal</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Cerrar sesión</button></form></div>
+
+
+<div class="sidebar-bottom">
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="sidebar-logout">
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 width="20" height="20"
+                 aria-hidden="true">
+                <path d="M10 17l5-5-5-5"/>
+                <path d="M15 12H3"/>
+                <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+            </svg>
+            <span>Cerrar sesión</span>
+        </button>
+    </form>
+</div>
+
 </aside>
 <button type="button" class="sidebar-overlay" id="menuOverlay" aria-label="Cerrar menú" hidden></button>

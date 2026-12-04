@@ -1,2 +1,135 @@
+
 {% extends "bibliotecario/base.html" %}
-{% block panel_content %}<div class="page-toolbar"><p>Organiza la colección por temas.</p><a class="btn primary" href="{% url 'bib_categoria_nueva' %}">+ Nueva categoría</a></div><section class="panel"><form class="filters" method="get"><input class="control" name="q" placeholder="Buscar categoría" value="{{ request.GET.q }}"><select class="control" name="estado"><option value="">Todos los estados</option><option value="1" {% if request.GET.estado == '1' %}selected{% endif %}>Activas</option><option value="0" {% if request.GET.estado == '0' %}selected{% endif %}>Inactivas</option></select><button class="btn primary">Buscar</button><a class="btn subtle" href="{% url 'bib_categorias' %}">Limpiar</a></form><div class="table-scroll"><table><thead><tr><th>Nombre</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{% for c in pagina %}<tr><td><strong>{{ c.nombre }}</strong></td><td>{{ c.descripcion|default:"—" }}</td><td><span class="badge {% if c.estado %}ACTIVO{% else %}INACTIVO{% endif %}">{% if c.estado %}Activa{% else %}Inactiva{% endif %}</span></td><td><div class="row-actions"><a href="{% url 'bib_categoria_editar' c.pk %}">Editar</a><form method="post" action="{% url 'bib_categoria_estado' c.pk %}" data-confirm="¿Cambiar el estado de esta categoría?">{% csrf_token %}<input type="hidden" name="activo" value="{% if c.estado %}0{% else %}1{% endif %}"><button class="link-button">{% if c.estado %}Desactivar{% else %}Activar{% endif %}</button></form></div></td></tr>{% empty %}<tr><td colspan="4" class="empty">No se encontraron categorías.</td></tr>{% endfor %}</tbody></table></div>{% include "bibliotecario/partials/paginacion.html" %}</section>{% endblock %}
+
+{% block panel_content %}
+
+<div class="page-toolbar">
+    <p>Organiza la colección por temas.</p>
+
+    <a class="btn primary" href="{% url 'bib_categoria_nueva' %}">
+        + Nueva categoría
+    </a>
+</div>
+
+<section class="panel">
+
+    <form class="filters" method="get">
+
+        <input class="control"
+               name="q"
+               placeholder="Buscar categoría"
+               value="{{ request.GET.q }}">
+
+        <select class="control" name="estado">
+            <option value="">Todos los estados</option>
+            <option value="1" {% if request.GET.estado == '1' %}selected{% endif %}>
+                Activas
+            </option>
+            <option value="0" {% if request.GET.estado == '0' %}selected{% endif %}>
+                Inactivas
+            </option>
+        </select>
+
+        <button class="btn primary" type="submit">Buscar</button>
+
+        <a class="btn subtle" href="{% url 'bib_categorias' %}">
+            Limpiar
+        </a>
+
+    </form>
+
+    <div class="table-scroll">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for c in pagina %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ c.nombre }}</strong>
+                    </td>
+
+                    <td>{{ c.descripcion|default:"—" }}</td>
+
+                    <td>
+                        <span class="badge {% if c.estado %}ACTIVO{% else %}INACTIVO{% endif %}">
+                            {% if c.estado %}Activa{% else %}Inactiva{% endif %}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <div class="row-actions">
+
+                            <!-- EDITAR CATEGORÍA -->
+                            <a class="action-btn action-edit"
+                               href="{% url 'bib_categoria_editar' c.pk %}">
+                                <span aria-hidden="true">✎</span>
+                                Editar
+                            </a>
+
+                            <!-- ACTIVAR / DESACTIVAR -->
+                            <form method="post"
+                                  action="{% url 'bib_categoria_estado' c.pk %}"
+                                  data-confirm="¿Cambiar el estado de esta categoría?">
+
+                                {% csrf_token %}
+
+                                <input type="hidden"
+                                       name="activo"
+                                       value="{% if c.estado %}0{% else %}1{% endif %}">
+
+                                <button type="submit"
+                                        class="action-btn {% if c.estado %}action-disable{% else %}action-enable{% endif %}">
+
+                                    {% if c.estado %}
+                                        <span aria-hidden="true">⊘</span>
+                                        Desactivar
+                                    {% else %}
+                                        <span aria-hidden="true">✓</span>
+                                        Activar
+                                    {% endif %}
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4" class="empty">
+                        No se encontraron categorías.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% include "bibliotecario/partials/paginacion.html" %}
+
+</section>
+
+{% endblock %}
