@@ -1,4 +1,19 @@
 (() => {
+  document.querySelectorAll("[data-toggle-password]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = button.closest(".password-input-wrap")?.querySelector("input");
+      if (!input) return;
+
+      const mostrar = input.type === "password";
+      input.type = mostrar ? "text" : "password";
+      button.setAttribute("aria-pressed", String(mostrar));
+      button.setAttribute(
+        "aria-label",
+        mostrar ? "Ocultar contrase\u00f1a" : "Mostrar contrase\u00f1a"
+      );
+    });
+  });
+
   const modal = document.getElementById("perfilFotoModal");
   const form = document.getElementById("perfilFotoForm");
   const captura = document.getElementById("capturaFacial");

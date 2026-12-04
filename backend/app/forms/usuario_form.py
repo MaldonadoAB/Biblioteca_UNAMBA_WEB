@@ -15,8 +15,11 @@ class CambioPasswordForm(PasswordChangeForm):
             campo.validators.append(MaxLengthValidator(1024, message='La contraseña es demasiado larga.'))
             campo.widget.attrs.update({'class': 'student-input', 'maxlength': 1024})
             campo.error_messages.update(required='Completa este campo.', max_length='La contraseña es demasiado larga.')
-            campo.label = {'old_password': 'Contraseña actual', 'new_password1': 'Nueva contraseña',
-                           'new_password2': 'Repite la nueva contraseña'}[nombre]
+            campo.label = {
+                'old_password': 'Contraseña actual',
+                'new_password1': 'Nueva contraseña',
+                'new_password2': 'Confirmar nueva contraseña',
+            }[nombre]
 
     def clean_new_password1(self):
         nueva = self.cleaned_data['new_password1']

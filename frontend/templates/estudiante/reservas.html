@@ -1,15 +1,86 @@
 {% extends "estudiante/base.html" %}
+{% load static %}
+{% block student_scripts %}<script src="{% static 'js/estudiante/reservas.js' %}" defer></script>{% endblock %}
 {% block student_content %}
-<div class="student-page-heading"><p class="student-eyebrow">TUS PRÓXIMAS LECTURAS</p><h1>Mis reservas</h1><p>Consulta tus plazos y recoge tus libros a tiempo.</p></div>
-<nav class="filter-chips" aria-label="Estado de reservas">{% for valor, etiqueta in estados %}<a href="?estado={{ valor }}" {% if request.GET.estado|default:'' == valor %}aria-current="page"{% endif %}>{{ etiqueta }}</a>{% endfor %}</nav>
-<div class="student-records">
-{% for r in pagina %}
-<article class="student-record">
-  <div class="record-cover">{% if r.tiene_portada %}<img src="{% url 'est_portada' r.id_ejemplar.id_libro_id %}" alt="Portada de {{ r.id_ejemplar.id_libro.titulo }}" loading="lazy">{% else %}<span>▤</span>{% endif %}</div>
-  <div class="record-body"><span class="student-badge {{ r.estado_actual }}">{{ r.estado_actual|capfirst }}</span><h2><a href="{% url 'est_reserva_detalle' r.pk %}">{{ r.id_ejemplar.id_libro.titulo }}</a></h2><p>{{ r.id_ejemplar.id_libro.autor }}</p><div class="record-dates"><span>Reservado el <strong>{{ r.fecha_reserva|date:"d/m/Y H:i" }}</strong></span><span>Recógelo hasta <strong>{{ r.fecha_limite_recojo|date:"d/m/Y H:i" }}</strong></span></div></div>
-  <div class="record-actions"><a class="student-button subtle" href="{% url 'est_reserva_detalle' r.pk %}">Ver reserva →</a>{% if r.estado_actual == 'PENDIENTE' %}<form method="post" action="{% url 'est_cancelar_reserva' r.pk %}" data-confirm="¿Cancelar esta reserva y liberar el ejemplar?">{% csrf_token %}<button class="student-text-button danger" type="submit">Cancelar reserva</button></form>{% endif %}</div>
-</article>
-{% empty %}<div class="student-empty"><span>◷</span><h2>Aún no hay reservas aquí</h2><p>Encuentra un libro, verifica tu identidad y resérvalo.</p><a class="student-button" href="{% url 'est_catalogo' %}">Explorar libros →</a></div>{% endfor %}
+<div class="student-page-heading">
+  <h1>Mis reservas</h1>
+  <p>Consulta tus reservas y recoge tus libros a tiempo.</p>
 </div>
+
+<nav class="filter-chips" aria-label="Estado de reservas">
+  {% for valor, etiqueta in estados %}
+    <a href="?estado={{ valor }}" {% if request.GET.estado|default:'' == valor %}aria-current="page"{% endif %}>{{ etiqueta }}</a>
+  {% endfor %}
+</nav>
+
+<div class="student-records student-reservations">
+  {% for r in pagina %}
+    <article class="student-record student-reservation-card">
+      <div class="record-cover reservation-cover">
+        {% if r.tiene_portada %}
+          <img src="{% url 'est_portada' r.id_ejemplar.id_libro_id %}" alt="Portada de {{ r.id_ejemplar.id_libro.titulo }}" loading="lazy">
+        {% else %}
+          <span aria-hidden="true">&#9638;</span>
+        {% endif %}
+      </div>
+
+      <div class="reservation-content">
+        <div class="reservation-information">
+          {% if r.estado_actual == 'PENDIENTE' %}
+            <span class="student-badge PENDIENTE">Pendiente de recojo</span>
+          {% elif r.estado_actual == 'ATENDIDA' %}
+            <span class="student-badge ATENDIDA">Libro recogido</span>
+          {% elif r.estado_actual == 'VENCIDA' %}
+            <span class="student-badge VENCIDA">Vencida</span>
+          {% else %}
+            <span class="student-badge {{ r.estado_actual }}">{{ r.estado_actual|capfirst }}</span>
+          {% endif %}
+
+          <h2><a href="{% url 'est_reserva_detalle' r.pk %}">{{ r.id_ejemplar.id_libro.titulo }}</a></h2>
+          <p class="reservation-author">{{ r.id_ejemplar.id_libro.autor }}</p>
+
+          <div class="reservation-dates">
+            <span>Reservado el <strong>{{ r.fecha_reserva|date:"d/m/Y H:i" }}</strong></span>
+            {% if r.estado_actual == 'PENDIENTE' %}
+              <span>Rec&oacute;gelo hasta <strong>{{ r.fecha_limite_recojo|date:"d/m/Y H:i" }}</strong></span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if r.estado_actual == 'PENDIENTE' %}
+          <div class="reservation-timer" data-reservation-timer data-start="{{ r.fecha_reserva|date:'c' }}" data-deadline="{{ r.fecha_limite_recojo|date:'c' }}">
+            <p class="reservation-time-left"><span aria-hidden="true">&#9719;</span><span data-countdown-text aria-live="off">Calculando tiempo restante...</span></p>
+            <div class="reservation-progress" role="progressbar" aria-label="Tiempo transcurrido de la reserva" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-fill></span></div>
+          </div>
+        {% elif r.estado_actual == 'ATENDIDA' and r.tiene_prestamo %}
+          <p class="reservation-loan-note"><span aria-hidden="true">&#10003;</span> Pr&eacute;stamo registrado correctamente.</p>
+        {% endif %}
+
+        <div class="reservation-actions">
+          {% if r.estado_actual == 'PENDIENTE' %}
+            <form method="post" action="{% url 'est_cancelar_reserva' r.pk %}" data-confirm="&#191;Cancelar esta reserva y liberar el ejemplar?">
+              {% csrf_token %}
+              <button class="student-text-button danger" type="submit">Cancelar reserva</button>
+            </form>
+          {% endif %}
+
+          {% if r.estado_actual == 'ATENDIDA' and r.tiene_prestamo %}
+            <a class="student-button reservation-primary-action" href="{% url 'est_reserva_detalle' r.pk %}">Ver pr&eacute;stamo <span aria-hidden="true">&#8594;</span></a>
+          {% else %}
+            <a class="student-button reservation-primary-action" href="{% url 'est_reserva_detalle' r.pk %}">Ver reserva <span aria-hidden="true">&#8594;</span></a>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+  {% empty %}
+    <div class="student-empty">
+      <span aria-hidden="true">&#9719;</span>
+      <h2>A&uacute;n no hay reservas aqu&iacute;</h2>
+      <p>Encuentra un libro y res&eacute;rvalo desde el cat&aacute;logo.</p>
+      <a class="student-button" href="{% url 'est_catalogo' %}">Explorar libros &#8594;</a>
+    </div>
+  {% endfor %}
+</div>
+
 {% include "estudiante/partials/paginacion.html" %}
 {% endblock %}

@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.core.exceptions import ValidationError
+from django.db.models import Exists, OuterRef, Subquery
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
@@ -17,6 +18,7 @@ from app.forms.usuario_form import (
     CambioPasswordForm,
     ActualizarFotoForm,
 )
+from app.models import Devolucion, Prestamo
 from app.services import estudiante_service as estudiantes
 from app.views.panel_comun import paginar
 
@@ -58,13 +60,17 @@ def reservas(request):
         estados=[
             ('', 'Todas'),
             ('PENDIENTE', 'Pendientes'),
-            ('ATENDIDA', 'Atendidas'),
+            ('ATENDIDA', 'Recogidas'),
             ('CANCELADA', 'Canceladas'),
             ('VENCIDA', 'Vencidas'),
         ],
         **paginar(
             request,
-            estudiantes.mis_reservas(request.user, request.GET)
+            estudiantes.mis_reservas(request.user, request.GET).annotate(
+                tiene_prestamo=Exists(
+                    Prestamo.objects.filter(id_reserva_id=OuterRef('pk'))
+                )
+            )
         )
     )
 
@@ -96,15 +102,15 @@ def detalle_reserva(request, pk):
 @require_GET
 @usuario_required(rol='ESTUDIANTE')
 def prestamos(request):
+    prestamos_estudiante = estudiantes.mis_prestamos(request.user).annotate(
+        fecha_devolucion=Subquery(
+            Devolucion.objects.filter(id_prestamo_id=OuterRef('pk'))
+            .values('fecha_devolucion')[:1]
+        )
+    )
     contexto = paginar(
         request,
-        estudiantes.mis_prestamos(
-            request.user
-        ).exclude(estado='DEVUELTO')
-    )
-
-    estudiantes.indicar_plazos(
-        contexto['pagina'].object_list
+        prestamos_estudiante
     )
 
     return presentar(
