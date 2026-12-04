@@ -1,0 +1,29 @@
+
+# Entornos virtuales
+env/
+.venv/
+venv/
+
+# Variables y secretos
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.log
+.pytest_cache/
+
+# Django
+staticfiles/
+
+# Archivos multimedia y fotografías privadas
+media/*
+!media/.gitkeep
+media/rostros_demo/
+
+# Herramientas de desarrollo
+.vscode/
+.DS_Store
+Thumbs.db

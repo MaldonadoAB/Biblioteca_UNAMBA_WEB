@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static tz %}
+{% block body_class %}pagina-estudiante{% endblock %}
+{% block title %}{{ titulo }} | Biblioteca UNAMBA{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/estudiante/estudiante.css' %}">
+{% block student_styles %}{% endblock %}
+{% endblock %}
+{% block head_scripts %}
+<script src="{% static 'js/estudiante/libros.js' %}" defer></script>
+{% block student_scripts %}{% endblock %}
+{% endblock %}
+{% block content %}
+<header class="student-header">
+  <div class="student-header-inner">
+    <a class="student-brand" href="{% url 'mi_cuenta' %}" aria-label="Biblioteca UNAMBA, inicio">
+      <img src="{% static 'img/identidad/logo-unamba.png' %}" alt="Universidad Nacional Micaela Bastidas de Apurímac">
+      <span>Biblioteca<span class="student-eyebrow">TU ESPACIO PARA APRENDER</span></span>
+    </a>
+    <div class="student-account">
+      <details class="student-notifications">
+        <summary aria-label="Notificaciones"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Avisos</span>{% if avisos %}<b>{{ avisos|length }}</b>{% endif %}</summary>
+        <div class="notifications-popover">
+          <h2>Tus avisos</h2>
+          {% for aviso in avisos %}
+          <a href="{% if aviso.reserva %}{% url 'est_reserva_detalle' aviso.reserva %}{% else %}{% url 'est_prestamos' %}{% endif %}" class="notification {{ aviso.tipo }}">
+            <strong>{{ aviso.texto }}</strong><span>{{ aviso.libro }}</span>
+            <small>{% timezone "America/Lima" %}{{ aviso.fecha|date:"d M, H:i" }}{% endtimezone %}</small>
+          </a>
+          {% empty %}<p class="muted">Todo al día. Aquí verás tus próximos plazos.</p>{% endfor %}
+        </div>
+      </details>
+      <a class="student-avatar" href="{% url 'est_perfil' %}" aria-label="Mi perfil">{{ user.nombres|first|upper }}</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="student-logout" type="submit">Cerrar sesión</button></form>
+    </div>
+  </div>
+  <nav class="student-nav" aria-label="Mi biblioteca">
+    <a href="{% url 'mi_cuenta' %}" {% if modulo == 'inicio' %}aria-current="page"{% endif %}>Inicio</a>
+    <a href="{% url 'est_catalogo' %}" {% if modulo == 'catalogo' %}aria-current="page"{% endif %}>Explorar libros</a>
+    <a href="{% url 'est_reservas' %}" {% if modulo == 'reservas' %}aria-current="page"{% endif %}>Mis reservas</a>
+    <a href="{% url 'est_prestamos' %}" {% if modulo == 'prestamos' %}aria-current="page"{% endif %}>Mis préstamos</a>
+    <a href="{% url 'est_historial' %}" {% if modulo == 'historial' %}aria-current="page"{% endif %}>Historial</a>
+    <a href="{% url 'est_perfil' %}" {% if modulo == 'perfil' %}aria-current="page"{% endif %}>Mi perfil</a>
+  </nav>
+</header>
+<main class="student-main" id="contenido">
+  {% include "partials/mensajes.html" with form=None %}
+  {% timezone "America/Lima" %}{% block student_content %}{% endblock %}{% endtimezone %}
+</main>
+<footer class="student-footer">Biblioteca UNAMBA <span>Aprende. Explora. Descubre.</span><a href="{% url 'inicio' %}">Sitio principal ↗</a></footer>
+<form id="estadoEstudiante" method="post" action="{% url 'est_actualizar' %}" hidden>{% csrf_token %}</form>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% if modo_estudiante %}
+<article class="student-book-card">
+  <a class="student-cover" href="{% url 'est_libro' libro.pk %}" aria-label="Ver {{ libro.titulo }}">
+    {% if libro.tiene_portada %}<img src="{% url 'est_portada' libro.pk %}" alt="Portada de {{ libro.titulo }}" loading="lazy">
+    {% else %}<div class="cover-placeholder"><span>BIBLIOTECA UNAMBA</span><strong>{{ libro.titulo }}</strong><small>{{ libro.autor }}</small></div>{% endif %}
+  </a>
+  <div class="student-book-info">
+    <span class="book-category">{{ libro.id_categoria.nombre }}</span>
+    <h3><a href="{% url 'est_libro' libro.pk %}">{{ libro.titulo }}</a></h3><p>{{ libro.autor }}</p>
+    <span class="availability {% if libro.disponibles %}available{% else %}unavailable{% endif %}">{% if libro.disponibles %}● {{ libro.disponibles }} disponible{{ libro.disponibles|pluralize }}{% else %}Sin ejemplares libres{% endif %}</span>
+    <a class="book-detail-link" href="{% url 'est_libro' libro.pk %}">Conocer el libro <span>→</span></a>
+  </div>
+</article>
+{% else %}
+                    <article class="book-card">
+
+                        <div class="book-cover">
+                            <!-- Portada pendiente de conectar a MySQL -->
+                            <svg viewBox="0 0 64 64" fill="none"
+                                 stroke="currentColor" stroke-width="2">
+                                <path d="M7 13c10-5 18-3 25 4v38C24 48 16 46 7 51V13Z"/>
+                                <path d="M57 13c-10-5-18-3-25 4v38c8-7 16-9 25-4V13Z"/>
+                            </svg>
+                        </div>
+
+                        <div class="book-info">
+                            <h3>{% if libro %}{{ libro.titulo }}{% else %}Nombre del libro {{ numero }}{% endif %}</h3>
+                            <p class="book-author">
+                                Autor: {% if libro %}{{ libro.autor }}{% else %}Nombre del autor{% endif %}
+                            </p>
+                            <span class="book-status pending">
+                                Disponibilidad por confirmar
+                            </span>
+                        </div>
+
+                    </article>
+{% endif %}

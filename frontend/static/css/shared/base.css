@@ -1,0 +1,42 @@
+/* Reglas compartidas. Cada interfaz conserva su paleta y tipografia. */
+* { box-sizing: border-box; }
+body { margin: 0; }
+body.pagina-inicio {
+            --navy: #082b56;
+            --navy-deep: #061f42;
+            --navy-soft: #123d70;
+            --gold: #d99b13;
+            --gold-light: #f4c34e;
+            --ink: #10264a;
+            --muted: #526078;
+            --surface: #ffffff;
+            --page: #f4f6fa;
+            --shadow: 0 12px 34px rgba(8,35,73,.12);
+            --content: 1500px;
+        }
+body.pagina-inicio {
+            margin: 0;
+            color: var(--ink);
+            background: var(--page);
+            font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+        }
+body.pagina-usuario {
+      --navy: #08264b;
+      --navy-deep: #041b38;
+      --gold: #e5a51b;
+      --gold-light: #f7c64e;
+      --ink: #0b2345;
+      --muted: #718096;
+      --line: #d5dce6;
+      --paper: #ffffff;
+    }
+body.pagina-usuario {
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: #f6f8fc;
+    }
+
+.form-notice { padding: 12px 14px; border: 1px solid var(--gold); border-radius: 10px; background: #fff7e5; color: var(--ink); font-size: 14px; line-height: 1.45; }
+.form-notice.error { border-color: #c64d4d; background: #fff1f1; color: #9f2424; }
+.form-notice.success { border-color: #27804b; background: #edf8f0; color: #195d34; }
+.form-notice.error { border: 0; border-left: 3px solid #c74949; border-radius: 9px; font-size: 13px; }

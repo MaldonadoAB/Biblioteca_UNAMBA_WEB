@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Iniciar sesión | Biblioteca Inteligente UNAMBA{% endblock %}
+{% block theme_color %}#08264b{% endblock %}
+{% block body_class %}pagina-usuario{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/usuario/usuario.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="login-page" data-home-url="{% url 'inicio' %}">
+
+    <!-- PANEL IZQUIERDO: reemplaza estas dos imágenes por las tuyas -->
+    {% include "partials/marca_institucional.html" %}
+
+    <!-- PANEL DERECHO: formulario -->
+    <section class="form-panel" aria-label="Acceso a la biblioteca">
+      <div class="login-card">
+        <p class="auth-eyebrow">BIBLIOTECA UNAMBA</p>
+        <h2 class="login-heading">Iniciar Sesión</h2>
+        <p class="auth-subtitle">Qué bueno verte de nuevo.</p>
+        <div class="heading-underline"></div>
+
+        {% include "partials/mensajes.html" %}
+        <form id="loginForm" method="post" action="{% url 'login' %}" autocomplete="on">
+          {% csrf_token %}
+
+          <div class="form-group">
+            <label for="email">Correo institucional</label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="2.5" y="4.5" width="19" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M3.5 6L12 12.5L20.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <input
+                class="form-control"
+                id="email"
+                name="email"
+                value="{{ form.email.value|default_if_none:'' }}"
+                maxlength="150"
+                type="email"
+                placeholder="Ingresa tu correo institucional"
+                autocomplete="username"
+                required
+              >
+            </div>
+            {% for error in form.email.errors %}<p class="auth-field-error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label for="password">Contraseña</label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="4" y="10" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5V18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <input
+                class="form-control"
+                id="password"
+                name="password"
+                type="password"
+                placeholder="Ingresa tu contraseña"
+                autocomplete="current-password"
+                required
+              >
+              <button class="toggle-password" type="button" id="togglePassword"
+                      aria-label="Mostrar contraseña" aria-pressed="false">
+                <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M2 12S5.5 5.5 12 5.5S22 12 22 12S18.5 18.5 12 18.5S2 12 2 12Z"
+                        stroke="currentColor" stroke-width="1.8"/>
+                  <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+              </button>
+            </div>
+            {% for error in form.password.errors %}<p class="auth-field-error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+
+          <div class="form-options">
+            <label class="remember" for="remember">
+              <input type="checkbox" id="remember" name="remember"{% if form.remember.value %} checked{% endif %}>
+              <span>Recordarme</span>
+            </label>
+            <a class="forgot-link" href="{% url 'login' %}#recuperar">¿Olvidaste tu contraseña?</a>
+          </div>
+
+          <button class="submit-button" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 4H19C20.1 4 21 4.9 21 6V18C21 19.1 20.1 20 19 20H14"
+                    stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M3 12H15M10 7L15 12L10 17"
+                    stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Ingresar</span>
+          </button>
+        </form>
+
+        <div class="register-area">
+          <p class="register-question">¿Aún no tienes una cuenta?</p>
+          <a class="register-link" href="{% url 'registro' %}">Regístrate</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <aside id="recuperar" class="recovery-notice" role="status">
+    La recuperación de contraseña aún no está disponible. Contacta a la biblioteca.
+    <a href="{% url 'login' %}">Volver al inicio de sesión</a>
+  </aside>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/usuario/usuario.js' %}" defer></script>
+{% endblock %}

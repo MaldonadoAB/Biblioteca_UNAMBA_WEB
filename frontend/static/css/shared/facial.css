@@ -1,0 +1,38 @@
+.facial-section {
+  --navy: #082b56; --navy-deep: #061f42; --gold: #d99b13; --line: #dce4ee;
+  margin: 0 0 24px; padding: 20px; min-width: 0; border: 1px solid var(--line);
+  border-radius: 20px; background: linear-gradient(145deg, #fff, #f3f6fa);
+}
+.facial-section legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.facial-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.facial-label { color: var(--navy); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; }
+.facial-time { padding: 5px 10px; border-radius: 20px; background: #fff1ce; color: #875c06; font-size: 12px; font-weight: 700; }
+.facial-section .field-help { color: #526078; font-size: 14px; line-height: 1.5; margin: 9px 0 16px; }
+.facial-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.5; margin-bottom: 16px; color: #526078; }
+.facial-consent input { flex: 0 0 auto; margin-top: 3px; width: 18px; height: 18px; accent-color: var(--navy); }
+.facial-camera, .facial-preview, .facial-idle { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: var(--navy-deep); margin: 0; }
+.facial-camera video, .facial-preview img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.facial-idle { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #b7cae3; background: radial-gradient(ellipse at 50% 40%, #1a416f, #061f42); }
+.facial-idle svg { width: 88px; height: 88px; color: #f4c34e; }
+.facial-idle span { font-size: 14px; }
+.facial-guide { position: absolute; left: 22%; top: 12%; width: 56%; height: 76%; border: 2px dashed rgba(255,255,255,.7); border-radius: 18px; box-shadow: 0 0 0 200px rgba(0,0,0,.17); }
+.facial-guide.ready { border-color: rgba(255,255,255,.85); }
+.facial-tracking { position: absolute; inset: 0; pointer-events: none; }
+.facial-face { position: absolute; border: 2.5px solid #f4c34e; border-radius: 8px; box-shadow: 0 0 0 1px rgba(0,0,0,.15); transition: left .12s linear, top .12s linear, width .12s linear, height .12s linear; }
+.facial-face::before { content: "Rostro detectado"; position: absolute; left: -2px; top: -26px; white-space: nowrap; border-radius: 5px 5px 0 0; padding: 4px 7px; color: #082b56; background: #f4c34e; font-size: 10px; font-weight: 800; }
+.facial-face.ready { border-color: #53e0a0; }
+.facial-face.ready::before { content: "Bien ubicado"; background: #53e0a0; }
+.facial-live { position: absolute; top: 12px; left: 12px; padding: 6px 10px; border-radius: 20px; color: #fff; background: rgba(4,27,56,.75); font-size: 10px; }
+.facial-live::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: #53e0a0; }
+.facial-countdown { position: absolute; top: 12px; right: 12px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: #fff; font-size: 25px; font-weight: 800; color: var(--navy); box-shadow: 0 3px 12px #0002; }
+.facial-progress { height: 4px; overflow: hidden; background: #dfe6ee; margin-top: 12px; border-radius: 4px; }
+.facial-progress span { display: block; width: 0; height: 100%; background: #20a570; transition: width .2s linear; }
+.facial-preview figcaption { position: absolute; bottom: 12px; left: 12px; padding: 6px 11px; border-radius: 20px; background: #e4f8ec; color: #17653f; font-size: 12px; font-weight: 700; }
+.facial-status { font-size: 13px; line-height: 1.5; color: var(--navy); min-height: 20px; margin: 10px 0 14px; }
+.facial-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.facial-button { border: 1px solid #c9d5e4; border-radius: 10px; padding: 10px 15px; background: #fff; color: var(--navy); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s, transform .2s; }
+.facial-button:hover { background: #eef3f9; transform: translateY(-1px); }
+#facialActivar { color: #fff; background: var(--navy); border-color: var(--navy); }
+.facial-button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.facial-section [hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .facial-section * { transition: none; } }

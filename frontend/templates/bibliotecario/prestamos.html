@@ -1,0 +1,2 @@
+{% extends "bibliotecario/base.html" %}
+{% block panel_content %}<div class="page-toolbar"><p>Los préstamos se registran desde una reserva, validando el rostro durante el recojo.</p><a class="btn primary" href="{% url 'bib_reservas' %}?estado=PENDIENTE">Atender reservas</a></div><section class="panel">{% include "bibliotecario/partials/filtros_estado.html" %}{% include "bibliotecario/partials/tabla_prestamos.html" with filas=pagina %}{% include "bibliotecario/partials/paginacion.html" %}</section>{% endblock %}

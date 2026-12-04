@@ -1,0 +1,17 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="{% block theme_color %}#082b56{% endblock %}">
+    <title>{% block title %}Biblioteca Inteligente UNAMBA{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/shared/base.css' %}">
+    {% block styles %}{% endblock %}
+    {% block head_scripts %}{% endblock %}
+</head>
+<body class="{% block body_class %}pagina-inicio{% endblock %}">
+    {% block content %}{% endblock %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,2 @@
+{% extends "bibliotecario/base.html" %}
+{% block panel_content %}<div class="page-toolbar"><p>Gestiona las solicitudes y los plazos de recojo.</p><a class="btn primary" href="{% url 'bib_reserva_nueva' %}">+ Registrar reserva</a></div><section class="panel">{% include "bibliotecario/partials/filtros_estado.html" %}{% include "bibliotecario/partials/tabla_reservas.html" with filas=pagina %}{% include "bibliotecario/partials/paginacion.html" %}</section>{% endblock %}

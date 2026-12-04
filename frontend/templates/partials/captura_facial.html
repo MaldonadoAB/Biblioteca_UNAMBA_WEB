@@ -1,0 +1,49 @@
+          <fieldset class="facial-section" id="capturaFacial" data-validacion-url="{% url 'validar_rostro' %}">
+            <legend>{% if modo_prueba %}Valida tu identidad{% else %}Tu fotografía{% endif %}</legend>
+            <div class="facial-heading"><span class="facial-label">CAPTURA AUTOMÁTICA</span><span class="facial-time">2 segundos</span></div>
+            <p class="field-help" id="facialInstrucciones">Centra tu rostro. Nosotros tomamos la foto.</p>
+            {% if modo_prueba %}
+            <label class="facial-consent" for="id_consentimiento_facial">
+              <input type="checkbox" id="id_consentimiento_facial" required>
+              <span>{% if consentimiento_reserva %}Acepto verificar mi identidad y la detección de vida con esta captura para reservar el libro.{% elif consentimiento_recojo %}Acepto comparar esta captura con mi foto registrada para confirmar el recojo del libro.{% else %}Acepto comparar esta captura con mi foto registrada para esta prueba.{% endif %}</span>
+            </label>
+            {% else %}
+            <label class="facial-consent" for="{{ form.consentimiento_facial.id_for_label }}">
+              {{ form.consentimiento_facial }}
+              <span>Acepto que la Biblioteca UNAMBA capture y guarde mi fotografía facial asociada a mi cuenta para futuras verificaciones de identidad en sus servicios bibliotecarios. Puedo consultar su tratamiento o solicitar su eliminación a la biblioteca. La fotografía es obligatoria para este registro.</span>
+            </label>
+            {% for error in form.consentimiento_facial.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            {% endif %}
+            <div class="facial-idle" id="facialEspera" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none"><path d="M8 22V10h12M44 10h12v12M8 42v12h12M44 54h12V42" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="26" r="9" stroke="currentColor" stroke-width="2.5"/><path d="M18 48c0-9 6-14 14-14s14 5 14 14" stroke="currentColor" stroke-width="2.5"/></svg>
+              <span>Tu rostro va aquí</span>
+            </div>
+            <div class="facial-camera" id="facialCamara" hidden>
+              <video id="facialVideo" autoplay muted playsinline aria-describedby="facialInstrucciones"></video>
+              <div class="facial-guide" id="facialGuia" aria-hidden="true"></div>
+              <div class="facial-tracking" id="facialRostros" aria-hidden="true"></div>
+              <span class="facial-live">Cámara activa</span>
+              <span class="facial-countdown" id="facialCuenta" aria-hidden="true" hidden></span>
+            </div>
+            <figure class="facial-preview" id="facialPreview" hidden>
+              <img id="facialFotoPreview" alt="Tu fotografía facial capturada">
+              <figcaption>Fotografía lista</figcaption>
+            </figure>
+            <div class="facial-progress" aria-hidden="true"><span id="facialProgreso"></span></div>
+            <p class="facial-status" id="facialEstado" role="status" aria-live="polite">Acepta y activa la cámara.</p>
+            <div class="facial-actions">
+              <button type="button" class="facial-button" id="facialActivar" disabled>Activar cámara</button>
+              <button type="button" class="facial-button" id="facialDetener" hidden>Detener cámara</button>
+              <button type="button" class="facial-button" id="facialRepetir" hidden>Tomar otra foto</button>
+            </div>
+            {% if modo_prueba %}
+            <input type="hidden" name="foto_registro" id="id_foto_registro">
+            <input type="hidden" name="captura_token" id="id_captura_token">
+            {% else %}
+            {{ form.foto_registro }}
+            {{ form.captura_token }}
+            {% for error in form.foto_registro.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            {% for error in form.captura_token.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            {% endif %}
+            <noscript><p class="field-error">Activa JavaScript para completar la captura facial obligatoria.</p></noscript>
+          </fieldset>

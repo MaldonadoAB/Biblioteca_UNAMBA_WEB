@@ -1,0 +1,16 @@
+{% extends "estudiante/base.html" %}
+{% block student_content %}
+<div class="student-page-heading"><p class="student-eyebrow">CADA LECTURA CUENTA</p><h1>Tu recorrido por la biblioteca</h1><p>Tus reservas, préstamos y devoluciones en un solo lugar.</p></div>
+<section class="student-surface">
+  <form class="history-filters" method="get">
+    {% for campo in form %}<div><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{% for error in campo.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>{% endfor %}
+    <button class="student-button" type="submit">Filtrar</button><a href="{% url 'est_historial' %}" class="clear-filters">Limpiar</a>
+  </form>
+  {% for error in form.non_field_errors %}<p class="student-notice error" role="alert">{{ error }}</p>{% endfor %}
+</section>
+<div class="student-timeline">
+{% for evento in pagina %}<article class="timeline-event"><span class="timeline-dot" aria-hidden="true">{% if evento.tipo_evento == 'reserva' %}◷{% elif evento.tipo_evento == 'prestamo' %}▤{% else %}✓{% endif %}</span><div><p class="student-eyebrow">{% if evento.tipo_evento == 'reserva' %}Reserva{% elif evento.tipo_evento == 'prestamo' %}Préstamo{% else %}Devolución{% endif %} · {{ evento.fecha|date:"d M Y, H:i" }}</p><h2>{{ evento.libro_titulo }}</h2><span class="student-badge {{ evento.estado_evento }}">{% if evento.estado_evento == 'DANADO' %}Dañado{% else %}{{ evento.estado_evento|capfirst }}{% endif %}</span><a href="{% url 'est_reserva_detalle' evento.reserva_pk %}">Consultar reserva →</a></div></article>
+{% empty %}<div class="student-empty"><span>▤</span><h2>No hay actividad para mostrar</h2><p>Tu historial aparecerá aquí conforme utilices la biblioteca.</p></div>{% endfor %}
+</div>
+{% include "estudiante/partials/paginacion.html" %}
+{% endblock %}

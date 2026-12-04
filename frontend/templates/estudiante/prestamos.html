@@ -1,0 +1,14 @@
+{% extends "estudiante/base.html" %}
+{% block student_content %}
+<div class="student-page-heading"><p class="student-eyebrow">LECTURAS QUE TE ACOMPAÑAN</p><h1>Mis préstamos</h1><p>Ten a mano tus fechas de devolución. Devuelve los libros en la biblioteca.</p></div>
+<div class="student-records">
+{% for p in pagina %}
+<article class="student-record {% if p.estado_actual == 'VENCIDO' %}overdue-record{% endif %}">
+  <div class="record-cover">{% if p.tiene_portada %}<img src="{% url 'est_portada' p.id_reserva.id_ejemplar.id_libro_id %}" alt="Portada de {{ p.id_reserva.id_ejemplar.id_libro.titulo }}" loading="lazy">{% else %}<span>▤</span>{% endif %}</div>
+  <div class="record-body"><span class="student-badge {{ p.estado_actual }}">{{ p.estado_actual|capfirst }}</span><h2>{{ p.id_reserva.id_ejemplar.id_libro.titulo }}</h2><p>{{ p.id_reserva.id_ejemplar.id_libro.autor }}</p><div class="record-dates"><span>Lo recibiste el <strong>{{ p.fecha_prestamo|date:"d/m/Y H:i" }}</strong></span><span>Devuélvelo hasta <strong>{{ p.fecha_vencimiento|date:"d/m/Y H:i" }}</strong></span></div></div>
+  <div class="loan-countdown {% if p.estado_actual == 'VENCIDO' %}danger{% endif %}">{% if p.estado_actual == 'VENCIDO' %}<strong>Vencido</strong><span>Devuélvelo cuanto antes</span>{% elif p.dias_restantes <= 1 %}<strong>Muy pronto</strong><span>Revisa la hora de devolución</span>{% else %}<strong>{{ p.dias_restantes }} días</strong><span>Para la devolución</span>{% endif %}<a href="{% url 'est_reserva_detalle' p.id_reserva_id %}">Ver reserva →</a></div>
+</article>
+{% empty %}<div class="student-empty"><span>✓</span><h2>No tienes préstamos pendientes</h2><p>Todo al día. Tu próxima lectura te espera en el catálogo.</p><a class="student-button" href="{% url 'est_catalogo' %}">Buscar un libro</a></div>{% endfor %}
+</div>
+{% include "estudiante/partials/paginacion.html" %}
+{% endblock %}

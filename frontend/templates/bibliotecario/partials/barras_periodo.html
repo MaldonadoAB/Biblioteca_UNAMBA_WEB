@@ -1,0 +1,1 @@
+<div class="bar-chart">{% for fila in datos %}<div class="chart-column"><strong>{{ fila.total }}</strong><span class="chart-bar" data-bar-value="{{ fila.total }}" aria-label="{{ fila.mes|date:'m/Y' }}: {{ fila.total }} préstamos"></span><small>{{ fila.mes|date:"M Y" }}</small></div>{% empty %}<p class="empty">No hay préstamos en este periodo.</p>{% endfor %}</div>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load static tz %}
+{% block body_class %}pagina-bibliotecario{% endblock %}
+{% block title %}{{ titulo }} | Biblioteca UNAMBA{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/bibliotecario/bibliotecario.css' %}">{% block panel_styles %}{% endblock %}{% endblock %}
+{% block head_scripts %}<script src="{% static 'js/bibliotecario/bibliotecario.js' %}" defer></script>{% block panel_scripts %}{% endblock %}{% endblock %}
+{% block content %}
+<div class="admin-shell">
+  {% include "partials/sidebar.html" %}
+  <div class="admin-main">
+    <header class="admin-header">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="adminSidebar">☰</button>
+      <div><span class="eyebrow">BIBLIOTECA UNAMBA</span><h1>{{ titulo }}</h1></div>
+      <div class="admin-account"><span class="avatar">B</span><div><strong>{{ user.nombres }}</strong><small>{% if request.session.bibliotecario_desarrollo %}Sesión local de desarrollo{% else %}Bibliotecario{% endif %}</small></div></div>
+    </header>
+    <main class="admin-content">
+      {% include "partials/mensajes.html" with form=None %}
+      {% timezone "America/Lima" %}{% block panel_content %}{% endblock %}{% endtimezone %}
+    </main>
+  </div>
+</div>
+{% endblock %}

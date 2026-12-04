@@ -1,0 +1,13 @@
+{% extends "estudiante/base.html" %}
+{% block student_content %}
+<a class="student-back" href="{% url 'est_reservas' %}">← Mis reservas</a>
+<section class="student-surface reservation-detail">
+  <p class="student-eyebrow">RESERVA #{{ reserva.pk }}</p><span class="student-badge {{ reserva.estado_actual }}">{{ reserva.estado_actual|capfirst }}</span>
+  <h1>{{ reserva.id_ejemplar.id_libro.titulo }}</h1><p>{{ reserva.id_ejemplar.id_libro.autor }}</p>
+  <dl class="student-data"><dt>Ejemplar</dt><dd>{{ reserva.id_ejemplar.codigo_inventario }}</dd><dt>Reservado el</dt><dd>{{ reserva.fecha_reserva|date:"d/m/Y H:i" }}</dd><dt>Recojo hasta</dt><dd>{{ reserva.fecha_limite_recojo|date:"d/m/Y H:i" }}</dd></dl>
+  {% if reserva.estado_actual == 'PENDIENTE' %}<div class="student-notice">Tu libro está separado. Acércate a la biblioteca antes del plazo; se verificará tu identidad al recogerlo.</div><form method="post" action="{% url 'est_cancelar_reserva' reserva.pk %}" data-confirm="¿Cancelar tu reserva?">{% csrf_token %}<button class="student-button subtle" type="submit">Cancelar reserva</button></form>
+  {% elif reserva.estado_actual == 'VENCIDA' %}<p class="student-notice error">El plazo de recojo terminó. Puedes buscar otro ejemplar en el catálogo.</p>
+  {% elif reserva.estado_actual == 'CANCELADA' %}<p class="student-notice">Esta reserva fue cancelada.</p>{% endif %}
+  {% if prestamo %}<div class="student-notice success">Préstamo {{ prestamo.estado_actual|lower }}. Fecha de devolución: {{ prestamo.fecha_vencimiento|date:"d/m/Y H:i" }}.</div><a class="student-button" href="{% url 'est_prestamos' %}">Mis préstamos</a>{% endif %}
+</section>
+{% endblock %}

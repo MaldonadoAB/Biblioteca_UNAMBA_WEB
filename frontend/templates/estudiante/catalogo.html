@@ -1,0 +1,16 @@
+{% extends "estudiante/base.html" %}
+{% block student_content %}
+<div class="student-page-heading"><p class="student-eyebrow">EXPLORA, APRENDE, DESCUBRE</p><h1>Tu próxima lectura está aquí</h1><p>Busca entre los libros de tu biblioteca y reserva tu ejemplar.</p></div>
+<section class="student-surface">
+  <form class="catalog-filters" method="get" role="search">
+    <div class="filter-search"><label for="buscarCatalogo">¿Qué estás buscando?</label><input class="student-input" id="buscarCatalogo" name="q" type="search" value="{{ request.GET.q }}" placeholder="Título, autor o ISBN" maxlength="250"></div>
+    <div><label for="categoria">Categoría</label><select class="student-input" id="categoria" name="categoria"><option value="">Todas las categorías</option>{% for c in categorias %}<option value="{{ c.pk }}" {% if request.GET.categoria == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}</select></div>
+    <div><label for="escuela">Escuela profesional</label><select class="student-input" id="escuela" name="escuela"><option value="">Todas las escuelas</option>{% for e in escuelas %}<option value="{{ e.pk }}" {% if request.GET.escuela == e.pk|stringformat:'s' %}selected{% endif %}>{{ e.nombre }}</option>{% endfor %}</select></div>
+    <div><label for="disponibilidad">Disponibilidad</label><select class="student-input" id="disponibilidad" name="disponibilidad"><option value="">Todos los libros</option><option value="disponible" {% if request.GET.disponibilidad == 'disponible' %}selected{% endif %}>Disponibles</option><option value="agotado" {% if request.GET.disponibilidad == 'agotado' %}selected{% endif %}>Sin ejemplares libres</option></select></div>
+    <button class="student-button" type="submit">Buscar</button><a class="clear-filters" href="{% url 'est_catalogo' %}">Limpiar filtros</a>
+  </form>
+</section>
+<div class="results-heading"><h2>{% if request.GET.q %}Resultados para «{{ request.GET.q }}»{% else %}Descubre el catálogo{% endif %}</h2><span>{{ pagina.paginator.count }} libro{{ pagina.paginator.count|pluralize }}</span></div>
+<div class="student-books">{% for libro in pagina %}{% include "partials/tarjeta_libro.html" with modo_estudiante=True %}{% empty %}<div class="student-empty"><span>⌕</span><h3>No encontramos libros con esos filtros</h3><p>Prueba con otro título, autor o categoría.</p><a class="student-button subtle" href="{% url 'est_catalogo' %}">Ver todo el catálogo</a></div>{% endfor %}</div>
+{% include "estudiante/partials/paginacion.html" %}
+{% endblock %}
