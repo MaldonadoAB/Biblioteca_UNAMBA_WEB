@@ -1,2 +1,194 @@
-{% extends "bibliotecario/base.html" %}
-{% block panel_content %}<div class="page-toolbar"><p>Los préstamos se registran desde una reserva, validando el rostro durante el recojo.</p><a class="btn primary" href="{% url 'bib_reservas' %}?estado=PENDIENTE">Atender reservas</a></div><section class="panel">{% include "bibliotecario/partials/filtros_estado.html" %}{% include "bibliotecario/partials/tabla_prestamos.html" with filas=pagina %}{% include "bibliotecario/partials/paginacion.html" %}</section>{% endblock %}
+{% extends "base.html" %}
+{% load static tz %}
+
+{% block panel_styles %}
+    {% if request.resolver_match.url_name == 'bib_recojo' %}
+        <link rel="stylesheet" href="{% static 'css/reconocimiento_facial.css' %}">
+    {% else %}
+        {{ block.super }}
+    {% endif %}
+{% endblock %}
+
+{% block panel_scripts %}
+    {% if request.resolver_match.url_name == 'bib_recojo' %}
+        <script src="{% static 'js/reconocimiento_facial.js' %}" defer></script>
+    {% else %}
+        {{ block.super }}
+    {% endif %}
+{% endblock %}
+
+{% block panel_content %}
+    {% if request.resolver_match.url_name == 'bib_recojo' %}
+        <a class="backLink" href="{% url 'bib_reservas' %}">← Volver a reservas</a>
+        <form id="recojoForm" class="recojoLayout" method="post"
+              action="{% url 'bib_recojo_confirmar' reserva.pk %}"
+              data-verificacion-url="{% url 'bib_recojo_verificar' reserva.pk %}">
+            {% csrf_token %}
+            <section class="panel recojoResumen" aria-labelledby="recojoLibroTitulo">
+                <div class="recojoLibro">
+                    <div class="recojoPortada">
+                        {% if reserva.tiene_portada %}
+                            <img src="{% url 'bib_portada' reserva.id_ejemplar.id_libro_id %}"
+                                 alt="Portada de {{ reserva.id_ejemplar.id_libro.titulo }}">
+                        {% else %}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M5 9c7-4 13-2 19 3v30c-6-5-12-7-19-3V9ZM43 9c-7-4-13-2-19 3v30c6-5 12-7 19-3V9Z"/>
+                            </svg>
+                        {% endif %}
+                    </div>
+                    <h2 id="recojoLibroTitulo">{{ reserva.id_ejemplar.id_libro.titulo }}</h2>
+                </div>
+                <dl class="recojoDatos">
+                    <div>
+                        <dt>Estudiante</dt>
+                        <dd>{{ reserva.id_usuario.nombres }} {{ reserva.id_usuario.apellidos }}</dd>
+                    </div>
+                    <div>
+                        <dt>Código universitario</dt>
+                        <dd>{{ reserva.id_usuario.codigo_estudiante }}</dd>
+                    </div>
+                    <div>
+                        <dt>Ejemplar</dt>
+                        <dd>{{ reserva.id_ejemplar.codigo_inventario }}</dd>
+                    </div>
+                </dl>
+                <div class="recojoFecha">
+                    <label for="{{ form.fecha_vencimiento.id_for_label }}">Fecha límite de devolución</label>
+                    {{ form.fecha_vencimiento }}
+                    {% for error in form.fecha_vencimiento.errors %}<p class="fieldError">{{ error }}</p>{% endfor %}
+                </div>
+                <details class="recojoObservacion">
+                    <summary>Observación (opcional)</summary>
+                    <label class="recojoSoloLectores" for="{{ form.observacion.id_for_label }}">{{ form.observacion.label }}</label>
+                    {{ form.observacion }}
+                </details>
+            </section>
+            <section class="panel recojoIdentidad" aria-labelledby="recojoIdentidadTitulo">
+                <h2 id="recojoIdentidadTitulo">Verificación de identidad</h2>
+                {% if valida %}
+                    <fieldset class="facialSection" id="capturaFacial"
+                              data-validacion-url="{% url 'validar_rostro' %}"
+                              data-consentimiento-previo="true">
+                        <legend>Rostro del estudiante</legend>
+                        <div class="facialIdle" id="facialEspera" aria-hidden="true">
+                            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                                <path d="M10 23V12h11M43 12h11v11M10 41v11h11M43 52h11V41"
+                                      stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                                <circle cx="32" cy="27" r="7" stroke="currentColor" stroke-width="3"/>
+                                <path d="M22 45c1-6 4-9 10-9s9 3 10 9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                            <span>Rostro del estudiante</span>
+                        </div>
+                        <div class="facialCamera" id="facialCamara" hidden>
+                            <video id="facialVideo" autoplay muted playsinline aria-label="Rostro del estudiante"></video>
+                            <div class="facialGuide" id="facialGuia" aria-hidden="true"></div>
+                            <div class="facialTracking" id="facialRostros" aria-hidden="true"></div>
+                            <span class="facialLive">Cámara activa</span>
+                            <span class="facialCountdown" id="facialCuenta" aria-hidden="true" hidden></span>
+                        </div>
+                        <figure class="facialPreview" id="facialPreview" hidden>
+                            <img id="facialFotoPreview" alt="Captura del rostro del estudiante">
+                            <figcaption>Captura preparada para verificar la identidad.</figcaption>
+                        </figure>
+                        <div class="facialProgress" aria-hidden="true"><span id="facialProgreso"></span></div>
+                        <p class="facialStatus" id="facialEstado" role="status" aria-live="polite" hidden></p>
+                        <p class="recojoAviso">La captura se comparará con la fotografía registrada del estudiante.</p>
+                        <div class="facialActions">
+                            <button type="button" class="recojoBoton" id="facialActivar">Iniciar verificación facial</button>
+                            <button type="button" class="recojoBoton" id="facialRepetir" hidden>Repetir verificación facial</button>
+                            <button type="button" class="recojoTextoBoton" id="facialDetener" hidden>Detener cámara</button>
+                        </div>
+                        <input type="hidden" name="foto_registro" id="id_foto_registro">
+                        <input type="hidden" name="captura_token" id="id_captura_token">
+                    </fieldset>
+                    <input type="hidden" name="certificado" id="recojoCertificado">
+                    <button id="confirmarRecojo" class="recojoBoton" type="submit" disabled>Confirmar entrega</button>
+                    <p id="resultadoRecojo" class="recojoResultado" role="status" aria-live="polite">Pendiente de verificación facial</p>
+                    <a id="consultarPrestamos" class="backLink" href="{% url 'bib_prestamos' %}" hidden>Consultar préstamos →</a>
+                    <noscript><p class="notice error">Activa JavaScript para verificar la identidad y confirmar la entrega.</p></noscript>
+                {% else %}
+                    <div class="recojoNoDisponible">Rostro del estudiante</div>
+                    <p class="recojoAviso">La captura se comparará con la fotografía registrada del estudiante.</p>
+                    <button class="recojoBoton" type="button" disabled>Iniciar verificación facial</button>
+                    <button class="recojoBoton" type="button" disabled>Confirmar entrega</button>
+                    <p class="notice error">Esta reserva ya fue atendida o su plazo de recojo venció.</p>
+                {% endif %}
+            </section>
+        </form>
+    {% else %}
+        <div class="pageToolbar">
+            <p>
+                Los préstamos se registran desde una reserva, validando el rostro durante el recojo.
+            </p>
+            <a class="btn primary" href="{% url 'bib_reservas' %}?estado=PENDIENTE">Atender reservas</a>
+        </div>
+        <section class="panel">
+            <form class="filters" method="get">
+                <input class="control" name="q" placeholder="{{ buscar_placeholder|default:'Buscar por código o libro' }}" value="{{ request.GET.q }}"><select class="control" name="estado"><option value="">Todos los estados</option>{% for valor, etiqueta in estados %}<option value="{{ valor }}" {% if request.GET.estado == valor %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}</select><button class="btn primary">Buscar</button><a class="btn subtle" href="{{ request.path }}">Limpiar</a>
+            </form>
+            {% with filas=pagina %}
+                <div class="tableScroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>
+                                    Estudiante
+                                </th>
+                                <th>
+                                    Libro / ejemplar
+                                </th>
+                                <th>
+                                    Préstamo
+                                </th>
+                                <th>
+                                    Vencimiento
+                                </th>
+                                <th>
+                                    Estado
+                                </th>
+                                <th>
+                                    Acción
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in filas %}
+                                <tr>
+                                    <td>
+                                        {{ p.id_reserva.id_usuario.nombres }} {{ p.id_reserva.id_usuario.apellidos }}<small>{{ p.id_reserva.id_usuario.codigo_estudiante }}</small>
+                                    </td>
+                                    <td>
+                                        {{ p.id_reserva.id_ejemplar.id_libro.titulo }}<small>{{ p.id_reserva.id_ejemplar.codigo_inventario }}</small>
+                                    </td>
+                                    <td>
+                                        {{ p.fecha_prestamo|date:"d/m/Y H:i" }}
+                                    </td>
+                                    <td>
+                                        {{ p.fecha_vencimiento|date:"d/m/Y H:i" }}
+                                    </td>
+                                    <td>
+                                        <span class="badge {{ p.estado_actual }}">{{ p.estado_actual|lower }}</span>
+                                    </td>
+                                    <td>
+                                        {% if p.estado != 'DEVUELTO' %}<a href="{% url 'bib_devolver' p.pk %}">Registrar devolución</a>{% else %}—{% endif %}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="6" class="empty">
+                                        No hay préstamos que coincidan.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endwith %}
+            {% if pagina.paginator.num_pages > 1 %}
+                <nav class="pagination" aria-label="Páginas">
+                    {% if pagina.has_previous %}<a class="btn subtle" href="?{{ filtros_url }}&pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} registros</span>{% if pagina.has_next %}<a class="btn subtle" href="?{{ filtros_url }}&pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+                </nav>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

@@ -1,86 +1,836 @@
-{% extends "estudiante/base.html" %}
-{% load static %}
-{% block student_scripts %}<script src="{% static 'js/estudiante/reservas.js' %}" defer></script>{% endblock %}
+{% extends "base.html" %}
+{% load static tz %}
+
+{% block student_styles %}
+    {% if request.resolver_match.url_name == 'est_reservar' %}
+        <link rel="stylesheet" href="{% static 'css/reconocimiento_facial.css' %}">
+    {% endif %}
+{% endblock %}
+
+{% block student_scripts %}
+    {% if request.resolver_match.url_name == 'est_reservar' %}
+        <script src="{% static 'js/reconocimiento_facial.js' %}" defer></script>
+        <script src="{% static 'js/reservas.js' %}?v=4" defer></script>
+    {% elif request.resolver_match.url_name != 'est_reserva_detalle' %}
+        <script src="{% static 'js/reservas.js' %}" defer></script>
+    {% endif %}
+{% endblock %}
+
 {% block student_content %}
-<div class="student-page-heading">
-  <h1>Mis reservas</h1>
-  <p>Consulta tus reservas y recoge tus libros a tiempo.</p>
-</div>
 
-<nav class="filter-chips" aria-label="Estado de reservas">
-  {% for valor, etiqueta in estados %}
-    <a href="?estado={{ valor }}" {% if request.GET.estado|default:'' == valor %}aria-current="page"{% endif %}>{{ etiqueta }}</a>
-  {% endfor %}
-</nav>
+    {% if request.resolver_match.url_name == 'est_reservar' %}
 
-<div class="student-records student-reservations">
-  {% for r in pagina %}
-    <article class="student-record student-reservation-card">
-      <div class="record-cover reservation-cover">
-        {% if r.tiene_portada %}
-          <img src="{% url 'est_portada' r.id_ejemplar.id_libro_id %}" alt="Portada de {{ r.id_ejemplar.id_libro.titulo }}" loading="lazy">
-        {% else %}
-          <span aria-hidden="true">&#9638;</span>
-        {% endif %}
-      </div>
+        <!-- CONFIRMACIÓN DE RESERVA -->
 
-      <div class="reservation-content">
-        <div class="reservation-information">
-          {% if r.estado_actual == 'PENDIENTE' %}
-            <span class="student-badge PENDIENTE">Pendiente de recojo</span>
-          {% elif r.estado_actual == 'ATENDIDA' %}
-            <span class="student-badge ATENDIDA">Libro recogido</span>
-          {% elif r.estado_actual == 'VENCIDA' %}
-            <span class="student-badge VENCIDA">Vencida</span>
-          {% else %}
-            <span class="student-badge {{ r.estado_actual }}">{{ r.estado_actual|capfirst }}</span>
-          {% endif %}
+        <a class="studentBack" href="{% url 'est_libro' libro.pk %}">
+            ← Volver al libro
+        </a>
 
-          <h2><a href="{% url 'est_reserva_detalle' r.pk %}">{{ r.id_ejemplar.id_libro.titulo }}</a></h2>
-          <p class="reservation-author">{{ r.id_ejemplar.id_libro.autor }}</p>
+        <div class="studentPageHeading">
+            <p class="studentEyebrow">
+                UN PASO MÁS CERCA DE TU LECTURA
+            </p>
+            <h1>Este libro puede ser tuyo</h1>
+            <p>Verifica tu identidad y confirma la reserva.</p>
+        </div>
 
-          <div class="reservation-dates">
-            <span>Reservado el <strong>{{ r.fecha_reserva|date:"d/m/Y H:i" }}</strong></span>
-            {% if r.estado_actual == 'PENDIENTE' %}
-              <span>Rec&oacute;gelo hasta <strong>{{ r.fecha_limite_recojo|date:"d/m/Y H:i" }}</strong></span>
+        <ol class="reservationSteps" aria-label="Pasos de reserva">
+            <li>1. Captura tu rostro</li>
+            <li>2. Verifica tu identidad</li>
+            <li>3. Confirma tu reserva</li>
+        </ol>
+
+        <div class="studentOperation">
+
+            <!-- COLUMNA IZQUIERDA: INFORMACIÓN DEL LIBRO -->
+
+            <section class="studentSurface reservationSummary">
+
+                <p class="studentEyebrow">TU ELECCIÓN</p>
+
+                <h2>{{ libro.titulo }}</h2>
+
+                <p>{{ libro.autor }}</p>
+
+                <span class="availability available">
+                    {{ libro.disponibles }}
+                    ejemplar{{ libro.disponibles|pluralize:"es" }}
+                    disponible{{ libro.disponibles|pluralize }}
+                </span>
+
+                {% if not bloqueo %}
+
+                    <!-- FECHAS DE RESERVA -->
+
+                    <div class="studentField">
+                        <label for="fechaReservaAutomatica">
+                            Fecha de reserva
+                        </label>
+
+                        <input
+                            id="fechaReservaAutomatica"
+                            class="studentFormControl"
+                            type="date"
+                            value="{{ fecha_reserva|date:'Y-m-d' }}"
+                            readonly
+                        >
+
+                        <small class="muted">
+                            Se registra automáticamente al confirmar la reserva.
+                        </small>
+                    </div>
+
+                    <div class="studentField">
+                        <label for="{{ form_reserva.fecha_recojo.id_for_label }}">
+                            Fecha de recojo
+                        </label>
+
+                        {{ form_reserva.fecha_recojo }}
+
+                        <small class="muted">
+                            Selecciona el día en que recogerás el libro.
+                            No se admiten fechas pasadas.
+                        </small>
+                    </div>
+
+                    <script>
+                        document.getElementById(
+                            "{{ form_reserva.fecha_recojo.id_for_label }}"
+                        ).setAttribute("form", "reservaVerificacion");
+                    </script>
+
+                {% endif %}
+
+                <!-- CONDICIONES DE RESERVA -->
+
+                <div class="reservationRules">
+
+                    <h3>Reserva con tranquilidad</h3>
+
+                    <p>
+                        ◷ Tu reserva estará vigente hasta el final
+                        del día seleccionado.
+                    </p>
+
+                    <p>
+                        ▤ Hasta <strong>3 reservas pendientes</strong>
+                        y 3 préstamos activos.
+                    </p>
+
+                    <p>
+                        ✓ Tu cuenta debe estar activa y sin préstamos vencidos.
+                    </p>
+
+                    <p>
+                        ⌁ La captura se compara con tu registro
+                        y se comprueba la detección de vida.
+                    </p>
+
+                </div>
+
+                <p class="muted">
+                    El ejemplar se asigna al confirmar.
+                    Su disponibilidad puede cambiar mientras verificas
+                    tu identidad.
+                </p>
+
+            </section>
+
+            <!-- COLUMNA DERECHA: RECONOCIMIENTO FACIAL -->
+
+            <section class="studentSurface reservationCamera">
+
+                {% if bloqueo %}
+
+                    <div class="studentEmpty">
+
+                        <h2>No podemos reservar todavía</h2>
+
+                        <p>{{ bloqueo }}</p>
+
+                        <a class="studentButton subtle"
+                           href="{% url 'est_catalogo' %}">
+                            Buscar otro libro
+                        </a>
+
+                    </div>
+
+                {% else %}
+
+                    <form
+                        id="reservaVerificacion"
+                        method="post"
+                        action="{% url 'est_verificar_reserva' libro.pk %}"
+                    >
+
+                        {% csrf_token %}
+
+                        {% with modo_prueba=True consentimiento_reserva=True %}
+
+                            <fieldset
+                                class="facialSection"
+                                id="capturaFacial"
+                                data-consentimiento-previo="true"
+                                data-validacion-url="{% url 'validar_rostro' %}"
+                            >
+
+                                <legend>
+                                    {% if modo_prueba %}
+                                        Verificación de identidad
+                                    {% else %}
+                                        Tu fotografía
+                                    {% endif %}
+                                </legend>
+
+                                <div class="facialHeading">
+                                    <span class="facialLabel">
+                                        CAPTURA AUTOMÁTICA
+                                    </span>
+
+                                    <span class="facialTime">
+                                        Captura rápida
+                                    </span>
+                                </div>
+
+                                <p class="fieldHelp" id="facialInstrucciones">
+                                    Centra tu rostro frente a la cámara.
+                                    Nosotros tomamos la foto.
+                                </p>
+
+                                <!-- CÁMARA EN ESPERA -->
+
+                                <div
+                                    class="facialIdle"
+                                    id="facialEspera"
+                                    aria-hidden="true"
+                                >
+
+                                    <svg viewBox="0 0 64 64" fill="none">
+
+                                        <path
+                                            d="M8 22V10h12M44 10h12v12M8 42v12h12M44 54h12V42"
+                                            stroke="currentColor"
+                                            stroke-width="3"
+                                            stroke-linecap="round"
+                                        />
+
+                                        <circle
+                                            cx="32"
+                                            cy="26"
+                                            r="9"
+                                            stroke="currentColor"
+                                            stroke-width="2.5"
+                                        />
+
+                                        <path
+                                            d="M18 48c0-9 6-14 14-14s14 5 14 14"
+                                            stroke="currentColor"
+                                            stroke-width="2.5"
+                                        />
+
+                                    </svg>
+
+                                    <span>Tu rostro va aquí</span>
+
+                                </div>
+
+                                <!-- CÁMARA ACTIVA -->
+
+                                <div
+                                    class="facialCamera"
+                                    id="facialCamara"
+                                    hidden
+                                >
+
+                                    <video
+                                        id="facialVideo"
+                                        autoplay
+                                        muted
+                                        playsinline
+                                        aria-describedby="facialInstrucciones"
+                                    ></video>
+
+                                    <div
+                                        class="facialGuide"
+                                        id="facialGuia"
+                                        aria-hidden="true"
+                                    ></div>
+
+                                    <div
+                                        class="facialTracking"
+                                        id="facialRostros"
+                                        aria-hidden="true"
+                                    ></div>
+
+                                    <span class="facialLive">
+                                        Cámara activa
+                                    </span>
+
+                                    <span
+                                        class="facialCountdown"
+                                        id="facialCuenta"
+                                        aria-hidden="true"
+                                        hidden
+                                    ></span>
+
+                                </div>
+
+                                <!-- FOTOGRAFÍA CAPTURADA -->
+
+                                <figure
+                                    class="facialPreview"
+                                    id="facialPreview"
+                                    hidden
+                                >
+
+                                    <img
+                                        id="facialFotoPreview"
+                                        alt="Tu fotografía facial capturada"
+                                    >
+
+                                    <figcaption>
+                                        Fotografía lista
+                                    </figcaption>
+
+                                </figure>
+
+                                <!-- PROGRESO Y ESTADO -->
+
+                                <div
+                                    class="facialProgress"
+                                    aria-hidden="true"
+                                >
+                                    <span id="facialProgreso"></span>
+                                </div>
+
+                                <p
+                                    class="facialStatus"
+                                    id="facialEstado"
+                                    role="status"
+                                    aria-live="polite"
+                                >
+                                    Activa la cámara para comenzar.
+                                </p>
+
+                                <!-- CONTROLES DE CÁMARA -->
+
+                                <div class="facialActions">
+
+                                    <button
+                                        type="button"
+                                        class="facialButton"
+                                        id="facialActivar"
+                                        disabled
+                                    >
+                                        Activar cámara
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="facialButton"
+                                        id="facialDetener"
+                                        hidden
+                                    >
+                                        Detener cámara
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="facialButton"
+                                        id="facialRepetir"
+                                        hidden
+                                    >
+                                        Tomar otra foto
+                                    </button>
+
+                                </div>
+
+                                <!-- DATOS DE VALIDACIÓN FACIAL -->
+
+                                {% if modo_prueba %}
+
+                                    <input
+                                        type="hidden"
+                                        name="foto_registro"
+                                        id="id_foto_registro"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="captura_token"
+                                        id="id_captura_token"
+                                    >
+
+                                {% else %}
+
+                                    {{ form.foto_registro }}
+                                    {{ form.captura_token }}
+
+                                    {% for error in form.foto_registro.errors %}
+                                        <p class="fieldError" role="alert">
+                                            {{ error }}
+                                        </p>
+                                    {% endfor %}
+
+                                    {% for error in form.captura_token.errors %}
+                                        <p class="fieldError" role="alert">
+                                            {{ error }}
+                                        </p>
+                                    {% endfor %}
+
+                                {% endif %}
+
+                                <noscript>
+                                    <p class="fieldError">
+                                        Activa JavaScript para completar
+                                        la captura facial obligatoria.
+                                    </p>
+                                </noscript>
+
+                            </fieldset>
+
+                        {% endwith %}
+
+                    </form>
+
+                    <!-- VERIFICACIÓN DE IDENTIDAD -->
+
+                    <button
+                        id="verificarMiIdentidad"
+                        class="studentButton subtle fullWidth"
+                        type="button"
+                        disabled
+                        hidden
+                    >
+                        Verificar mi identidad
+                    </button>
+
+                    <!-- CONFIRMACIÓN DE RESERVA -->
+
+                    <form
+                        id="confirmarReservaForm"
+                        method="post"
+                        action="{% url 'est_confirmar_reserva' libro.pk %}"
+                    >
+
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            id="reservaCertificado"
+                            name="certificado"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="fecha_recojo"
+                            id="fechaRecojoConfirmada"
+                        >
+
+                        <button
+                            id="confirmarMiReserva"
+                            class="studentButton fullWidth"
+                            type="submit"
+                            aria-describedby="facialEstado"
+                            disabled
+                        >
+                            Confirmar mi reserva →
+                        </button>
+
+                    </form>
+
+                    <small class="muted">
+                        La verificación es válida durante 2 minutos.
+                        La captura no reemplaza tu fotografía registrada.
+                    </small>
+
+                {% endif %}
+
+            </section>
+
+        </div>
+
+    {% elif request.resolver_match.url_name == 'est_reserva_detalle' %}
+
+        <!-- DETALLE DE RESERVA -->
+
+        <a class="studentBack" href="{% url 'est_reservas' %}">
+            ← Mis reservas
+        </a>
+
+        <section class="studentSurface reservationDetail">
+
+            <p class="studentEyebrow">
+                RESERVA #{{ reserva.pk }}
+            </p>
+
+            <span class="studentBadge {{ reserva.estado_actual }}">
+                {{ reserva.estado_actual|capfirst }}
+            </span>
+
+            <h1>{{ reserva.id_ejemplar.id_libro.titulo }}</h1>
+
+            <p>{{ reserva.id_ejemplar.id_libro.autor }}</p>
+
+            <dl class="studentData">
+
+                <dt>Ejemplar</dt>
+
+                <dd>
+                    {{ reserva.id_ejemplar.codigo_inventario }}
+                </dd>
+
+                <dt>Reservado el</dt>
+
+                <dd>
+                    {{ reserva.fecha_reserva|date:"d/m/Y H:i" }}
+                </dd>
+
+                <dt>Recojo hasta</dt>
+
+                <dd>
+                    {{ reserva.fecha_limite_recojo|date:"d/m/Y H:i" }}
+                </dd>
+
+            </dl>
+
+            {% if reserva.estado_actual == 'PENDIENTE' %}
+
+                <div class="studentNotice">
+                    Tu libro está separado. Acércate a la biblioteca
+                    antes del plazo; se verificará tu identidad al recogerlo.
+                </div>
+
+                <form
+                    method="post"
+                    action="{% url 'est_cancelar_reserva' reserva.pk %}"
+                    data-confirm="¿Cancelar tu reserva?"
+                >
+
+                    {% csrf_token %}
+
+                    <button
+                        class="studentButton subtle"
+                        type="submit"
+                    >
+                        Cancelar reserva
+                    </button>
+
+                </form>
+
+            {% elif reserva.estado_actual == 'VENCIDA' %}
+
+                <p class="studentNotice error">
+                    El plazo de recojo terminó.
+                    Puedes buscar otro ejemplar en el catálogo.
+                </p>
+
+            {% elif reserva.estado_actual == 'CANCELADA' %}
+
+                <p class="studentNotice">
+                    Esta reserva fue cancelada.
+                </p>
+
             {% endif %}
-          </div>
+
+            {% if prestamo %}
+
+                <div class="studentNotice success">
+                    Préstamo {{ prestamo.estado_actual|lower }}.
+                    Fecha de devolución:
+                    {{ prestamo.fecha_vencimiento|date:"d/m/Y H:i" }}.
+                </div>
+
+                <a class="studentButton" href="{% url 'est_prestamos' %}">
+                    Mis préstamos
+                </a>
+
+            {% endif %}
+
+        </section>
+
+    {% else %}
+
+        <!-- LISTADO DE RESERVAS -->
+
+        <div class="studentPageHeading">
+
+            <h1>Mis reservas</h1>
+
+            <p>
+                Consulta tus reservas y recoge tus libros a tiempo.
+            </p>
+
         </div>
 
-        {% if r.estado_actual == 'PENDIENTE' %}
-          <div class="reservation-timer" data-reservation-timer data-start="{{ r.fecha_reserva|date:'c' }}" data-deadline="{{ r.fecha_limite_recojo|date:'c' }}">
-            <p class="reservation-time-left"><span aria-hidden="true">&#9719;</span><span data-countdown-text aria-live="off">Calculando tiempo restante...</span></p>
-            <div class="reservation-progress" role="progressbar" aria-label="Tiempo transcurrido de la reserva" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-fill></span></div>
-          </div>
-        {% elif r.estado_actual == 'ATENDIDA' and r.tiene_prestamo %}
-          <p class="reservation-loan-note"><span aria-hidden="true">&#10003;</span> Pr&eacute;stamo registrado correctamente.</p>
+        <!-- FILTROS -->
+
+        <nav class="filterChips" aria-label="Estado de reservas">
+
+            {% for valor, etiqueta in estados %}
+
+                <a
+                    href="?estado={{ valor }}"
+                    {% if request.GET.estado|default:'' == valor %}
+                        aria-current="page"
+                    {% endif %}
+                >
+                    {{ etiqueta }}
+                </a>
+
+            {% endfor %}
+
+        </nav>
+
+        <!-- TARJETAS DE RESERVAS -->
+
+        <div class="studentRecords studentReservations">
+
+            {% for r in pagina %}
+
+                <article class="studentRecord studentReservationCard">
+
+                    <!-- PORTADA -->
+
+                    <div class="recordCover reservationCover">
+
+                        {% if r.tiene_portada %}
+
+                            <img
+                                src="{% url 'est_portada' r.id_ejemplar.id_libro_id %}"
+                                alt="Portada de {{ r.id_ejemplar.id_libro.titulo }}"
+                                loading="lazy"
+                            >
+
+                        {% else %}
+
+                            <span aria-hidden="true">&#9638;</span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="reservationContent">
+
+                        <!-- INFORMACIÓN DEL LIBRO -->
+
+                        <div class="reservationInformation">
+
+                            {% if r.estado_actual == 'PENDIENTE' %}
+
+                                <span class="studentBadge PENDIENTE">
+                                    Pendiente de recojo
+                                </span>
+
+                            {% elif r.estado_actual == 'ATENDIDA' %}
+
+                                <span class="studentBadge ATENDIDA">
+                                    Libro recogido
+                                </span>
+
+                            {% elif r.estado_actual == 'VENCIDA' %}
+
+                                <span class="studentBadge VENCIDA">
+                                    Vencida
+                                </span>
+
+                            {% else %}
+
+                                <span class="studentBadge {{ r.estado_actual }}">
+                                    {{ r.estado_actual|capfirst }}
+                                </span>
+
+                            {% endif %}
+
+                            <h2>
+                                <a href="{% url 'est_reserva_detalle' r.pk %}">
+                                    {{ r.id_ejemplar.id_libro.titulo }}
+                                </a>
+                            </h2>
+
+                            <p class="reservationAuthor">
+                                {{ r.id_ejemplar.id_libro.autor }}
+                            </p>
+
+                            <div class="reservationDates">
+
+                                <span>
+                                    Reservado el
+                                    <strong>
+                                        {{ r.fecha_reserva|date:"d/m/Y H:i" }}
+                                    </strong>
+                                </span>
+
+                                {% if r.estado_actual == 'PENDIENTE' %}
+
+                                    <span>
+                                        Recógelo hasta
+                                        <strong>
+                                            {{ r.fecha_limite_recojo|date:"d/m/Y H:i" }}
+                                        </strong>
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <!-- TIEMPO RESTANTE -->
+
+                        {% if r.estado_actual == 'PENDIENTE' %}
+
+                            <div
+                                class="reservationTimer"
+                                data-reservation-timer
+                                data-start="{{ r.fecha_reserva|date:'c' }}"
+                                data-deadline="{{ r.fecha_limite_recojo|date:'c' }}"
+                            >
+
+                                <p class="reservationTimeLeft">
+
+                                    <span aria-hidden="true">&#9719;</span>
+
+                                    <span data-countdown-text aria-live="off">
+                                        Calculando tiempo restante...
+                                    </span>
+
+                                </p>
+
+                                <div
+                                    class="reservationProgress"
+                                    role="progressbar"
+                                    aria-label="Tiempo transcurrido de la reserva"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                    aria-valuenow="0"
+                                >
+                                    <span data-progress-fill></span>
+                                </div>
+
+                            </div>
+
+                        {% elif r.estado_actual == 'ATENDIDA' and r.tiene_prestamo %}
+
+                            <p class="reservationLoanNote">
+
+                                <span aria-hidden="true">&#10003;</span>
+
+                                Préstamo registrado correctamente.
+
+                            </p>
+
+                        {% endif %}
+
+                        <!-- ACCIONES -->
+
+                        <div class="reservationActions">
+
+                            {% if r.estado_actual == 'PENDIENTE' %}
+
+                                <form
+                                    method="post"
+                                    action="{% url 'est_cancelar_reserva' r.pk %}"
+                                    data-confirm="¿Cancelar esta reserva y liberar el ejemplar?"
+                                >
+
+                                    {% csrf_token %}
+
+                                    <button
+                                        class="studentTextButton danger"
+                                        type="submit"
+                                    >
+                                        Cancelar reserva
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                            {% if r.estado_actual == 'ATENDIDA' and r.tiene_prestamo %}
+
+                                <a
+                                    class="studentButton reservationPrimaryAction"
+                                    href="{% url 'est_reserva_detalle' r.pk %}"
+                                >
+                                    Ver préstamo
+                                    <span aria-hidden="true">→</span>
+                                </a>
+
+                            {% else %}
+
+                                <a
+                                    class="studentButton reservationPrimaryAction"
+                                    href="{% url 'est_reserva_detalle' r.pk %}"
+                                >
+                                    Ver reserva
+                                    <span aria-hidden="true">→</span>
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="studentEmpty">
+
+                    <span aria-hidden="true">&#9719;</span>
+
+                    <h2>Aún no hay reservas aquí</h2>
+
+                    <p>
+                        Encuentra un libro y resérvalo desde el catálogo.
+                    </p>
+
+                    <a
+                        class="studentButton"
+                        href="{% url 'est_catalogo' %}"
+                    >
+                        Explorar libros →
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- PAGINACIÓN -->
+
+        {% if pagina.has_other_pages %}
+
+            <nav class="studentPagination" aria-label="Páginas de resultados">
+
+                {% if pagina.has_previous %}
+
+                    <a href="?{{ filtros_url }}&pagina={{ pagina.previous_page_number }}">
+                        ← Anterior
+                    </a>
+
+                {% endif %}
+
+                <span>
+                    Página {{ pagina.number }}
+                    de {{ pagina.paginator.num_pages }}
+                </span>
+
+                {% if pagina.has_next %}
+
+                    <a href="?{{ filtros_url }}&pagina={{ pagina.next_page_number }}">
+                        Siguiente →
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
         {% endif %}
 
-        <div class="reservation-actions">
-          {% if r.estado_actual == 'PENDIENTE' %}
-            <form method="post" action="{% url 'est_cancelar_reserva' r.pk %}" data-confirm="&#191;Cancelar esta reserva y liberar el ejemplar?">
-              {% csrf_token %}
-              <button class="student-text-button danger" type="submit">Cancelar reserva</button>
-            </form>
-          {% endif %}
+    {% endif %}
 
-          {% if r.estado_actual == 'ATENDIDA' and r.tiene_prestamo %}
-            <a class="student-button reservation-primary-action" href="{% url 'est_reserva_detalle' r.pk %}">Ver pr&eacute;stamo <span aria-hidden="true">&#8594;</span></a>
-          {% else %}
-            <a class="student-button reservation-primary-action" href="{% url 'est_reserva_detalle' r.pk %}">Ver reserva <span aria-hidden="true">&#8594;</span></a>
-          {% endif %}
-        </div>
-      </div>
-    </article>
-  {% empty %}
-    <div class="student-empty">
-      <span aria-hidden="true">&#9719;</span>
-      <h2>A&uacute;n no hay reservas aqu&iacute;</h2>
-      <p>Encuentra un libro y res&eacute;rvalo desde el cat&aacute;logo.</p>
-      <a class="student-button" href="{% url 'est_catalogo' %}">Explorar libros &#8594;</a>
-    </div>
-  {% endfor %}
-</div>
-
-{% include "estudiante/partials/paginacion.html" %}
 {% endblock %}

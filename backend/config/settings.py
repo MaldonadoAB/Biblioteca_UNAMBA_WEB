@@ -33,6 +33,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "app.seguridad.compatibilizar_sesiones",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -88,13 +89,11 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [PROJECT_ROOT / "frontend" / "static"]
 STATIC_ROOT = PROJECT_ROOT / "staticfiles"
 
-MEDIA_URL = "/media/"
-MEDIA_ROOT = PROJECT_ROOT / "media"
 ROSTROS_ROOT = PROJECT_ROOT / "rostros"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTHENTICATION_BACKENDS = [
-    "app.backends.UsuarioBackend",
+    "app.seguridad.UsuarioBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
 LOGIN_URL = "login"

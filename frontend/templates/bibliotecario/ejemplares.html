@@ -1,2 +1,0 @@
-{% extends "bibliotecario/base.html" %}
-{% block panel_content %}<div class="page-toolbar"><p>Cada ejemplar tiene su propio código de inventario.</p><a class="btn primary" href="{% url 'bib_ejemplar_nuevo' %}">+ Agregar ejemplares</a></div><section class="panel">{% include "bibliotecario/partials/filtros_estado.html" %}{% include "bibliotecario/partials/tabla_ejemplares.html" with filas=pagina %}{% include "bibliotecario/partials/paginacion.html" %}</section>{% endblock %}

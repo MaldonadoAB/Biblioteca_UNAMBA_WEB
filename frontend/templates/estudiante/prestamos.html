@@ -1,105 +1,119 @@
-{% extends "estudiante/base.html" %}
+{% extends "base.html" %}
+{% load static tz %}
+
 {% block student_content %}
-<div class="student-page-heading">
-  <h1>Mis pr&eacute;stamos</h1>
-  <p>Consulta las fechas y el estado de tus libros.</p>
-</div>
-
-<div class="student-records student-loans">
-  {% for p in pagina %}
-    <article class="student-record student-loan-card {% if p.estado_actual == 'VENCIDO' %}overdue-record{% endif %}">
-      <div class="record-cover loan-cover">
-        {% if p.tiene_portada %}
-          <img src="{% url 'est_portada' p.id_reserva.id_ejemplar.id_libro_id %}" alt="Portada de {{ p.id_reserva.id_ejemplar.id_libro.titulo }}" loading="lazy">
-        {% else %}<span aria-hidden="true">&#9638;</span>{% endif %}
-      </div>
-
-      <div class="loan-information">
-        {% if p.estado_actual == 'ACTIVO' %}
-          <span class="student-badge ACTIVO">Pr&eacute;stamo activo</span>
-        {% elif p.estado_actual == 'VENCIDO' %}
-          <span class="student-badge VENCIDO">Pr&eacute;stamo vencido</span>
-        {% else %}
-          <span class="student-badge DEVUELTO">Libro devuelto</span>
-        {% endif %}
-
-        <h2>{{ p.id_reserva.id_ejemplar.id_libro.titulo }}</h2>
-        <p class="loan-author">{{ p.id_reserva.id_ejemplar.id_libro.autor }}</p>
-
-        <div class="loan-dates">
-          <span>Fecha de pr&eacute;stamo<strong>{{ p.fecha_prestamo|date:"d/m/Y" }}</strong></span>
-          <span>Fecha l&iacute;mite de devoluci&oacute;n<strong>{{ p.fecha_vencimiento|date:"d/m/Y" }}</strong></span>
-          {% if p.estado_actual == 'DEVUELTO' %}
-            <span>Fecha de devoluci&oacute;n<strong>{% if p.fecha_devolucion %}{{ p.fecha_devolucion|date:"d/m/Y" }}{% else %}No registrada{% endif %}</strong></span>
-          {% endif %}
-        </div>
-
-        {% if p.estado_actual == 'ACTIVO' or p.estado_actual == 'VENCIDO' %}
-          <div class="loan-timer" data-loan-timer data-start="{{ p.fecha_prestamo|date:'c' }}" data-deadline="{{ p.fecha_vencimiento|date:'c' }}" data-status="{{ p.estado_actual }}">
-            <p class="loan-time-left {% if p.estado_actual == 'VENCIDO' %}is-overdue{% endif %}" data-loan-countdown aria-live="off">
-              {% if p.estado_actual == 'VENCIDO' %}Pr&eacute;stamo vencido{% else %}Calculando tiempo restante...{% endif %}
-            </p>
-            <div class="loan-progress" role="progressbar" aria-label="Plazo del pr&eacute;stamo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-loan-progress></span></div>
-          </div>
-        {% endif %}
-      </div>
-
-      <div class="loan-actions">
-        <a class="student-button loan-detail-button" href="{% url 'est_reserva_detalle' p.id_reserva_id %}">Ver detalle <span aria-hidden="true">&#8594;</span></a>
-      </div>
-    </article>
-  {% empty %}
-    <div class="student-empty">
-      <span aria-hidden="true">&#9638;</span>
-      <h2>No tienes pr&eacute;stamos registrados</h2>
-      <p>Cuando tengas un pr&eacute;stamo, aparecer&aacute; aqu&iacute; con sus fechas.</p>
-      <a class="student-button" href="{% url 'est_catalogo' %}">Explorar libros</a>
+    <div class="studentPageHeading">
+        <h1>
+            Mis pr&eacute;stamos
+        </h1>
+        <p>
+            Consulta las fechas y el estado de tus libros.
+        </p>
     </div>
-  {% endfor %}
-</div>
-
-{% include "estudiante/partials/paginacion.html" %}
-<script>
-(() => {
-  const formatRemaining = (ms) => {
-    const total = Math.ceil(ms / 60000);
-    const days = Math.floor(total / 1440);
-    const hours = Math.floor((total % 1440) / 60);
-    const minutes = total % 60;
-    if (days) return `${days} d ${hours} h ${minutes} min para devolver`;
-    if (hours) return `${hours} h ${minutes} min para devolver`;
-    return `${Math.max(1, minutes)} min para devolver`;
-  };
-
-  document.querySelectorAll('[data-loan-timer]').forEach((timer) => {
-    const start = Date.parse(timer.dataset.start || '');
-    const deadline = Date.parse(timer.dataset.deadline || '');
-    const label = timer.querySelector('[data-loan-countdown]');
-    const bar = timer.querySelector('[data-loan-progress]');
-    const track = timer.querySelector('[role="progressbar"]');
-    if (!Number.isFinite(start) || !Number.isFinite(deadline) || !label || !bar || !track) return;
-    const duration = Math.max(1, deadline - start);
-    const update = () => {
-      const now = Date.now();
-      const elapsed = Math.min(1, Math.max(0, (now - start) / duration));
-      const percentage = Math.round(elapsed * 100);
-      bar.style.width = `${percentage}%`;
-      bar.dataset.overdue = String(deadline <= now);
-      track.setAttribute('aria-valuenow', String(percentage));
-      if (deadline <= now) {
-        label.textContent = `Vencido hace ${formatRemaining(now - deadline).replace(' para devolver', '')}`;
-        label.classList.add('is-overdue');
-        return false;
-      }
-      label.textContent = formatRemaining(deadline - now);
-      return true;
-    };
-    if (update()) {
-      const interval = window.setInterval(() => {
+    <div class="studentRecords studentLoans">
+        {% for p in pagina %}
+            <article class="studentRecord studentLoanCard {% if p.estado_actual == 'VENCIDO' %}overdueRecord{% endif %}">
+                <div class="recordCover loanCover">
+                    {% if p.tiene_portada %}
+                        <img src="{% url 'est_portada' p.id_reserva.id_ejemplar.id_libro_id %}" alt="Portada de {{ p.id_reserva.id_ejemplar.id_libro.titulo }}" loading="lazy">
+                    {% else %}<span aria-hidden="true">&#9638;</span>{% endif %}
+                </div>
+                <div class="loanInformation">
+                    {% if p.estado_actual == 'ACTIVO' %}
+                        <span class="studentBadge ACTIVO">Pr&eacute;stamo activo</span>
+                    {% elif p.estado_actual == 'VENCIDO' %}
+                        <span class="studentBadge VENCIDO">Pr&eacute;stamo vencido</span>
+                    {% else %}
+                        <span class="studentBadge DEVUELTO">Libro devuelto</span>
+                    {% endif %}
+                    <h2>
+                        {{ p.id_reserva.id_ejemplar.id_libro.titulo }}
+                    </h2>
+                    <p class="loanAuthor">
+                        {{ p.id_reserva.id_ejemplar.id_libro.autor }}
+                    </p>
+                    <div class="loanDates">
+                        <span>Fecha de pr&eacute;stamo<strong>{{ p.fecha_prestamo|date:"d/m/Y" }}</strong></span>
+                        <span>Fecha l&iacute;mite de devoluci&oacute;n<strong>{{ p.fecha_vencimiento|date:"d/m/Y" }}</strong></span>
+                        {% if p.estado_actual == 'DEVUELTO' %}
+                            <span>Fecha de devoluci&oacute;n<strong>{% if p.fecha_devolucion %}{{ p.fecha_devolucion|date:"d/m/Y" }}{% else %}No registrada{% endif %}</strong></span>
+                        {% endif %}
+                    </div>
+                    {% if p.estado_actual == 'ACTIVO' or p.estado_actual == 'VENCIDO' %}
+                        <div class="loanTimer" data-loan-timer data-start="{{ p.fecha_prestamo|date:'c' }}" data-deadline="{{ p.fecha_vencimiento|date:'c' }}" data-status="{{ p.estado_actual }}">
+                            <p class="loanTimeLeft {% if p.estado_actual == 'VENCIDO' %}isOverdue{% endif %}" data-loan-countdown aria-live="off">
+                                {% if p.estado_actual == 'VENCIDO' %}Pr&eacute;stamo vencido{% else %}Calculando tiempo restante...{% endif %}
+                            </p>
+                            <div class="loanProgress" role="progressbar" aria-label="Plazo del pr&eacute;stamo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                <span data-loan-progress></span>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="loanActions">
+                    <a class="studentButton loanDetailButton" href="{% url 'est_reserva_detalle' p.id_reserva_id %}">Ver detalle <span aria-hidden="true">&#8594;</span></a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="studentEmpty">
+                <span aria-hidden="true">&#9638;</span>
+                <h2>
+                    No tienes pr&eacute;stamos registrados
+                </h2>
+                <p>
+                    Cuando tengas un pr&eacute;stamo, aparecer&aacute; aqu&iacute; con sus fechas.
+                </p>
+                <a class="studentButton" href="{% url 'est_catalogo' %}">Explorar libros</a>
+            </div>
+        {% endfor %}
+    </div>
+    {% if pagina.has_other_pages %}
+        <nav class="studentPagination" aria-label="Páginas de resultados">
+            {% if pagina.has_previous %}<a href="?{{ filtros_url }}&pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
+            <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+            {% if pagina.has_next %}<a href="?{{ filtros_url }}&pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+        </nav>
+    {% endif %}
+    <script>
+        (() => {
+        const formatRemaining = (ms) => {
+        const total = Math.ceil(ms / 60000);
+        const days = Math.floor(total / 1440);
+        const hours = Math.floor((total % 1440) / 60);
+        const minutes = total % 60;
+        if (days) return `${days} d ${hours} h ${minutes} min para devolver`;
+        if (hours) return `${hours} h ${minutes} min para devolver`;
+        return `${Math.max(1, minutes)} min para devolver`;
+        };
+        document.querySelectorAll('[data-loan-timer]').forEach((timer) => {
+        const start = Date.parse(timer.dataset.start || '');
+        const deadline = Date.parse(timer.dataset.deadline || '');
+        const label = timer.querySelector('[data-loan-countdown]');
+        const bar = timer.querySelector('[data-loan-progress]');
+        const track = timer.querySelector('[role="progressbar"]');
+        if (!Number.isFinite(start) || !Number.isFinite(deadline) || !label || !bar || !track) return;
+        const duration = Math.max(1, deadline - start);
+        const update = () => {
+        const now = Date.now();
+        const elapsed = Math.min(1, Math.max(0, (now - start) / duration));
+        const percentage = Math.round(elapsed * 100);
+        bar.style.width = `${percentage}%`;
+        bar.dataset.overdue = String(deadline <= now);
+            track.setAttribute('aria-valuenow', String(percentage));
+            if (deadline <= now) {
+            label.textContent = `Vencido hace ${formatRemaining(now - deadline).replace(' para devolver', '')}`;
+            label.classList.add('isOverdue');
+            return false;
+            }
+            label.textContent = formatRemaining(deadline - now);
+            return true;
+            };
+            if (update()) {
+            const interval = window.setInterval(() => {
         if (!update()) window.clearInterval(interval);
-      }, 1000);
-    }
-  });
-})();
-</script>
+        }, 1000);
+        }
+        });
+        })();
+    </script>
 {% endblock %}

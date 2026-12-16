@@ -1,2 +1,159 @@
-{% extends "bibliotecario/base.html" %}
-{% block panel_content %}<div class="page-toolbar"><p>Gestiona las solicitudes y los plazos de recojo.</p><a class="btn primary" href="{% url 'bib_reserva_nueva' %}">+ Registrar reserva</a></div><section class="panel">{% include "bibliotecario/partials/filtros_estado.html" %}{% include "bibliotecario/partials/tabla_reservas.html" with filas=pagina %}{% include "bibliotecario/partials/paginacion.html" %}</section>{% endblock %}
+{% extends "base.html" %}
+{% load static tz %}
+
+{% block panel_content %}
+    {% if request.resolver_match.url_name == 'bib_reserva_nueva' %}
+        <a class="backLink" href="{% url volver %}">← Volver al listado</a>
+        <section class="panel formPanelAdmin">
+            <h2>
+                {{ titulo }}
+            </h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for error in form.non_field_errors %}
+                    <p class="notice error" role="alert">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+                <div class="adminFields">
+                    {% for campo in form %}
+                        <div class="field {% if campo.name == 'descripcion' or campo.name == 'escuelas' or campo.name == 'observacion' %}full{% endif %}">
+                            <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %}<span aria-label="obligatorio"> *</span>{% endif %}</label>{{ campo }}{% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}{% for error in campo.errors %}
+                                <p class="fieldError" role="alert">
+                                    {{ error }}
+                                </p>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="formActions">
+                    <button class="btn primary" type="submit">Guardar cambios</button><a class="btn subtle" href="{% url volver %}">Cancelar</a>
+                </div>
+            </form>
+        </section>
+    {% else %}
+        <div class="pageToolbar">
+            <p>
+                Gestiona las solicitudes y los plazos de recojo.
+            </p>
+            <a class="btn primary" href="{% url 'bib_reserva_nueva' %}">+ Registrar reserva</a>
+        </div>
+        <section class="panel">
+            <form class="filters" method="get">
+                <input class="control" name="q" placeholder="{{ buscar_placeholder|default:'Buscar por código o libro' }}" value="{{ request.GET.q }}"><select class="control" name="estado"><option value="">Todos los estados</option>{% for valor, etiqueta in estados %}<option value="{{ valor }}" {% if request.GET.estado == valor %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}</select><button class="btn primary">Buscar</button><a class="btn subtle" href="{{ request.path }}">Limpiar</a>
+            </form>
+            {% with filas=pagina %}
+                <div class="tableScroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>
+                                    Estudiante
+                                </th>
+                                <th>
+                                    Libro / ejemplar
+                                </th>
+                                <th>
+                                    Solicitud
+                                </th>
+                                <th>
+                                    Recojo hasta
+                                </th>
+                                <th>
+                                    Estado
+                                </th>
+                                <th>
+                                    Acción
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in filas %}
+                                <tr>
+                                    <!-- ESTUDIANTE -->
+                                    <td>
+                                        <a href="{% url 'bib_usuario_detalle' r.id_usuario_id %}">
+                                            <strong>
+                                                {{ r.id_usuario.nombres }}
+                                                {{ r.id_usuario.apellidos }}
+                                            </strong>
+                                        </a>
+                                        <small>
+                                            {{ r.id_usuario.codigo_estudiante }}
+                                        </small>
+                                    </td>
+                                    <!-- LIBRO Y EJEMPLAR -->
+                                    <td>
+                                        <strong>
+                                            {{ r.id_ejemplar.id_libro.titulo }}
+                                        </strong>
+                                        <small>
+                                            {{ r.id_ejemplar.codigo_inventario }}
+                                        </small>
+                                    </td>
+                                    <!-- FECHA DE SOLICITUD -->
+                                    <td>
+                                        {{ r.fecha_reserva|date:"d/m/Y H:i" }}
+                                    </td>
+                                    <!-- FECHA LIMITE -->
+                                    <td>
+                                        {{ r.fecha_limite_recojo|date:"d/m/Y H:i" }}
+                                    </td>
+                                    <!-- ESTADO -->
+                                    <td>
+                                        <span class="badge {{ r.estado_actual }}">
+                                            {{ r.estado_actual|lower }}
+                                        </span>
+                                    </td>
+                                    <!-- ACCIONES -->
+                                    <td>
+                                        <div class="rowActions">
+                                            {% if r.estado_actual == 'PENDIENTE' %}
+                                                <a class="actionBtn actionEdit"
+                                                    href="{% url 'bib_recojo' r.pk %}">
+                                                    Atender
+                                                </a>
+                                            {% endif %}
+                                            {% if r.estado == 'PENDIENTE' or r.estado == 'BORRADOR' %}
+                                                <form method="post"
+                                                    action="{% url 'bib_reserva_cancelar' r.pk %}"
+                                                    data-confirm="¿Cerrar esta reserva y liberar su ejemplar?">
+                                                    {% csrf_token %}
+                                                    {% if r.estado_actual == 'VENCIDA' %}
+                                                        <input type="hidden"
+                                                            name="accion"
+                                                            value="vencer">
+                                                        <button type="submit"
+                                                            class="actionBtn actionDisable">
+                                                            Vencer y liberar
+                                                        </button>
+                                                    {% else %}
+                                                        <button type="submit"
+                                                            class="actionBtn actionDisable">
+                                                            Cancelar
+                                                        </button>
+                                                    {% endif %}
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="6" class="empty">
+                                        No hay reservas que coincidan.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endwith %}
+            {% if pagina.paginator.num_pages > 1 %}
+                <nav class="pagination" aria-label="Páginas">
+                    {% if pagina.has_previous %}<a class="btn subtle" href="?{{ filtros_url }}&pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} registros</span>{% if pagina.has_next %}<a class="btn subtle" href="?{{ filtros_url }}&pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+                </nav>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

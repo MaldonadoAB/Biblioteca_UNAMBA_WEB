@@ -1,0 +1,1892 @@
+/* bibliotecario.css */
+body.paginaBibliotecario {
+    --navy:#082b56;
+    --navy-deep:#061f42;
+    --gold:#d99b13;
+    --ink:#10264a;
+    --muted:#63738b;
+    --line:#e2e8f0;
+    margin:0;
+    background:#f3f6fb;
+    color:var(--ink);
+    font-family:"Segoe UI",Arial,sans-serif;
+    font-size:14px;
+}
+
+.paginaBibliotecario a {
+    color:#174f8e;
+    text-decoration:none;
+}
+
+.paginaBibliotecario button,.paginaBibliotecario input,.paginaBibliotecario select,.paginaBibliotecario textarea {
+    font:inherit;
+}
+
+.paginaBibliotecario button {
+    cursor:pointer;
+}
+
+.paginaBibliotecario button:disabled {
+    cursor:not-allowed;
+    opacity:.5;
+}
+
+.adminShell {
+    display:flex;
+    min-height:100vh;
+}
+
+.adminSidebar {
+    position:fixed;
+    inset:0 auto 0 0;
+    width:246px;
+    padding:25px 18px;
+    background:linear-gradient(165deg,#0c335f,#061f42);
+    color:#d4e1f2;
+    display:flex;
+    flex-direction:column;
+    z-index:30;
+    overflow-y:auto;
+}
+
+.adminBrand {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:16px;
+    padding:0 14px 20px;
+    color:#fff!important;
+    font-size:22px;
+    font-weight:750;
+}
+
+.adminBrand img {
+    width:174px;
+    height:66px;
+    object-fit:contain;
+    background:#fff;
+    border-radius:6px;
+    padding:4px;
+}
+
+.brandSmall {
+    display:block;
+    font-size:9px;
+    letter-spacing:1.4px;
+    margin-top:6px;
+    color:#a9bdd6;
+}
+
+.sidebarSection {
+    padding:0 14px;
+    font-size:9px;
+    letter-spacing:2px;
+    color:#8ca6c7;
+    margin:20px 0 10px;
+}
+
+.adminSidebar nav a {
+    display:flex;
+    gap:13px;
+    align-items:center;
+    color:#cbd9eb;
+    padding:11px 15px;
+    border-radius:9px;
+    margin:3px 0;
+    font-size:13px;
+}
+
+.adminSidebar nav a>span {
+    width:18px;
+    font-size:19px;
+    text-align:center;
+}
+
+.adminSidebar nav a:hover {
+    color:#fff;
+    background:#ffffff0c;
+}
+
+.adminSidebar nav a.selected {
+    color:#fff;
+    background:#204c7b;
+    box-shadow:inset 3px 0 var(--gold);
+}
+
+.sidebarBottom {
+    border-top:1px solid #ffffff16;
+    margin-top:auto;
+    padding:20px 14px 0;
+    display:grid;
+    gap:14px;
+}
+
+.sidebarBottom a,.sidebarBottom button {
+    color:#cbd9eb;
+    font-size:12px;
+}
+
+.sidebarBottom button {
+    border:0;
+    background:transparent;
+    padding:0;
+}
+
+.adminMain {
+    margin-left:246px;
+    width:calc(100% - 246px);
+    min-width:0;
+}
+
+.adminHeader {
+    padding:23px 34px;
+    background:#fff;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    gap:18px;
+    justify-content:space-between;
+}
+
+.eyebrow {
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1.7px;
+    color:#9b720e;
+}
+
+.adminHeader h1 {
+    font-size:25px;
+    letter-spacing:-.7px;
+    margin:6px 0 0;
+}
+
+.adminAccount {
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.adminAccount strong {
+    display:block;
+    font-size:12px;
+}
+
+.adminAccount small {
+    display:block;
+    color:var(--muted);
+    margin-top:5px;
+    font-size:10px;
+}
+
+.avatar {
+    display:grid;
+    place-items:center;
+    width:37px;
+    height:37px;
+    border-radius:50%;
+    background:#edf2f9;
+    color:var(--navy);
+    font-weight:750;
+}
+
+.adminContent {
+    padding:30px 34px 50px;
+    max-width:1800px;
+    margin:auto;
+}
+
+.menuToggle {
+    display:none;
+}
+
+.welcomeBanner {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    padding:29px 30px;
+    border-radius:17px;
+    background:radial-gradient(ellipse at 100% 0%,#285183,#092b55);
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+}
+
+.welcomeBanner .eyebrow {
+    color:#f3ca69;
+}
+
+.welcomeBanner h2 {
+    margin:10px 0;
+    font-size:24px;
+    letter-spacing:-.6px;
+}
+
+.welcomeBanner p {
+    font-size:13px;
+    margin:5px 0;
+    color:#d0ddef;
+}
+
+.btn {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    padding:10px 15px;
+    border:1px solid transparent;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:650;
+    white-space:nowrap;
+}
+
+.btn.primary {
+    background:var(--navy);
+    color:#fff;
+}
+
+.btn.gold {
+    background:#f5c657;
+    color:#082b56;
+}
+
+.btn.subtle {
+    background:#edf2f8;
+    color:#174f8e;
+}
+
+.btn:hover {
+    filter:brightness(.96);
+}
+
+.kpiGrid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:18px;
+    margin:24px 0;
+}
+
+.kpi {
+    display:block;
+    position:relative;
+    padding:23px;
+    border-radius:13px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink)!important;
+    box-shadow:0 4px 12px #123d7004;
+}
+
+.kpiIcon {
+    float:right;
+    width:38px;
+    height:38px;
+    border-radius:10px;
+    display:grid;
+    place-items:center;
+    font-size:21px;
+}
+
+.blue {
+    background:#eaf1fc;
+    color:#2861a5;
+}
+
+.green {
+    background:#e6f7ef;
+    color:#209766;
+}
+
+.goldBg {
+    background:#fff4d8;
+    color:#ad7d0d;
+}
+
+.red {
+    background:#fdeaea;
+    color:#be4141;
+}
+
+.violet {
+    background:#f0ebfc;
+    color:#7651b4;
+}
+
+.kpi p {
+    font-size:12px;
+    color:var(--muted);
+    margin:0 0 15px;
+}
+
+.kpi strong {
+    display:block;
+    font-size:32px;
+    letter-spacing:-1px;
+}
+
+.kpi small {
+    display:block;
+    color:var(--muted);
+    font-size:10px;
+    margin-top:8px;
+}
+
+.panel {
+    padding:23px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:13px;
+    margin-bottom:22px;
+    min-width:0;
+}
+
+.panel h2 {
+    font-size:16px;
+    margin:0 0 18px;
+}
+
+.panelHeading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:18px;
+}
+
+.panelHeading h2 {
+    margin:0;
+}
+
+.panelHeading span,.panelHeading a {
+    font-size:11px;
+    color:var(--muted);
+}
+
+.dashboardColumns {
+    display:grid;
+    grid-template-columns:1.3fr 1fr;
+    gap:22px;
+}
+
+.stockList>div {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 0;
+    border-bottom:1px solid #f0f3f7;
+}
+
+.stockList strong {
+    font-size:20px;
+}
+
+.barChart {
+    display:flex;
+    align-items:flex-end;
+    gap:14px;
+    min-height:185px;
+    padding:15px 0 5px;
+}
+
+.chartColumn {
+    display:flex;
+    flex:1;
+    min-width:0;
+    flex-direction:column;
+    align-items:center;
+    gap:9px;
+    height:170px;
+    justify-content:flex-end;
+}
+
+.chartColumn strong {
+    font-size:11px;
+}
+
+.chartColumn small {
+    font-size:10px;
+    color:var(--muted);
+    white-space:nowrap;
+}
+
+.chartBar {
+    display:block;
+    width:min(36px,80%);
+    min-height:3px;
+    height:var(--bar-height,3px);
+    border-radius:5px 5px 0 0;
+    background:linear-gradient(#3d75b2,#123d70);
+}
+
+.tableScroll {
+    width:100%;
+    overflow-x:auto;
+}
+
+table {
+    border-collapse:collapse;
+    width:100%;
+    text-align:left;
+    font-size:12px;
+}
+
+th {
+    padding:13px 12px;
+    background:#f6f8fb;
+    font-size:10px;
+    color:var(--muted);
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    white-space:nowrap;
+}
+
+td {
+    padding:15px 12px;
+    border-bottom:1px solid #edf1f6;
+    vertical-align:middle;
+}
+
+td small {
+    display:block;
+    margin-top:5px;
+    color:var(--muted);
+    font-size:10px;
+}
+
+tbody tr:last-child td {
+    border-bottom:0;
+}
+
+.empty {
+    color:var(--muted);
+    text-align:center;
+    padding:30px 15px;
+    font-size:13px;
+}
+
+.badge {
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:6px;
+    color:#52637a;
+    background:#edf2f8;
+    font-size:10px;
+    white-space:nowrap;
+}
+
+.badge.ACTIVO,.badge.DISPONIBLE,.badge.DEVUELTO,.badge.ATENDIDA {
+    color:#18734b;
+    background:#e7f6ed;
+}
+
+.badge.RESERVADO,.badge.PENDIENTE,.badge.BORRADOR {
+    color:#a1760a;
+    background:#fff3d4;
+}
+
+.badge.PRESTADO {
+    color:#225f9e;
+    background:#e8f1fd;
+}
+
+.badge.INACTIVO,.badge.VENCIDO,.badge.VENCIDA,.badge.NO_DISPONIBLE,.badge.CANCELADA {
+    color:#b34747;
+    background:#fceced;
+}
+
+.pageToolbar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:22px;
+}
+
+.pageToolbar p {
+    color:var(--muted);
+    margin:0;
+    font-size:13px;
+}
+
+.filters {
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:22px;
+}
+
+.control {
+    display:block;
+    width:100%;
+    min-height:40px;
+    border:1px solid #d6dfeb;
+    border-radius:8px;
+    padding:9px 11px;
+    color:var(--ink);
+    background:#fff;
+    outline:none;
+    font-size:13px;
+}
+
+.control:focus {
+    border-color:#b78b26;
+    box-shadow:0 0 0 3px #d99b1315;
+}
+
+.filters .control {
+    width:auto;
+    min-width:130px;
+    flex:1;
+}
+
+.filters input {
+    min-width:200px!important;
+}
+
+.rowActions {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:13px;
+}
+
+.rowActions form {
+    margin:0;
+}
+
+.linkButton {
+    border:0;
+    background:transparent;
+    color:#174f8e;
+    padding:0;
+    font-size:12px;
+}
+
+.pagination {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding-top:20px;
+}
+
+.pagination span {
+    font-size:11px;
+    color:var(--muted);
+}
+
+.backLink {
+    display:inline-block;
+    margin-bottom:20px;
+    font-size:12px;
+}
+
+.formPanelAdmin {
+    max-width:950px;
+}
+
+.adminFields {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.field {
+    min-width:0;
+}
+
+.field.full {
+    grid-column:1/-1;
+}
+
+.field label {
+    display:block;
+    font-size:12px;
+    font-weight:650;
+    margin-bottom:8px;
+}
+
+.field label span {
+    color:#b47d0c;
+}
+
+.field small {
+    display:block;
+    color:var(--muted);
+    margin-top:7px;
+}
+
+.fieldError,.errorlist {
+    color:#b33b3b;
+    font-size:12px;
+}
+
+.check {
+    width:18px;
+    height:18px;
+    accent-color:var(--navy);
+}
+
+.formActions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    border-top:1px solid var(--line);
+    margin-top:25px;
+    padding-top:20px;
+}
+
+.notice,.formNotice {
+    padding:12px 16px;
+    background:#eef3fb;
+    border-radius:9px;
+    margin-bottom:18px;
+}
+
+.notice.error,.formNotice.error {
+    background:#fff0f0;
+    color:#a62f2f;
+}
+
+.formNotice.success {
+    color:#176d45;
+    background:#e9f7ee;
+}
+
+.bookDetail {
+    display:grid;
+    grid-template-columns:180px 1fr;
+    gap:28px;
+}
+
+.cover {
+    min-height:220px;
+    display:grid;
+    place-items:center;
+    background:#f0f3f8;
+    border-radius:12px;
+    padding:12px;
+}
+
+.cover img {
+    max-width:100%;
+    max-height:260px;
+    object-fit:contain;
+}
+
+.cover span {
+    font-size:80px;
+    color:#7187a4;
+}
+
+dl {
+    display:grid;
+    grid-template-columns:100px 1fr;
+    gap:12px;
+    font-size:13px;
+}
+
+dt {
+    color:var(--muted);
+}
+
+dd {
+    margin:0;
+}
+
+.developmentAccess {
+    max-width:520px;
+    margin:12vh auto;
+}
+
+.developmentAccess h1 {
+    font-size:25px;
+}
+
+.developmentAccess p {
+    line-height:1.6;
+    color:var(--muted);
+}
+
+.operationLayout {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+}
+
+.sidebarOverlay[hidden] {
+    display:none;
+}
+
+@media(max-width:1150px) {
+    .adminContent {
+        padding:24px;
+    }
+    .adminHeader {
+        padding:20px 24px;
+    }
+    .kpiGrid {
+        gap:13px;
+    }
+    .kpi {
+        padding:18px;
+    }
+    .adminSidebar {
+        width:220px;
+    }
+    .adminMain {
+        margin-left:220px;
+        width:calc(100% - 220px);
+    }
+    .dashboardColumns {
+        grid-template-columns:1fr 1fr;
+    }
+}
+
+@media(max-width:900px) {
+    .adminSidebar {
+        transform:translateX(-100%);
+        transition:transform .2s;
+        width:246px;
+    }
+    .adminMain {
+        margin-left:0;
+        width:100%;
+    }
+    .menuToggle {
+        display:block;
+        border:0;
+        padding:8px;
+        border-radius:8px;
+        color:var(--navy);
+        background:#eef3fa;
+        font-size:20px;
+    }
+    .adminHeader>div:nth-child(2) {
+        margin-right:auto;
+    }
+    .menuOpen .adminSidebar {
+        transform:translateX(0);
+    }
+    .sidebarOverlay {
+        position:fixed;
+        inset:0;
+        border:0;
+        background:#031c3a80;
+        z-index:25;
+    }
+    .operationLayout {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:600px) {
+    .adminContent {
+        padding:18px 13px 30px;
+    }
+    .adminHeader {
+        padding:16px 14px;
+        gap:10px;
+    }
+    .adminHeader h1 {
+        font-size:21px;
+    }
+    .adminAccount>div {
+        display:none;
+    }
+    .welcomeBanner {
+        padding:22px;
+        flex-direction:column;
+        align-items:flex-start;
+    }
+    .welcomeBanner h2 {
+        font-size:22px;
+    }
+    .kpiGrid {
+        grid-template-columns:1fr 1fr;
+        gap:10px;
+    }
+    .kpi {
+        padding:16px 13px;
+    }
+    .kpiIcon {
+        float:none;
+        margin-bottom:12px;
+        width:30px;
+        height:30px;
+        font-size:17px;
+    }
+    .kpi p {
+        min-height:28px;
+        margin-bottom:7px;
+    }
+    .kpi strong {
+        font-size:28px;
+    }
+    .kpi small {
+        font-size:9px;
+    }
+    .dashboardColumns {
+        grid-template-columns:1fr;
+        gap:0;
+    }
+    .panel {
+        padding:17px;
+    }
+    .adminFields {
+        grid-template-columns:1fr;
+    }
+    .pageToolbar {
+        flex-wrap:wrap;
+    }
+    .filters .control {
+        width:100%;
+        flex:auto;
+    }
+    .bookDetail {
+        grid-template-columns:1fr;
+    }
+    .cover {
+        max-width:220px;
+    }
+    .pagination {
+        flex-wrap:wrap;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    * {
+        scroll-behavior:auto!important;
+        transition:none!important;
+    }
+}
+
+/* ==========================================================
+   REDISEÑO VISUAL — DASHBOARD BIBLIOTECA INTELIGENTE UNAMBA
+   Mantiene las reglas funcionales y añade fondos decorativos.
+   ========================================================== */
+.paginaBibliotecario {
+    background-color: #f5f9ff;
+    background-image: url("../img/fondos/fondo-dashboard-unamba.png");
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* Barra lateral: azul institucional con fotografía del campus. */
+.adminSidebar {
+    background-color: #082b56;
+    background-image: linear-gradient( 180deg, rgba(7, 39, 76, .98) 0%, rgba(7, 39, 76, .96) 48%, rgba(7, 39, 76, .78) 100% ), url("../img/campus/aaa.png");
+    background-size: cover, cover;
+    background-position: center, center bottom;
+    border-right: 1px solid rgba(255, 255, 255, .12);
+}
+
+/* Los dos logotipos se muestran completos sobre superficies blancas. */
+.adminBrand {
+    align-items: stretch;
+    gap: 11px;
+    padding: 0 8px 19px;
+    margin: 0;
+    font-size: 13px;
+}
+
+.adminBrandLogo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 62px;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, .97);
+    border: 1px solid rgba(255, 255, 255, .75);
+    border-radius: 10px;
+    box-shadow: 0 5px 16px rgba(0, 15, 38, .12);
+}
+
+.adminBrandLogo img {
+    display: block;
+    width: 100%;
+    max-width: 194px;
+    height: 48px;
+    padding: 0;
+    object-fit: contain;
+    background: transparent;
+    border-radius: 0;
+}
+
+.adminBrandLibrary img {
+    height: 67px;
+}
+
+.adminBrand .brandSmall {
+    margin: 1px 2px 0;
+    color: #d8e6f7;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 1.7px;
+}
+
+/* Menú más legible y con mejor separación. */
+.adminSidebar nav a {
+    min-height: 43px;
+    padding: 11px 14px;
+    font-size: 14px;
+    border: 1px solid transparent;
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.adminSidebar nav a:hover {
+    background: rgba(255, 255, 255, .10);
+    border-color: rgba(255, 255, 255, .10);
+    transform: translateX(2px);
+}
+
+.adminSidebar nav a.selected {
+    color: #fff;
+    background: linear-gradient(100deg, #1260a4, #174d80);
+    border-color: rgba(255, 255, 255, .10);
+    box-shadow: inset 4px 0 #e4b52e, 0 7px 18px rgba(0, 15, 38, .12);
+}
+
+/* Área de trabajo: deja visible la imagen tecnológica generada. */
+.adminMain {
+    background: transparent;
+}
+
+.adminHeader {
+    background: rgba(255, 255, 255, .76);
+    border-bottom: 1px solid rgba(207, 222, 241, .72);
+    backdrop-filter: blur(13px);
+    -webkit-backdrop-filter: blur(13px);
+}
+
+.adminHeader h1 {
+    color: #102b4e;
+}
+
+.adminContent {
+    background: transparent;
+}
+
+/* Banner con fotografía real del campus y degradado azul. */
+.welcomeBanner {
+    min-height: 150px;
+    padding: 29px 30px;
+    background-color: #082b56;
+    background-image: linear-gradient( 90deg, rgba(5, 39, 77, .99) 0%, rgba(5, 39, 77, .94) 35%, rgba(5, 39, 77, .48) 62%, rgba(5, 39, 77, .08) 100% ), url("../img/campus/campus-universitario.png");
+    background-position: center, right center;
+    background-size: cover, cover;
+    background-repeat: no-repeat;
+    box-shadow: 0 12px 28px rgba(16, 55, 99, .16);
+}
+
+.welcomeBanner h2 {
+    max-width: 610px;
+    color: #fff;
+}
+
+.welcomeBanner > div > p:last-child {
+    max-width: 520px;
+}
+
+/* Tarjetas translúcidas para que el fondo se perciba suavemente. */
+.kpi {
+    background: rgba(255, 255, 255, .91);
+    border-color: rgba(211, 226, 244, .9);
+    box-shadow: 0 7px 20px rgba(23, 65, 111, .08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.kpi:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(23, 65, 111, .13);
+}
+
+.panel {
+    background: rgba(255, 255, 255, .93);
+    border-color: rgba(211, 226, 244, .92);
+    box-shadow: 0 7px 22px rgba(23, 65, 111, .07);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.panelHeading a {
+    color: #174f8e;
+    font-weight: 650;
+}
+
+.panelHeading a:hover {
+    color: #b18112;
+}
+
+@media (max-width: 900px) {
+    .paginaBibliotecario {
+        background-attachment: scroll;
+    }
+    .adminSidebar {
+        background-position: center, center bottom;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adminSidebar nav a, .kpi {
+        transition: none;
+    }
+}
+
+/* LOGOTIPOS TRANSPARENTES EN LA BARRA LATERAL */
+/* LOGOTIPOS: ALINEACIÓN Y TAMAÑO VISUAL */
+.adminBrand {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 18px !important;
+    padding: 12px 8px !important;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.adminBrandLogo {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 75px !important;
+    min-height: 75px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Logo UNAMBA */
+.adminBrandUniversity img {
+    width: 235px !important;
+    height: 70px !important;
+    object-fit: contain !important;
+    object-position: center !important;
+}
+
+/* Logo Biblioteca: ampliado */
+.adminBrandLibrary img {
+    width: 285px !important;
+    height: 70px !important;
+    object-fit: contain !important;
+    object-position: center !important;
+}
+
+.adminBrandLogo img {
+    max-width: 100% !important;
+    display: block !important;
+    margin: auto !important;
+    background: transparent !important;
+}
+
+/* =========================================
+   LOGOTIPOS DEL PANEL DEL BIBLIOTECARIO
+   ========================================= */
+.adminBrand {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0px !important;
+    padding: 5px 10px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+/* Contenedores */
+.adminBrandLogo {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Universidad UNAMBA */
+.adminBrandUniversity {
+    height: 72px !important;
+}
+
+.adminBrandUniversity img {
+    width: 265px !important;
+    height: 72px !important;
+    object-fit: contain !important;
+    object-position: center !important;
+}
+
+/* Biblioteca Inteligente */
+.adminBrandLibrary {
+    height: 92px !important;
+}
+
+.adminBrandLibrary img {
+    width: 330px !important;
+    height: 92px !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    display: block !important;
+}
+
+.adminBrand {
+    gap: 0 !important;
+    padding: 4px 10px !important;
+}
+
+/* Logo UNAMBA */
+.adminBrandUniversity {
+    height: 62px !important;
+}
+
+.adminBrandUniversity img {
+    width: 235px !important;
+    height: 62px !important;
+}
+
+/* Logo Biblioteca */
+.adminBrandLibrary {
+    height: 76px !important;
+    margin-top: -10px !important;
+}
+
+.adminBrandLibrary img {
+    width: 285px !important;
+    height: 76px !important;
+}
+
+/* ==========================================
+   FONDO TECNOLÓGICO DEL DASHBOARD UNAMBA
+   ========================================== */
+.adminContent {
+    background-color: #f4f7fc !important;
+    background-image: linear-gradient( rgba(246, 250, 255, 0.84), rgba(246, 250, 255, 0.84) ), url("../img/fondos/fondo-dashboard-unamba.png") !important;
+    background-size: cover !important;
+    background-position: center top !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+}
+
+/* Mantener las tarjetas limpias y legibles */
+.adminContent .kpi, .adminContent .panel {
+    background-color: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(5px);
+}
+
+/* Mantener el banner del campus */
+.adminContent .welcomeBanner {
+    background-size: cover;
+    background-position: center;
+}
+
+/* =====================================================
+   REDISEÑO PROFESIONAL DE TARJETAS - BIBLIOTECA UNAMBA
+   ===================================================== */
+/* 1. TARJETAS ESTADÍSTICAS */
+.paginaBibliotecario .adminContent .kpi {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 145px;
+    padding: 25px;
+    border: 1px solid #dce7f4;
+    border-radius: 17px;
+    background: radial-gradient( circle at 100% 100%, rgba(48, 119, 190, 0.09), transparent 45% ), linear-gradient( 145deg, #ffffff 0%, #f7faff 100% );
+    box-shadow: 0 8px 20px rgba(16, 55, 99, 0.09), 0 2px 5px rgba(16, 55, 99, 0.04), inset 0 1px 0 #ffffff;
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+/* Línea decorativa superior */
+.paginaBibliotecario .kpi::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 20px;
+    right: 20px;
+    height: 4px;
+    border-radius: 0 0 6px 6px;
+    background: linear-gradient(90deg, #1766ad, #8fc5ef);
+}
+
+/* Colores por tarjeta */
+.paginaBibliotecario .kpi:nth-child(2)::before {
+    background: linear-gradient(90deg, #20966c, #8bdbb7);
+}
+
+.paginaBibliotecario .kpi:nth-child(3)::before {
+    background: linear-gradient(90deg, #c18b17, #f5d47d);
+}
+
+.paginaBibliotecario .kpi:nth-child(4)::before {
+    background: linear-gradient(90deg, #2868ad, #91bce9);
+}
+
+.paginaBibliotecario .kpi:nth-child(5)::before {
+    background: linear-gradient(90deg, #c74750, #f1a3a6);
+}
+
+.paginaBibliotecario .kpi:nth-child(6)::before {
+    background: linear-gradient(90deg, #7954b8, #c1a9ec);
+}
+
+/* Efecto al pasar el mouse */
+.paginaBibliotecario .kpi:hover {
+    transform: translateY(-5px);
+    border-color: #b8cee8;
+    box-shadow: 0 15px 30px rgba(16, 55, 99, 0.14), 0 4px 8px rgba(16, 55, 99, 0.06);
+}
+
+/* Títulos de las tarjetas */
+.paginaBibliotecario .kpi p {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64758c;
+    margin-bottom: 16px;
+}
+
+.paginaBibliotecario .kpi strong {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1.3px;
+    color: #102d52;
+    line-height: 1.1;
+}
+
+.paginaBibliotecario .kpi small {
+    font-size: 11px;
+    color: #8290a2;
+    margin-top: 10px;
+}
+
+/* 2. ICONOS */
+.paginaBibliotecario .kpiIcon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    font-size: 23px;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,.9), 0 3px 8px rgba(20,50,90,.05);
+}
+
+/* 3. PANELES DE GRÁFICOS Y DISPONIBILIDAD */
+.paginaBibliotecario .adminContent .panel {
+    padding: 25px;
+    border: 1px solid #dce7f4;
+    border-radius: 18px;
+    background: linear-gradient( 145deg, rgba(255,255,255,.98), rgba(247,250,255,.96) );
+    box-shadow: 0 9px 24px rgba(16, 55, 99, .09), 0 2px 5px rgba(16, 55, 99, .03);
+    transition: box-shadow .2s ease, border-color .2s ease;
+}
+
+/* Encabezados */
+.paginaBibliotecario .panelHeading {
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #eaf0f7;
+}
+
+.paginaBibliotecario .panelHeading h2, .paginaBibliotecario .panel > h2 {
+    font-size: 17px;
+    font-weight: 750;
+    color: #12345b;
+}
+
+.paginaBibliotecario .panelHeading a {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1762a7;
+}
+
+.paginaBibliotecario .panelHeading a:hover {
+    color: #c08b19;
+}
+
+/* 4. DISPONIBILIDAD */
+.paginaBibliotecario .stockList > div {
+    padding: 15px 14px;
+    margin-bottom: 9px;
+    border: 1px solid #edf2f8;
+    border-radius: 11px;
+    background: linear-gradient( 100deg, #f8fbff, #ffffff );
+    transition: background .2s ease, transform .2s ease;
+}
+
+.paginaBibliotecario .stockList > div:hover {
+    background: #edf5ff;
+    transform: translateX(3px);
+}
+
+.paginaBibliotecario .stockList strong {
+    font-size: 23px;
+    font-weight: 800;
+    color: #14375e;
+}
+
+/* Etiquetas de disponibilidad */
+.paginaBibliotecario .badge {
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-weight: 650;
+}
+
+/* 5. ACTIVIDAD RECIENTE */
+.paginaBibliotecario .tableScroll {
+    border-radius: 12px;
+    border: 1px solid #e8eef6;
+}
+
+.paginaBibliotecario table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+}
+
+.paginaBibliotecario th {
+    padding: 16px 14px;
+    color: #526b89;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    background: linear-gradient( 180deg, #edf4fc, #f6f9fd );
+    border-bottom: 1px solid #dfe9f5;
+}
+
+.paginaBibliotecario td {
+    padding: 17px 14px;
+    color: #344b68;
+    border-bottom: 1px solid #edf2f8;
+}
+
+.paginaBibliotecario tbody tr:nth-child(even) {
+    background: #f9fbfe;
+}
+
+.paginaBibliotecario tbody tr {
+    transition: background .18s ease;
+}
+
+.paginaBibliotecario tbody tr:hover {
+    background: #edf5ff;
+}
+
+.paginaBibliotecario td small {
+    color: #8796a9;
+}
+
+/* 6. MENSAJES SIN REGISTROS */
+.paginaBibliotecario .empty {
+    padding: 42px 15px;
+    color: #8291a5;
+    font-size: 13px;
+}
+
+/* 7. RESPONSIVE */
+@media (max-width: 600px) {
+    .paginaBibliotecario .adminContent .kpi {
+        min-height: 135px;
+        padding: 17px 14px;
+    }
+    .paginaBibliotecario .kpi strong {
+        font-size: 29px;
+    }
+    .paginaBibliotecario .adminContent .panel {
+        padding: 18px;
+        border-radius: 14px;
+    }
+    .paginaBibliotecario .kpiIcon {
+        width: 36px;
+        height: 36px;
+        font-size: 19px;
+    }
+}
+
+/* Efecto visual más intenso al seleccionar o pasar el cursor */
+.paginaBibliotecario .stockList > div {
+    border: 1px solid #e1eaf5;
+    transition: all .2s ease;
+}
+
+.paginaBibliotecario .stockList > div:hover {
+    background: linear-gradient( 100deg, #cfe4ff, #e2efff );
+    border-color: #75a9e3;
+    box-shadow: inset 5px 0 #1766ad, 0 5px 14px rgba(23, 102, 173, .15);
+    transform: translateX(4px);
+}
+
+/* Al mantener presionado */
+.paginaBibliotecario .stockList > div:active {
+    background: #bcd9fa;
+    border-color: #4289cc;
+}
+
+/* =========================================
+   BOTONES DE ACCIÓN - ESTILO ESTUDIANTE
+   ========================================= */
+.paginaBibliotecario .panelHeading a {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 19px !important;
+    color: #173B63 !important;
+    background: #FFFCF5;
+    border: 1.5px solid #D9B34D;
+    border-radius: 50px;
+    font-family: "Manrope", sans-serif;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    letter-spacing: .1px;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(20, 50, 85, .05);
+    transition: all .25s ease;
+}
+
+/* Al pasar el cursor */
+.paginaBibliotecario .panelHeading a:hover {
+    background: #EFBF43 !important;
+    color: #102D50 !important;
+    border-color: #E0AD2F;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 13px rgba(190, 145, 35, .20);
+}
+
+/* Al presionar */
+.paginaBibliotecario .panelHeading a:active {
+    transform: translateY(0);
+}
+
+/* Accesibilidad */
+.paginaBibliotecario .panelHeading a:focus-visible {
+    outline: 3px solid rgba(217, 179, 77, .35);
+    outline-offset: 3px;
+}
+
+/* ==========================================
+   TABLA PREMIUM - ACTIVIDAD RECIENTE
+   ========================================== */
+/* Contenedor */
+.paginaBibliotecario .tableScroll {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow-x: auto;
+}
+
+/* Estructura */
+.paginaBibliotecario .adminContent table {
+    border-collapse: separate !important;
+    border-spacing: 0 8px !important;
+    background: transparent !important;
+}
+
+/* Encabezado azul institucional */
+.paginaBibliotecario .adminContent table thead th {
+    background: linear-gradient(110deg, #12365c, #1c527f) !important;
+    color: #ffffff !important;
+    border: none !important;
+    padding: 16px 20px !important;
+    font-size: 11px !important;
+    letter-spacing: 1px;
+}
+
+/* Esquinas */
+.paginaBibliotecario .adminContent table thead th:first-child {
+    border-radius: 10px 0 0 10px;
+    border-left: 4px solid #e2b544 !important;
+}
+
+.paginaBibliotecario .adminContent table thead th:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+/* Filas */
+.paginaBibliotecario .adminContent table tbody td {
+    background: #f1f6fc !important;
+    border-top: 1px solid #dce7f3 !important;
+    border-bottom: 1px solid #dce7f3 !important;
+    padding: 17px 20px !important;
+    color: #344d69 !important;
+    transition: background .2s ease;
+}
+
+/* Alternancia */
+.paginaBibliotecario .adminContent table tbody tr:nth-child(even) td {
+    background: #ffffff !important;
+}
+
+/* Línea dorada */
+.paginaBibliotecario .adminContent table tbody td:first-child {
+    border-left: 4px solid #d8ae43 !important;
+    border-radius: 10px 0 0 10px;
+}
+
+/* Última columna */
+.paginaBibliotecario .adminContent table tbody td:last-child {
+    border-right: 1px solid #dce7f3 !important;
+    border-radius: 0 10px 10px 0;
+}
+
+/* Hover azul */
+.paginaBibliotecario .adminContent table tbody tr:hover td {
+    background: #dcecff !important;
+}
+
+.paginaBibliotecario .adminContent table tbody tr:hover td:first-child {
+    border-left-color: #1766ad !important;
+}
+
+/* Etiquetas de movimiento */
+.paginaBibliotecario .adminContent table tbody td:first-child .badge {
+    background: #dcecff !important;
+    color: #174e82 !important;
+    border: 1px solid #bcd5f1;
+    border-radius: 8px;
+    padding: 7px 13px;
+}
+
+/* BOTONES DE ACCIONES - BIBLIOTECA UNAMBA */
+.rowActions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.rowActions form {
+    margin: 0;
+}
+
+.actionBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-family: "Manrope", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all .22s ease;
+}
+
+/* EDITAR */
+.actionEdit {
+    background: #eaf3ff;
+    color: #175a99;
+    border-color: #d2e5fa;
+}
+
+.actionEdit:hover {
+    background: #1763a5;
+    color: white;
+    border-color: #1763a5;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(23, 99, 165, .18);
+}
+
+/* DESACTIVAR */
+.actionDisable {
+    background: #fff0f0;
+    color: #bd4148;
+    border-color: #f5d6d8;
+}
+
+.actionDisable:hover {
+    background: #c9434c;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(201, 67, 76, .16);
+}
+
+/* ACTIVAR */
+.actionEnable {
+    background: #e8f7ef;
+    color: #218052;
+    border-color: #ccebd9;
+}
+
+.actionEnable:hover {
+    background: #218052;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Botón de edición de ejemplares */
+.actionBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 17px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    border: 1px solid transparent;
+}
+
+.actionEdit {
+    color: #14558A;
+    background: #E8F2FC;
+    border-color: #C9DDF2;
+}
+
+.actionEdit:hover {
+    background: #14558A;
+    color: #FFFFFF;
+    border-color: #14558A;
+    box-shadow: 0 4px 12px rgba(20, 85, 138, 0.20);
+    transform: translateY(-2px);
+}
+
+#id_escuelas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 15px;
+}
+
+#id_escuelas label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+#id_escuelas input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    accent-color: #123b57;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    #id_escuelas {
+        grid-template-columns: 1fr;
+    }
+}
+/* Recojo: resumen del libro y verificación de identidad. */
+.paginaBibliotecario .recojoLayout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 16px;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px;
+    border-radius: 18px;
+    background: #eef5fa;
+}
+.paginaBibliotecario .recojoLayout .panel {
+    min-width: 0;
+    margin: 0;
+    padding: 22px;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: none;
+    background: #fff;
+}
+.paginaBibliotecario .recojoLibro {
+    margin-bottom: 25px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #dfe5eb;
+}
+.paginaBibliotecario .recojoPortada {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 114px;
+    height: 150px;
+    overflow: hidden;
+    border: 1px solid #edf0f3;
+    border-radius: 16px;
+    background: #f6f8fb;
+    color: #123b57;
+}
+.paginaBibliotecario .recojoPortada img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.paginaBibliotecario .recojoPortada svg { width: 55px; height: 55px; }
+.paginaBibliotecario .recojoLayout h2 {
+    margin: 18px 0 0;
+    color: #17232e;
+    font-size: 20px;
+    font-weight: 650;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.paginaBibliotecario .recojoDatos {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin: 0 0 24px;
+}
+.paginaBibliotecario .recojoDatos dt,
+.paginaBibliotecario .recojoFecha label {
+    display: block;
+    margin: 0 0 9px;
+    color: #626970;
+    font-size: 16px;
+    font-weight: 400;
+}
+.paginaBibliotecario .recojoDatos dd {
+    margin: 0;
+    color: #202932;
+    font-size: 18px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.paginaBibliotecario .recojoFecha input,
+.paginaBibliotecario .recojoObservacion input {
+    width: 100%;
+    min-width: 0;
+    min-height: 45px;
+    padding: 10px 12px;
+    border: 1px solid #d6dfe8;
+    border-radius: 9px;
+    background: #fff;
+    color: #173b58;
+    font: inherit;
+    font-size: 16px;
+}
+.paginaBibliotecario .recojoFecha input:focus-visible,
+.paginaBibliotecario .recojoObservacion input:focus-visible,
+.paginaBibliotecario .recojoBoton:focus-visible {
+    outline: 3px solid #d99b13;
+    outline-offset: 3px;
+}
+.paginaBibliotecario .recojoObservacion { margin-top: 18px; }
+.paginaBibliotecario .recojoObservacion summary {
+    margin-bottom: 10px;
+    color: #596b7c;
+    font-size: 13px;
+    cursor: pointer;
+}
+.paginaBibliotecario .recojoIdentidad h2 { margin: 0 0 16px; }
+.paginaBibliotecario .recojoIdentidad .facialSection {
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+.paginaBibliotecario .recojoIdentidad .facialIdle,
+.paginaBibliotecario .recojoNoDisponible {
+    min-height: 180px;
+    aspect-ratio: auto;
+    gap: 14px;
+    border-radius: 16px;
+    background: #102e50;
+    color: #fff;
+}
+.paginaBibliotecario .recojoIdentidad .facialIdle svg {
+    width: 44px;
+    height: 44px;
+    color: #f4c34e;
+}
+.paginaBibliotecario .recojoIdentidad .facialIdle span { font-size: 16px; }
+.paginaBibliotecario .recojoIdentidad .facialCamera,
+.paginaBibliotecario .recojoIdentidad .facialPreview {
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+}
+.paginaBibliotecario .recojoIdentidad .facialProgress { margin-top: 10px; }
+.paginaBibliotecario .recojoAviso {
+    margin: 16px 0;
+    color: #626970;
+    font-size: 16px;
+    line-height: 1.45;
+}
+.paginaBibliotecario .recojoIdentidad .facialActions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+.paginaBibliotecario .recojoBoton {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    padding: 13px 16px;
+    border: 0;
+    border-radius: 11px;
+    background: #123b57;
+    color: #fff;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 650;
+    line-height: 1.35;
+    text-align: center;
+    cursor: pointer;
+}
+.paginaBibliotecario .recojoBoton:hover:not(:disabled) { background: #082b56; }
+.paginaBibliotecario .recojoBoton:disabled {
+    background: #e4e7ec;
+    color: #6b7d98;
+    font-weight: 400;
+    cursor: not-allowed;
+}
+.paginaBibliotecario .recojoTextoBoton {
+    padding: 6px;
+    border: 0;
+    background: transparent;
+    color: #526b81;
+    font: inherit;
+    cursor: pointer;
+}
+.paginaBibliotecario .recojoResultado {
+    margin: 16px 0 0;
+    color: #626970;
+    font-size: 15px;
+    line-height: 1.5;
+}
+.paginaBibliotecario .recojoResultado[data-estado="success"] { color: #21613e; }
+.paginaBibliotecario .recojoResultado[data-estado="error"] { color: #a13131; }
+.paginaBibliotecario .recojoNoDisponible {
+    display: grid;
+    place-items: center;
+    text-align: center;
+}
+.paginaBibliotecario .recojoNoDisponible ~ .recojoBoton { margin-bottom: 14px; }
+.paginaBibliotecario .recojoSoloLectores {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+.paginaBibliotecario .recojoLayout [hidden] { display: none !important; }
+@media (max-width: 800px) {
+    .paginaBibliotecario .recojoLayout { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+    .paginaBibliotecario .recojoLayout .panel { padding: 18px; }
+}

@@ -1,9 +1,8 @@
-
 from datetime import date
 from django import forms
 from app.forms.panel_form import EstiloPanel
 from app.models import Categoria, EscuelaProfesional, Libro
-from app.services.imagen_service import preparar_portada
+from app.services.libros import preparar_portada
 
 
 class LibroForm(EstiloPanel, forms.ModelForm):
@@ -23,7 +22,8 @@ class LibroForm(EstiloPanel, forms.ModelForm):
     escuelas = forms.ModelMultipleChoiceField(
         queryset=EscuelaProfesional.objects.none(),
         required=False,
-        label='Escuelas profesionales'
+        label='Escuelas profesionales',
+        widget=forms.CheckboxSelectMultiple()
     )
 
     cantidad_ejemplares = forms.IntegerField(

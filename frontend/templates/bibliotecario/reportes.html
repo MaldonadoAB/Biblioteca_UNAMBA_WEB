@@ -1,2 +1,226 @@
-{% extends "bibliotecario/base.html" %}
-{% block panel_content %}<section class="panel"><h2>Selecciona el periodo</h2><form method="get">{% include "bibliotecario/partials/campos.html" %}<div class="form-actions"><button class="btn primary">Consultar</button><button class="btn subtle" name="exportar" value="csv">Descargar CSV</button><a class="btn subtle" href="{% url 'bib_reportes' %}">Todo el historial</a></div></form></section>{% if reporte %}<div class="kpi-grid"><div class="kpi"><p>Reservas del periodo</p><strong>{{ reporte.total_reservas }}</strong></div><div class="kpi"><p>Préstamos del periodo</p><strong>{{ reporte.total_prestamos }}</strong></div><div class="kpi"><p>Devoluciones del periodo</p><strong>{{ reporte.total_devoluciones }}</strong></div><div class="kpi"><p>Préstamos vencidos del periodo</p><strong>{{ reporte.total_vencidos }}</strong></div></div><div class="dashboard-columns"><section class="panel"><h2>Libros más solicitados</h2><table><thead><tr><th>Libro</th><th>Reservas</th></tr></thead><tbody>{% for fila in reporte.solicitados %}<tr><td>{{ fila.id_ejemplar__id_libro__titulo }}</td><td>{{ fila.total }}</td></tr>{% empty %}<tr><td colspan="2" class="empty">Sin solicitudes en este periodo.</td></tr>{% endfor %}</tbody></table></section><section class="panel"><h2>Préstamos por mes</h2>{% include "bibliotecario/partials/barras_periodo.html" with datos=reporte.periodos %}</section></div><div class="dashboard-columns"><section class="panel"><h2>Reservas por estado</h2><div class="stock-list">{% for fila in reporte.reservas_estado %}<div><span class="badge {{ fila.estado_actual }}">{{ fila.estado_actual }}</span><strong>{{ fila.total }}</strong></div>{% empty %}<p class="empty">Sin reservas en este periodo.</p>{% endfor %}</div></section><section class="panel"><h2>Devoluciones por condición</h2><div class="stock-list">{% for fila in reporte.condiciones %}<div><span>{{ fila.condicion_libro }}</span><strong>{{ fila.total }}</strong></div>{% empty %}<p class="empty">Sin devoluciones en este periodo.</p>{% endfor %}</div></section></div><section class="panel"><h2>Disponibilidad actual de ejemplares</h2><div class="stock-list">{% for fila in reporte.disponibilidad %}<div><span class="badge {{ fila.estado }}">{{ fila.estado }}</span><strong>{{ fila.total }}</strong></div>{% empty %}<p class="empty">Aún no hay ejemplares.</p>{% endfor %}</div></section><section class="panel"><h2>Préstamos vencidos</h2>{% include "bibliotecario/partials/tabla_prestamos.html" with filas=reporte.vencidos %}</section>{% endif %}{% endblock %}
+{% extends "base.html" %}
+{% load static tz %}
+
+{% block panel_content %}
+    <section class="panel">
+        <h2>
+            Selecciona el periodo
+        </h2>
+        <form method="get">
+            {% for error in form.non_field_errors %}
+                <p class="notice error" role="alert">
+                    {{ error }}
+                </p>
+            {% endfor %}
+            <div class="adminFields">
+                {% for campo in form %}
+                    <div class="field {% if campo.name == 'descripcion' or campo.name == 'escuelas' or campo.name == 'observacion' %}full{% endif %}">
+                        <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %}<span aria-label="obligatorio"> *</span>{% endif %}</label>{{ campo }}{% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}{% for error in campo.errors %}
+                            <p class="fieldError" role="alert">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="formActions">
+                <button class="btn primary">Consultar</button><button class="btn subtle" name="exportar" value="csv">Descargar CSV</button><a class="btn subtle" href="{% url 'bib_reportes' %}">Todo el historial</a>
+            </div>
+        </form>
+    </section>
+    {% if reporte %}
+        <div class="kpiGrid">
+            <div class="kpi">
+                <p>
+                    Reservas del periodo
+                </p>
+                <strong>{{ reporte.total_reservas }}</strong>
+            </div>
+            <div class="kpi">
+                <p>
+                    Préstamos del periodo
+                </p>
+                <strong>{{ reporte.total_prestamos }}</strong>
+            </div>
+            <div class="kpi">
+                <p>
+                    Devoluciones del periodo
+                </p>
+                <strong>{{ reporte.total_devoluciones }}</strong>
+            </div>
+            <div class="kpi">
+                <p>
+                    Préstamos vencidos del periodo
+                </p>
+                <strong>{{ reporte.total_vencidos }}</strong>
+            </div>
+        </div>
+        <div class="dashboardColumns">
+            <section class="panel">
+                <h2>
+                    Libros más solicitados
+                </h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>
+                                Libro
+                            </th>
+                            <th>
+                                Reservas
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fila in reporte.solicitados %}
+                            <tr>
+                                <td>
+                                    {{ fila.id_ejemplar__id_libro__titulo }}
+                                </td>
+                                <td>
+                                    {{ fila.total }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="2" class="empty">
+                                    Sin solicitudes en este periodo.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+            <section class="panel">
+                <h2>
+                    Préstamos por mes
+                </h2>
+                {% with datos=reporte.periodos %}
+                    <div class="barChart">
+                        {% for fila in datos %}
+                            <div class="chartColumn">
+                                <strong>{{ fila.total }}</strong><span class="chartBar" data-bar-value="{{ fila.total }}" aria-label="{{ fila.mes|date:'m/Y' }}: {{ fila.total }} préstamos"></span><small>{{ fila.mes|date:"M Y" }}</small>
+                            </div>
+                        {% empty %}
+                            <p class="empty">
+                                No hay préstamos en este periodo.
+                            </p>
+                        {% endfor %}
+                    </div>
+                {% endwith %}
+            </section>
+        </div>
+        <div class="dashboardColumns">
+            <section class="panel">
+                <h2>
+                    Reservas por estado
+                </h2>
+                <div class="stockList">
+                    {% for fila in reporte.reservas_estado %}
+                        <div>
+                            <span class="badge {{ fila.estado_actual }}">{{ fila.estado_actual }}</span><strong>{{ fila.total }}</strong>
+                        </div>
+                    {% empty %}
+                        <p class="empty">
+                            Sin reservas en este periodo.
+                        </p>
+                    {% endfor %}
+                </div>
+            </section>
+            <section class="panel">
+                <h2>
+                    Devoluciones por condición
+                </h2>
+                <div class="stockList">
+                    {% for fila in reporte.condiciones %}
+                        <div>
+                            <span>{{ fila.condicion_libro }}</span><strong>{{ fila.total }}</strong>
+                        </div>
+                    {% empty %}
+                        <p class="empty">
+                            Sin devoluciones en este periodo.
+                        </p>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+        <section class="panel">
+            <h2>
+                Disponibilidad actual de ejemplares
+            </h2>
+            <div class="stockList">
+                {% for fila in reporte.disponibilidad %}
+                    <div>
+                        <span class="badge {{ fila.estado }}">{{ fila.estado }}</span><strong>{{ fila.total }}</strong>
+                    </div>
+                {% empty %}
+                    <p class="empty">
+                        Aún no hay ejemplares.
+                    </p>
+                {% endfor %}
+            </div>
+        </section>
+        <section class="panel">
+            <h2>
+                Préstamos vencidos
+            </h2>
+            {% with filas=reporte.vencidos %}
+                <div class="tableScroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>
+                                    Estudiante
+                                </th>
+                                <th>
+                                    Libro / ejemplar
+                                </th>
+                                <th>
+                                    Préstamo
+                                </th>
+                                <th>
+                                    Vencimiento
+                                </th>
+                                <th>
+                                    Estado
+                                </th>
+                                <th>
+                                    Acción
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in filas %}
+                                <tr>
+                                    <td>
+                                        {{ p.id_reserva.id_usuario.nombres }} {{ p.id_reserva.id_usuario.apellidos }}<small>{{ p.id_reserva.id_usuario.codigo_estudiante }}</small>
+                                    </td>
+                                    <td>
+                                        {{ p.id_reserva.id_ejemplar.id_libro.titulo }}<small>{{ p.id_reserva.id_ejemplar.codigo_inventario }}</small>
+                                    </td>
+                                    <td>
+                                        {{ p.fecha_prestamo|date:"d/m/Y H:i" }}
+                                    </td>
+                                    <td>
+                                        {{ p.fecha_vencimiento|date:"d/m/Y H:i" }}
+                                    </td>
+                                    <td>
+                                        <span class="badge {{ p.estado_actual }}">{{ p.estado_actual|lower }}</span>
+                                    </td>
+                                    <td>
+                                        {% if p.estado != 'DEVUELTO' %}<a href="{% url 'bib_devolver' p.pk %}">Registrar devolución</a>{% else %}—{% endif %}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="6" class="empty">
+                                        No hay préstamos que coincidan.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endwith %}
+        </section>
+    {% endif %}{% endblock %}

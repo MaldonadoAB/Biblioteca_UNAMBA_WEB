@@ -1,67 +1,158 @@
-{% extends "estudiante/base.html" %}
+{% extends "base.html" %}
+{% load static tz %}
+
 {% block student_content %}
-<div class="student-page-heading">
-  <h1>Mi historial</h1>
-  <p>Consulta tus reservas, pr&eacute;stamos y devoluciones.</p>
-</div>
-
-<section class="student-surface">
-  <form class="history-filters" method="get">
-    {% for campo in form %}
-      <div><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{% for error in campo.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
-    {% endfor %}
-    <button class="student-button" type="submit">Filtrar</button>
-    <a href="{% url 'est_historial' %}" class="clear-filters">Limpiar</a>
-  </form>
-  {% for error in form.non_field_errors %}<p class="student-notice error" role="alert">{{ error }}</p>{% endfor %}
-</section>
-
-<div class="student-records student-history-records">
-  {% for evento in pagina %}
-    <article class="student-record student-history-card">
-      <div class="record-cover history-cover">
-        {% if evento.libro_pk %}
-          <img src="{% url 'est_portada' evento.libro_pk %}" alt="Portada de {{ evento.libro_titulo }}" loading="lazy">
-        {% else %}<span aria-hidden="true">&#9638;</span>{% endif %}
-      </div>
-
-      <div class="history-information">
-        <span class="student-badge history-type">
-          {% if evento.tipo_evento == 'reserva' %}Reserva
-          {% elif evento.tipo_evento == 'prestamo' %}Pr&eacute;stamo
-          {% else %}Devoluci&oacute;n{% endif %}
-        </span>
-        <h2>{{ evento.libro_titulo }}</h2>
-        <div class="history-metadata">
-          <span>Tipo de actividad<strong>{% if evento.tipo_evento == 'reserva' %}Reserva{% elif evento.tipo_evento == 'prestamo' %}Pr&eacute;stamo{% else %}Devoluci&oacute;n{% endif %}</strong></span>
-          <span>Fecha de actividad<strong>{{ evento.fecha|date:"d/m/Y H:i" }}</strong></span>
-          <span>Estado<strong>
-            {% if evento.estado_evento == 'PENDIENTE' %}Pendiente de recojo
-            {% elif evento.estado_evento == 'ATENDIDA' %}Libro recogido
-            {% elif evento.estado_evento == 'CANCELADA' %}Reserva cancelada
-            {% elif evento.estado_evento == 'VENCIDA' %}Reserva vencida
-            {% elif evento.estado_evento == 'ACTIVO' %}Pr&eacute;stamo activo
-            {% elif evento.estado_evento == 'VENCIDO' %}Pr&eacute;stamo vencido
-            {% elif evento.estado_evento == 'DEVUELTO' %}Libro devuelto
-            {% elif evento.estado_evento == 'BUENO' %}Buen estado
-            {% elif evento.estado_evento == 'REGULAR' %}Estado regular
-            {% elif evento.estado_evento == 'DANADO' %}Dañado
-            {% else %}{{ evento.estado_evento|capfirst }}{% endif %}
-          </strong></span>
+    {% if operacion_detalle %}
+        <a class="studentBack" href="{% url 'est_historial' %}{% if filtros_historial %}?{{ filtros_historial }}{% endif %}">← Volver al historial</a>
+        <section class="studentSurface reservationDetail">
+            <p class="studentEyebrow">OPERACIÓN · RESERVA #{{ operacion_detalle.pk }}</p>
+            <span class="studentBadge historyType">{{ operacion_detalle.estado_historial|lower|capfirst }}</span>
+            <h1>{{ operacion_detalle.libro_titulo }}</h1>
+            <p>{{ operacion_detalle.id_ejemplar.id_libro.autor }}</p>
+            <dl class="studentData">
+                <dt>Ejemplar</dt>
+                <dd>{{ operacion_detalle.id_ejemplar.codigo_inventario }}</dd>
+                {% if operacion_detalle.prestamo_pk %}
+                    <dt>Préstamo</dt>
+                    <dd>#{{ operacion_detalle.prestamo_pk }}</dd>
+                {% endif %}
+                {% if operacion_detalle.devolucion_pk %}
+                    <dt>Devolución</dt>
+                    <dd>#{{ operacion_detalle.devolucion_pk }}</dd>
+                {% endif %}
+            </dl>
+            <h2>Historial de la operación</h2>
+            <div class="timeline">
+                <article class="timelineEvent">
+                    <span class="timelineDot" aria-hidden="true"></span>
+                    <h2>Reservado</h2>
+                    <p>{{ operacion_detalle.fecha_reserva|date:"d/m/Y H:i" }}</p>
+                    <p>Plazo de recojo: {{ operacion_detalle.fecha_limite_recojo|date:"d/m/Y H:i" }}.</p>
+                    {% if operacion_detalle.observacion %}<p>{{ operacion_detalle.observacion }}</p>{% endif %}
+                </article>
+                {% if operacion_detalle.prestamo_pk %}
+                    <article class="timelineEvent">
+                        <span class="timelineDot" aria-hidden="true"></span>
+                        <h2>Prestado</h2>
+                        <p>{{ operacion_detalle.fecha_prestamo|date:"d/m/Y H:i" }}</p>
+                        <p>Fecha límite de devolución: {{ operacion_detalle.fecha_vencimiento|date:"d/m/Y H:i" }}.</p>
+                        {% if operacion_detalle.observacion_prestamo %}<p>{{ operacion_detalle.observacion_prestamo }}</p>{% endif %}
+                    </article>
+                {% endif %}
+                {% if prestamo_vencido %}
+                    <article class="timelineEvent">
+                        <span class="timelineDot" aria-hidden="true"></span>
+                        <h2>Préstamo vencido</h2>
+                        <p>{{ operacion_detalle.fecha_vencimiento|date:"d/m/Y H:i" }}</p>
+                    </article>
+                {% elif operacion_detalle.estado_historial == 'VENCIDO' and not operacion_detalle.prestamo_pk %}
+                    <article class="timelineEvent">
+                        <span class="timelineDot" aria-hidden="true"></span>
+                        <h2>Reserva vencida</h2>
+                        <p>{{ operacion_detalle.fecha_limite_recojo|date:"d/m/Y H:i" }}</p>
+                    </article>
+                {% endif %}
+                {% if operacion_detalle.estado_historial == 'DEVUELTO' %}
+                    <article class="timelineEvent">
+                        <span class="timelineDot" aria-hidden="true"></span>
+                        <h2>Devuelto</h2>
+                        <p>{{ operacion_detalle.fecha_devolucion|date:"d/m/Y H:i"|default:"Fecha de devolución no registrada." }}</p>
+                        {% if condicion_devolucion %}<p>Condición del ejemplar: {{ condicion_devolucion }}.</p>{% endif %}
+                        {% if operacion_detalle.observacion_devolucion %}<p>{{ operacion_detalle.observacion_devolucion }}</p>{% endif %}
+                    </article>
+                {% elif operacion_detalle.estado_historial == 'CANCELADO' %}
+                    <article class="timelineEvent">
+                        <span class="timelineDot" aria-hidden="true"></span>
+                        <h2>Cancelado</h2>
+                        <p>Fecha de cancelación no registrada.</p>
+                    </article>
+                {% endif %}
+            </div>
+        </section>
+    {% else %}
+        <div class="studentPageHeading">
+            <h1>
+                Mi historial
+            </h1>
+            <p>
+                Consulta tus reservas, pr&eacute;stamos y devoluciones.
+            </p>
         </div>
-      </div>
-
-      <div class="history-actions">
-        {% if evento.reserva_pk %}<a class="student-button history-detail-button" href="{% url 'est_reserva_detalle' evento.reserva_pk %}">Ver actividad <span aria-hidden="true">&#8594;</span></a>{% endif %}
-      </div>
-    </article>
-  {% empty %}
-    <div class="student-empty">
-      <span aria-hidden="true">&#9719;</span>
-      <h2>No hay actividad para mostrar</h2>
-      <p>El historial aparecer&aacute; aqu&iacute; cuando registres movimientos en la biblioteca.</p>
-    </div>
-  {% endfor %}
-</div>
-{% include "estudiante/partials/paginacion.html" %}
+        <section class="studentSurface">
+            <form class="historyFilters" method="get">
+                {% for campo in form %}
+                    <div>
+                        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{% for error in campo.errors %}
+                            <p class="fieldError">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <button class="studentButton" type="submit">Filtrar</button>
+                <a href="{% url 'est_historial' %}" class="clearFilters">Limpiar</a>
+            </form>
+            {% for error in form.non_field_errors %}
+                <p class="studentNotice error" role="alert">
+                    {{ error }}
+                </p>
+            {% endfor %}
+        </section>
+        <div class="studentRecords studentHistoryRecords">
+            {% for operacion in pagina %}
+                <article class="studentRecord studentHistoryCard">
+                    <div class="recordCover historyCover">
+                        {% if operacion.libro_pk %}
+                            <img src="{% url 'est_portada' operacion.libro_pk %}" alt="Portada de {{ operacion.libro_titulo }}" loading="lazy">
+                        {% else %}<span aria-hidden="true">&#9638;</span>{% endif %}
+                    </div>
+                    <div class="historyInformation">
+                        <span class="studentBadge historyType">
+                            {{ operacion.estado_historial|lower|capfirst }}
+                        </span>
+                        <h2>
+                            {{ operacion.libro_titulo }}
+                        </h2>
+                        <div class="historyMetadata">
+                            <span>Reservado el<strong>{{ operacion.fecha_reserva|date:"d/m/Y H:i" }}</strong></span>
+                            {% if operacion.prestamo_pk %}
+                                <span>Prestado el<strong>{{ operacion.fecha_prestamo|date:"d/m/Y H:i" }}</strong></span>
+                            {% endif %}
+                            {% if operacion.estado_historial == 'DEVUELTO' %}
+                                <span>Devuelto el<strong>{{ operacion.fecha_devolucion|date:"d/m/Y H:i"|default:"Fecha no registrada" }}</strong></span>
+                            {% elif operacion.estado_historial == 'CANCELADO' %}
+                                <span>Cancelación<strong>Fecha no registrada</strong></span>
+                            {% elif operacion.estado_historial == 'VENCIDO' %}
+                                <span>Venció el<strong>{% if operacion.prestamo_pk %}{{ operacion.fecha_vencimiento|date:"d/m/Y H:i" }}{% else %}{{ operacion.fecha_limite_recojo|date:"d/m/Y H:i" }}{% endif %}</strong></span>
+                            {% elif operacion.estado_historial == 'PRESTADO' %}
+                                <span>Devolver hasta<strong>{{ operacion.fecha_vencimiento|date:"d/m/Y H:i" }}</strong></span>
+                            {% else %}
+                                <span>Recoger hasta<strong>{{ operacion.fecha_limite_recojo|date:"d/m/Y H:i" }}</strong></span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="historyActions">
+                        <a class="studentButton historyDetailButton" href="{% url 'est_historial' %}?reserva={{ operacion.pk }}{% if request.GET %}&amp;{{ request.GET.urlencode }}{% endif %}">Ver detalle <span aria-hidden="true">&#8594;</span></a>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="studentEmpty">
+                    <span aria-hidden="true">&#9719;</span>
+                    <h2>
+                        No hay actividad para mostrar
+                    </h2>
+                    <p>
+                        El historial aparecer&aacute; aqu&iacute; cuando registres movimientos en la biblioteca.
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+        {% if pagina.has_other_pages %}
+            <nav class="studentPagination" aria-label="Páginas de resultados">
+                {% if pagina.has_previous %}<a href="?{{ filtros_url }}&pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
+                <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+                {% if pagina.has_next %}<a href="?{{ filtros_url }}&pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+            </nav>
+        {% endif %}
+    {% endif %}
 {% endblock %}

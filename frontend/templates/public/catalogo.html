@@ -1,0 +1,546 @@
+{% extends "base.html" %}
+{% load static tz %}
+
+{% block title %}
+    {% if request.resolver_match.url_name == 'detalle_libro_publico' %}
+        {{ libro.titulo }} | Biblioteca UNAMBA
+    {% else %}
+        Catálogo | Biblioteca Inteligente UNAMBA
+    {% endif %}
+{% endblock %}
+
+{% block theme_color %}
+    #082b56
+{% endblock %}
+
+{% block body_class %}
+    paginaInicio
+{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/public.css' %}">
+{% endblock %}
+
+{% block content %}
+    {% if request.resolver_match.url_name == 'detalle_libro_publico' %}
+        <header class="siteHeader" id="inicio">
+            <div class="headerInner">
+                <div class="brandArea">
+                    <a class="universityBrand"
+                        href="{% url 'inicio' %}"
+                        aria-label="UNAMBA - Inicio">
+                        <img class="universityLogo"
+                            src="{% static 'img/identidad/logo-unamba.png' %}"
+                            alt="Logo de la UNAMBA">
+                    </a>
+                    <a class="libraryBrand"
+                        href="{% url 'inicio' %}"
+                        aria-label="Biblioteca Inteligente UNAMBA"
+                        style="
+                        display: flex;
+                        align-items: center;
+                        width: 250px;
+                        flex: 0 0 250px;
+                        margin-left: -56px;
+                        overflow: visible;
+                        ">
+                        <img class="libraryLogo"
+                            src="{% static 'img/identidad/logoo.png' %}"
+                            alt="Biblioteca Inteligente UNAMBA"
+                            style="
+                            display: block;
+                            width: 230px !important;
+                            height: 85px !important;
+                            max-width: none !important;
+                            max-height: none !important;
+                            object-fit: contain;
+                            flex-shrink: 0;
+                            transform: scale(1.18);
+                            transform-origin: left center;
+                            ">
+                    </a>
+                </div>
+                <nav class="mainNav" aria-label="Navegación principal">
+                    <a class="navLink {% if request.resolver_match.url_name == 'inicio' %}active{% endif %}"
+                        href="{% url 'inicio' %}">
+                        <svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.9">
+                            <path d="m3 10 9-7 9 7"/>
+                            <path d="M5 9v11h14V9M9 20v-7h6v7"/>
+                        </svg>
+                        Inicio
+                    </a>
+                    <a class="navLink {% if request.resolver_match.url_name == 'catalogo_publico' or request.resolver_match.url_name == 'detalle_libro_publico' %}active{% endif %}"
+                        href="{% url 'catalogo_publico' %}">
+                        <svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.9">
+                            <path d="M3 5.5C6.5 3.8 9.5 4.2 12 6v14c-2.5-1.8-5.5-2.2-9-0.5v-14Z"/>
+                            <path d="M21 5.5C17.5 3.8 14.5 4.2 12 6v14c2.5-1.8 5.5-2.2 9-0.5v-14Z"/>
+                        </svg>
+                        Catálogo
+                    </a>
+                    <a class="navLink"
+                        href="{% url 'inicio' %}#contacto">
+                        <svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.9">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="m4 7 8 6 8-6"/>
+                        </svg>
+                        Contacto
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a class="navLink" href="{% url 'mi_cuenta' %}">
+                            Mi cuenta
+                        </a>
+                        <form class="logoutForm"
+                            method="post"
+                            action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button class="loginLink" type="submit">
+                                Cerrar sesión
+                            </button>
+                        </form>
+                    {% else %}
+                        <a class="loginLink"
+                            href="{% url 'login' %}">
+                            <svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.9">
+                                <circle cx="12" cy="8" r="4"/>
+                                <path d="M4 21c.7-4 3.5-6 8-6s7.3 2 8 6"/>
+                            </svg>
+                            Iniciar Sesión
+                        </a>
+                    {% endif %}
+                </nav>
+            </div>
+        </header>
+        <main class="benefits publicCatalog">
+            <div class="benefitsInner">
+                <a class="catalogBack"
+                    href="{% url 'catalogo_publico' %}">
+                    &larr; Volver al catálogo
+                </a>
+                <div class="publicBookDetail">
+                    <!-- PORTADA -->
+                    <div class="detailCover">
+                        {% if libro.tiene_portada %}
+                            <img src="{% url 'portada_publica' libro.pk %}"
+                                alt="Portada de {{ libro.titulo }}">
+                        {% else %}
+                            <svg viewBox="0 0 64 64" fill="none"
+                                stroke="currentColor" stroke-width="2">
+                                <path d="M7 13c10-5 18-3 25 4v38C24 48 16 46 7 51V13Z"/>
+                                <path d="M57 13c-10-5-18-3-25 4v38c8-7 16-9 25-4V13Z"/>
+                            </svg>
+                        {% endif %}
+                    </div>
+                    <!-- INFORMACION DEL LIBRO -->
+                    <section class="detailInformation">
+                        <span class="detailCategory">
+                            {{ libro.id_categoria.nombre }}
+                        </span>
+                        <h1>
+                            {{ libro.titulo }}
+                        </h1>
+                        <p class="detailAuthor">
+                            {{ libro.autor }}
+                        </p>
+                        <div class="detailMetadata">
+                            <p>
+                                <strong>ISBN:</strong>
+                                {{ libro.isbn|default:"No registrado" }}
+                            </p>
+                            <p>
+                                <strong>Editorial:</strong>
+                                {{ libro.editorial|default:"No registrada" }}
+                            </p>
+                            <p>
+                                <strong>Año de publicación:</strong>
+                                {{ libro.anio_publicacion|default:"No registrado" }}
+                            </p>
+                            <p>
+                                <strong>Categoría:</strong>
+                                {{ libro.id_categoria.nombre }}
+                            </p>
+                        </div>
+                        <h2>
+                            Descripción
+                        </h2>
+                        <p>
+                            {{ libro.descripcion|default:"Sin descripción registrada." }}
+                        </p>
+                        <div class="detailAvailability">
+                            {% if libro.disponibles %}
+                                <span class="bookStatus available">
+                                    {{ libro.disponibles }}
+                                    ejemplar{{ libro.disponibles|pluralize:",es" }}
+                                    disponible{{ libro.disponibles|pluralize }}
+                                </span>
+                            {% else %}
+                                <span class="bookStatus unavailable">
+                                    Sin ejemplares disponibles
+                                </span>
+                            {% endif %}
+                        </div>
+                        <!-- RESERVA -->
+                        {% if libro.disponibles %}
+                            {% url 'est_reservar' libro.pk as reserva_url %}
+                            {% if not user.is_authenticated %}
+                                <p class="reservationNotice">
+                                    Inicia sesión para reservar este libro.
+                                    Después continuarás directamente
+                                    con el proceso de reserva.
+                                </p>
+                                <a class="catalogButton reserveButton"
+                                    href="{% url 'login' %}?next={{ reserva_url|urlencode }}">
+                                    Reservar libro
+                                </a>
+                            {% elif user.rol == 'ESTUDIANTE' %}
+                                <a class="catalogButton reserveButton"
+                                    href="{{ reserva_url }}">
+                                    Reservar libro
+                                </a>
+                            {% else %}
+                                <p class="reservationNotice">
+                                    Las reservas están disponibles para estudiantes.
+                                </p>
+                            {% endif %}
+                        {% else %}
+                            <span class="catalogButton disabledButton">
+                                Libro no disponible
+                            </span>
+                        {% endif %}
+                    </section>
+                </div>
+            </div>
+        </main>
+        <footer class="siteFooter" id="contacto">
+            Biblioteca Inteligente UNAMBA ·
+            Universidad Nacional Micaela Bastidas de Apurímac
+        </footer>
+    {% else %}
+        <header class="siteHeader" id="inicio">
+            <div class="headerInner">
+                <div class="brandArea">
+                    <a class="universityBrand"
+                        href="{% url 'inicio' %}"
+                        aria-label="UNAMBA - Inicio">
+                        <img class="universityLogo"
+                            src="{% static 'img/identidad/logo-unamba.png' %}"
+                            alt="Logo de la UNAMBA">
+                    </a>
+                    <a class="libraryBrand"
+                        href="{% url 'inicio' %}"
+                        aria-label="Biblioteca Inteligente UNAMBA"
+                        style="
+                        display: flex;
+                        align-items: center;
+                        width: 250px;
+                        flex: 0 0 250px;
+                        margin-left: -56px;
+                        overflow: visible;
+                        ">
+                        <img class="libraryLogo"
+                            src="{% static 'img/identidad/logoo.png' %}"
+                            alt="Biblioteca Inteligente UNAMBA"
+                            style="
+                            display: block;
+                            width: 230px !important;
+                            height: 85px !important;
+                            max-width: none !important;
+                            max-height: none !important;
+                            object-fit: contain;
+                            flex-shrink: 0;
+                            transform: scale(1.18);
+                            transform-origin: left center;
+                            ">
+                    </a>
+                </div>
+                <nav class="mainNav" aria-label="Navegación principal">
+                    <a class="navLink {% if request.resolver_match.url_name == 'inicio' %}active{% endif %}"
+                        href="{% url 'inicio' %}">
+                        <svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.9">
+                            <path d="m3 10 9-7 9 7"/>
+                            <path d="M5 9v11h14V9M9 20v-7h6v7"/>
+                        </svg>
+                        Inicio
+                    </a>
+                    <a class="navLink {% if request.resolver_match.url_name == 'catalogo_publico' or request.resolver_match.url_name == 'detalle_libro_publico' %}active{% endif %}"
+                        href="{% url 'catalogo_publico' %}">
+                        <svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.9">
+                            <path d="M3 5.5C6.5 3.8 9.5 4.2 12 6v14c-2.5-1.8-5.5-2.2-9-0.5v-14Z"/>
+                            <path d="M21 5.5C17.5 3.8 14.5 4.2 12 6v14c2.5-1.8 5.5-2.2 9-0.5v-14Z"/>
+                        </svg>
+                        Catálogo
+                    </a>
+                    <a class="navLink"
+                        href="{% url 'inicio' %}#contacto">
+                        <svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.9">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="m4 7 8 6 8-6"/>
+                        </svg>
+                        Contacto
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a class="navLink" href="{% url 'mi_cuenta' %}">
+                            Mi cuenta
+                        </a>
+                        <form class="logoutForm"
+                            method="post"
+                            action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button class="loginLink" type="submit">
+                                Cerrar sesión
+                            </button>
+                        </form>
+                    {% else %}
+                        <a class="loginLink"
+                            href="{% url 'login' %}">
+                            <svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.9">
+                                <circle cx="12" cy="8" r="4"/>
+                                <path d="M4 21c.7-4 3.5-6 8-6s7.3 2 8 6"/>
+                            </svg>
+                            Iniciar Sesión
+                        </a>
+                    {% endif %}
+                </nav>
+            </div>
+        </header>
+        <main class="benefits publicCatalog">
+            <div class="benefitsInner">
+                <div class="sectionHeading">
+                    <h2>
+                        Catálogo <span>de libros</span>
+                    </h2>
+                </div>
+                <p class="booksIntro">
+                    Explora nuestra colección bibliográfica y reserva
+                    los libros que necesitas.
+                </p>
+                <!-- FILTROS -->
+                <form method="get"
+                    action="{% url 'catalogo_publico' %}"
+                    class="catalogFilters">
+                    <label>
+                        Buscar libro
+                        <input type="search"
+                            name="q"
+                            value="{{ filtros.q }}"
+                            placeholder="Título, autor o ISBN"
+                            maxlength="250">
+                    </label>
+                    <label>
+                        Categoría
+                        <select name="categoria">
+                            <option value="">Todas las categorías</option>
+                            {% for categoria in categorias %}
+                                <option value="{{ categoria.pk }}"
+                                    {% if filtros.categoria == categoria.pk|stringformat:"s" %}
+                                    selected
+                                {% endif %}>
+                                    {{ categoria.nombre }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        Disponibilidad
+                        <select name="disponibilidad">
+                            <option value="">Todos los libros</option>
+                            <option value="disponible"
+                                {% if filtros.disponibilidad == 'disponible' %}
+                                selected
+                            {% endif %}>
+                                Disponibles
+                            </option>
+                            <option value="agotado"
+                                {% if filtros.disponibilidad == 'agotado' %}
+                                selected
+                            {% endif %}>
+                                No disponibles
+                            </option>
+                        </select>
+                    </label>
+                    <button type="submit" class="catalogButton">
+                        Buscar
+                    </button>
+                    <a class="catalogButton secondaryButton"
+                        href="{% url 'catalogo_publico' %}">
+                        Limpiar
+                    </a>
+                </form>
+                <p class="catalogCount">
+                    {{ pagina.paginator.count }} títulos encontrados
+                </p>
+                <!-- LISTADO DE LIBROS -->
+                <div class="booksGrid">
+                    {% for libro in pagina %}
+                        {% with modo_estudiante=False %}
+                            {% if modo_estudiante %}
+                                <article class="studentBookCard">
+                                    <a class="studentCover"
+                                        href="{% url 'est_libro' libro.pk %}"
+                                        aria-label="Ver {{ libro.titulo }}">
+                                        {% if libro.tiene_portada %}
+                                            <img src="{% url 'est_portada' libro.pk %}"
+                                                alt="Portada de {{ libro.titulo }}"
+                                                loading="lazy">
+                                        {% else %}
+                                            <div class="coverPlaceholder">
+                                                <span>BIBLIOTECA UNAMBA</span>
+                                                <strong>{{ libro.titulo }}</strong>
+                                                <small>{{ libro.autor }}</small>
+                                            </div>
+                                        {% endif %}
+                                    </a>
+                                    <div class="studentBookInfo">
+                                        <span class="bookCategory">
+                                            {{ libro.id_categoria.nombre }}
+                                        </span>
+                                        <h3>
+                                            <a href="{% url 'est_libro' libro.pk %}">
+                                                {{ libro.titulo }}
+                                            </a>
+                                        </h3>
+                                        <p>
+                                            {{ libro.autor }}
+                                        </p>
+                                        <span class="availability {% if libro.disponibles %}available{% else %}unavailable{% endif %}">
+                                            {% if libro.disponibles %}
+                                                ● {{ libro.disponibles }} disponible{{ libro.disponibles|pluralize }}
+                                            {% else %}
+                                                Sin ejemplares libres
+                                            {% endif %}
+                                        </span>
+                                        <a class="bookDetailLink"
+                                            href="{% url 'est_libro' libro.pk %}">
+                                            <span class="bookDetailText">
+                                                Conocer el libro
+                                            </span>
+                                            <span class="bookDetailArrow" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none">
+                                                    <path d="M5 12H19M12 5L19 12L12 19"
+                                                        stroke="currentColor"
+                                                        stroke-width="2.2"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"/>
+                                                </svg>
+                                            </span>
+                                        </a>
+                                    </div>
+                                </article>
+                            {% else %}
+                                <article class="bookCard">
+                                    <a class="bookCover"
+                                        href="{% url 'detalle_libro_publico' libro.pk %}"
+                                        aria-label="Ver {{ libro.titulo }}">
+                                        {% if libro.tiene_portada %}
+                                            <img src="{% url 'portada_publica' libro.pk %}"
+                                                alt="Portada de {{ libro.titulo }}"
+                                                loading="lazy">
+                                        {% else %}
+                                            <svg viewBox="0 0 64 64" fill="none"
+                                                stroke="currentColor" stroke-width="2">
+                                                <path d="M7 13c10-5 18-3 25 4v38C24 48 16 46 7 51V13Z"/>
+                                                <path d="M57 13c-10-5-18-3-25 4v38c8-7 16-9 25-4V13Z"/>
+                                            </svg>
+                                        {% endif %}
+                                    </a>
+                                    <div class="bookInfo">
+                                        <h3>
+                                            <a href="{% url 'detalle_libro_publico' libro.pk %}">
+                                                {{ libro.titulo }}
+                                            </a>
+                                        </h3>
+                                        <p class="bookAuthor">
+                                            Autor: {{ libro.autor }}
+                                        </p>
+                                        <span class="bookStatus {% if libro.disponibles %}available{% else %}unavailable{% endif %}">
+                                            {% if libro.disponibles %}
+                                                {{ libro.disponibles }} disponible{{ libro.disponibles|pluralize }}
+                                            {% else %}
+                                                Sin ejemplares disponibles
+                                            {% endif %}
+                                        </span>
+                                        <div class="publicBookActions">
+                                            <a class="catalogButton secondaryButton"
+                                                href="{% url 'detalle_libro_publico' libro.pk %}">
+                                                Ver detalles
+                                            </a>
+                                            {% if libro.disponibles %}
+                                                {% url 'est_reservar' libro.pk as reserva_url %}
+                                                {% if not user.is_authenticated %}
+                                                    <a class="catalogButton"
+                                                        href="{% url 'login' %}?next={{ reserva_url|urlencode }}">
+                                                        Reservar libro
+                                                    </a>
+                                                {% elif user.rol == 'ESTUDIANTE' %}
+                                                    <a class="catalogButton"
+                                                        href="{{ reserva_url }}">
+                                                        Reservar libro
+                                                    </a>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="catalogButton disabledButton">
+                                                    No disponible
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </article>
+                            {% endif %}
+                        {% endwith %}
+                    {% empty %}
+                        <div class="catalogEmpty">
+                            <h3>
+                                No se encontraron libros
+                            </h3>
+                            <p>
+                                Intenta realizar otra búsqueda.
+                            </p>
+                        </div>
+                    {% endfor %}
+                </div>
+                <!-- PAGINACION -->
+                {% if pagina.paginator.num_pages > 1 %}
+                    <nav class="catalogPagination"
+                        aria-label="Paginación del catálogo">
+                        {% if pagina.has_previous %}
+                            <a href="{% querystring page=pagina.previous_page_number %}">
+                                &laquo; Anterior
+                            </a>
+                        {% endif %}
+                        {% for numero in pagina.paginator.page_range %}
+                            {% if numero == pagina.number %}
+                                <span class="pageActive" aria-current="page">
+                                    {{ numero }}
+                                </span>
+                            {% elif numero >= pagina.number|add:"-2" and numero <= pagina.number|add:"2" %}
+                                <a href="{% querystring page=numero %}">
+                                    {{ numero }}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% if pagina.has_next %}
+                            <a href="{% querystring page=pagina.next_page_number %}">
+                                Siguiente &raquo;
+                            </a>
+                        {% endif %}
+                    </nav>
+                    <p class="paginationInfo">
+                        Página {{ pagina.number }}
+                        de {{ pagina.paginator.num_pages }}
+                    </p>
+                {% endif %}
+            </div>
+        </main>
+        <footer class="siteFooter" id="contacto">
+            Biblioteca Inteligente UNAMBA ·
+            Universidad Nacional Micaela Bastidas de Apurímac
+        </footer>
+    {% endif %}
+{% endblock %}

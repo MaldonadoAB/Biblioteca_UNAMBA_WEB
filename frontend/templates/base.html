@@ -1,17 +1,324 @@
-{% load static %}
+{% load static tz %}
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="{% block theme_color %}#082b56{% endblock %}">
-    <title>{% block title %}Biblioteca Inteligente UNAMBA{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/shared/base.css' %}">
-    {% block styles %}{% endblock %}
-    {% block head_scripts %}{% endblock %}
-</head>
-<body class="{% block body_class %}pagina-inicio{% endblock %}">
-    {% block content %}{% endblock %}
-    {% block scripts %}{% endblock %}
-</body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="{% block theme_color %}#082b56{% endblock %}">
+        <title>{% block title %}{% if request.resolver_match.url_name == 'mi_cuenta' or request.resolver_match.url_name|slice:':4' == 'est_' %}
+                    {{ titulo|default:"Mi biblioteca" }} | Biblioteca UNAMBA
+                {% elif request.resolver_match.url_name|slice:':4' == 'bib_' and request.resolver_match.url_name != 'bib_acceso_desarrollo' and request.resolver_match.url_name != 'bib_abrir_desarrollo' %}
+                    {{ titulo }} | Biblioteca UNAMBA
+                {% else %}Biblioteca Inteligente UNAMBA{% endif %}{% endblock %}</title>
+        <link rel="stylesheet" href="{% static 'css/general.css' %}">
+
+        {% block styles %}
+            {% if request.resolver_match.url_name == 'mi_cuenta' or request.resolver_match.url_name|slice:':4' == 'est_' %}
+                <link rel="stylesheet" href="{% static 'css/estudiante.css' %}">
+
+                {% block student_styles %}{% endblock %}
+            {% elif request.resolver_match.url_name|slice:':4' == 'bib_' and request.resolver_match.url_name != 'bib_acceso_desarrollo' and request.resolver_match.url_name != 'bib_abrir_desarrollo' %}
+                <link rel="stylesheet" href="{% static 'css/bibliotecario.css' %}">{% block panel_styles %}{% endblock %}
+            {% else %}{% endif %}
+        {% endblock %}
+
+        {% block head_scripts %}
+            {% if request.resolver_match.url_name == 'mi_cuenta' or request.resolver_match.url_name|slice:':4' == 'est_' %}
+                <script src="{% static 'js/estudiante.js' %}" defer></script>
+
+                {% block student_scripts %}{% endblock %}
+            {% elif request.resolver_match.url_name|slice:':4' == 'bib_' and request.resolver_match.url_name != 'bib_acceso_desarrollo' and request.resolver_match.url_name != 'bib_abrir_desarrollo' %}
+                <script src="{% static 'js/bibliotecario.js' %}" defer></script>{% block panel_scripts %}{% endblock %}
+            {% else %}{% endif %}
+        {% endblock %}
+    </head>
+    <body class="{% block body_class %}{% if request.resolver_match.url_name == 'mi_cuenta' or request.resolver_match.url_name|slice:':4' == 'est_' %}
+        paginaEstudiante
+    {% elif request.resolver_match.url_name|slice:':4' == 'bib_' and request.resolver_match.url_name != 'bib_acceso_desarrollo' and request.resolver_match.url_name != 'bib_abrir_desarrollo' %}
+        paginaBibliotecario
+    {% else %}paginaInicio{% endif %}{% endblock %}">
+
+        {% block content %}
+            {% if request.resolver_match.url_name == 'mi_cuenta' or request.resolver_match.url_name|slice:':4' == 'est_' %}
+                <header class="studentHeader">
+                    <div class="studentHeaderInner">
+                        <!-- IDENTIDAD INSTITUCIONAL: los dos logos se cambian por separado -->
+                        <div class="studentBrandGroup">
+                            <a class="studentUniversityBrand"
+                                href="{% url 'mi_cuenta' %}"
+                                aria-label="Universidad Nacional Micaela Bastidas de Apurímac">
+                                <img
+                                    src="{% static 'img/identidad/logo-unamba.png' %}"
+                                    alt="Universidad Nacional Micaela Bastidas de Apurímac">
+                            </a>
+                            <span class="studentBrandDivider" aria-hidden="true"></span>
+                            <a class="studentLibraryBrand"
+                                href="{% url 'mi_cuenta' %}"
+                                aria-label="Biblioteca Inteligente UNAMBA">
+                                <img
+                                    src="{% static 'img/identidad/logoo.png' %}"
+                                    alt="Biblioteca Inteligente UNAMBA">
+                            </a>
+                        </div>
+                        <!-- NAVEGACIÓN: utiliza los nombres reales de estudiante.py -->
+                        <nav class="studentNav" aria-label="Mi biblioteca">
+                            <a href="{% url 'mi_cuenta' %}"
+                                {% if modulo == 'inicio' %}aria-current="page"{% endif %}>
+                                Inicio
+                            </a>
+                            <a href="{% url 'est_catalogo' %}"
+                                {% if modulo == 'catalogo' %}aria-current="page"{% endif %}>
+                                Explorar libros
+                            </a>
+                            <a href="{% url 'est_reservas' %}"
+                                {% if modulo == 'reservas' %}aria-current="page"{% endif %}>
+                                Mis reservas
+                            </a>
+                            <a href="{% url 'est_prestamos' %}"
+                                {% if modulo == 'prestamos' %}aria-current="page"{% endif %}>
+                                Mis préstamos
+                            </a>
+                            <a href="{% url 'est_historial' %}"
+                                {% if modulo == 'historial' %}aria-current="page"{% endif %}>
+                                Historial
+                            </a>
+                            <a href="{% url 'est_perfil' %}"
+                                {% if modulo == 'perfil' %}aria-current="page"{% endif %}>
+                                Mi perfil
+                            </a>
+                        </nav>
+                        <!-- AVISOS, PERFIL Y CIERRE DE SESIÓN -->
+                        <div class="studentAccount">
+                            <details class="studentNotifications">
+                                <summary aria-label="Notificaciones">
+                                    <svg width="19" height="19" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="1.7"
+                                        aria-hidden="true">
+                                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+                                    </svg>
+                                    <span>Avisos</span>
+                                    {% if avisos %}<b>{{ avisos|length }}</b>{% endif %}
+                                </summary>
+                                <div class="notificationsPopover">
+                                    <h2>
+                                        Tus avisos
+                                    </h2>
+                                    {% for aviso in avisos %}
+                                        <a href="{% if aviso.reserva %}{% url 'est_reserva_detalle' aviso.reserva %}{% else %}{% url 'est_prestamos' %}{% endif %}"
+                                            class="notification {{ aviso.tipo }}">
+                                            <strong>{{ aviso.texto }}</strong>
+                                            <span>{{ aviso.libro }}</span>
+                                            <small>
+                                                {% timezone "America/Lima" %}
+                                                    {{ aviso.fecha|date:"d M, H:i" }}
+                                                {% endtimezone %}
+                                            </small>
+                                        </a>
+                                    {% empty %}
+                                        <p class="muted">
+                                            Todo al día. Aquí verás tus próximos plazos.
+                                        </p>
+                                    {% endfor %}
+                                </div>
+                            </details>
+                            <a class="studentAvatar"
+                                href="{% url 'est_perfil' %}"
+                                aria-label="Mi perfil">
+                                {{ user.nombres|first|upper }}
+                            </a>
+                            <form method="post" action="{% url 'logout' %}" class="studentLogoutForm">
+                                {% csrf_token %}
+                                <button class="studentLogout" type="submit">Cerrar sesión</button>
+                            </form>
+                        </div>
+                    </div>
+                </header>
+                <main class="studentMain" id="contenido">
+                    {% with form=None %}
+                        {% for message in messages %}
+                            <p class="formNotice {{ message.tags }}" role="status">
+                                {{ message }}
+                            </p>
+                        {% endfor %}
+                        {% if servicio_error %}
+                            <p class="formNotice error" role="alert">
+                                {{ servicio_error }}
+                            </p>
+                        {% endif %}
+                        {% for error in form.non_field_errors %}
+                            <p class="formNotice error" role="alert">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+                    {% endwith %}
+                    {% timezone "America/Lima" %}
+
+                        {% block student_content %}{% endblock %}
+                    {% endtimezone %}
+                </main>
+                <form id="estadoEstudiante"
+                    method="post"
+                    action="{% url 'est_actualizar' %}"
+                    hidden>
+                    {% csrf_token %}
+                </form>
+            {% elif request.resolver_match.url_name|slice:':4' == 'bib_' and request.resolver_match.url_name != 'bib_acceso_desarrollo' and request.resolver_match.url_name != 'bib_abrir_desarrollo' %}
+                <div class="adminShell">
+                    <aside class="adminSidebar" id="adminSidebar">
+                        <a href="{% url 'bib_inicio' %}"
+                            class="adminBrand"
+                            aria-label="Biblioteca Inteligente UNAMBA">
+                            <span class="adminBrandLogo adminBrandUniversity">
+                                <img src="{% static 'img/identidad/logo-unamba1.png' %}"
+                                    alt="Universidad Nacional Micaela Bastidas de Apurímac">
+                            </span>
+                            <span class="adminBrandLogo adminBrandLibrary">
+                                <img src="{% static 'img/identidad/logoo1.png' %}"
+                                    alt="Biblioteca Inteligente UNAMBA">
+                            </span>
+                            <span class="brandSmall">PANEL DEL BIBLIOTECARIO</span>
+                        </a>
+                        <p class="sidebarSection">
+                            PRINCIPAL
+                        </p>
+                        <nav aria-label="Módulos del bibliotecario">
+                            <!-- INICIO -->
+                            <a href="{% url 'bib_inicio' %}"
+                                class="{% if modulo == 'inicio' %}selected{% endif %}">
+                                <span aria-hidden="true">◫</span>
+                                Inicio
+                            </a>
+                            <!-- RECOMENDACIONES -->
+                            <a href="{% url 'bib_recomendaciones' %}"
+                                class="{% if modulo == 'recomendaciones' %}selected{% endif %}">
+                                <span aria-hidden="true">★</span>
+                                Recomendaciones
+                            </a>
+                            <!-- LIBROS -->
+                            <a href="{% url 'bib_libros' %}"
+                                class="{% if modulo == 'libros' %}selected{% endif %}">
+                                <span aria-hidden="true">▤</span>
+                                Libros
+                            </a>
+                            <!-- CATEGORÍAS -->
+                            <a href="{% url 'bib_categorias' %}"
+                                class="{% if modulo == 'categorias' %}selected{% endif %}">
+                                <span aria-hidden="true">▦</span>
+                                Categorías
+                            </a>
+                            <!-- EJEMPLARES -->
+                            <a href="{% url 'bib_ejemplares' %}"
+                                class="{% if modulo == 'ejemplares' %}selected{% endif %}">
+                                <span aria-hidden="true">▥</span>
+                                Ejemplares
+                            </a>
+                            <!-- RESERVAS -->
+                            <a href="{% url 'bib_reservas' %}"
+                                class="{% if modulo == 'reservas' %}selected{% endif %}">
+                                <span aria-hidden="true">◷</span>
+                                Reservas
+                            </a>
+                            <!-- PRÉSTAMOS -->
+                            <a href="{% url 'bib_prestamos' %}"
+                                class="{% if modulo == 'prestamos' %}selected{% endif %}">
+                                <span aria-hidden="true">⇄</span>
+                                Préstamos
+                            </a>
+                            <!-- DEVOLUCIONES -->
+                            <a href="{% url 'bib_devoluciones' %}"
+                                class="{% if modulo == 'devoluciones' %}selected{% endif %}">
+                                <span aria-hidden="true">↩</span>
+                                Devoluciones
+                            </a>
+                            <!-- USUARIOS -->
+                            <a href="{% url 'bib_usuarios' %}"
+                                class="{% if modulo == 'usuarios' %}selected{% endif %}">
+                                <span aria-hidden="true">♙</span>
+                                Usuarios
+                            </a>
+                            <!-- INVENTARIO -->
+                            <a href="{% url 'bib_inventario' %}"
+                                class="{% if modulo == 'inventario' %}selected{% endif %}">
+                                <span aria-hidden="true">▣</span>
+                                Inventario
+                            </a>
+                            <!-- REPORTES -->
+                            <a href="{% url 'bib_reportes' %}"
+                                class="{% if modulo == 'reportes' %}selected{% endif %}">
+                                <span aria-hidden="true">▥</span>
+                                Reportes
+                            </a>
+                        </nav>
+                        <!-- CERRAR SESIÓN -->
+                        <div class="sidebarBottom">
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="sidebarLogout">
+                                    <svg viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        width="20"
+                                        height="20"
+                                        aria-hidden="true">
+                                        <path d="M10 17l5-5-5-5"/>
+                                        <path d="M15 12H3"/>
+                                        <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+                                    </svg>
+                                    <span>Cerrar sesión</span>
+                                </button>
+                            </form>
+                        </div>
+                    </aside>
+                    <button type="button"
+                        class="sidebarOverlay"
+                        id="menuOverlay"
+                        aria-label="Cerrar menú"
+                        hidden>
+                    </button>
+                    <div class="adminMain">
+                        <header class="adminHeader">
+                            <button class="menuToggle" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="adminSidebar">☰</button>
+                            <div>
+                                <span class="eyebrow">BIBLIOTECA UNAMBA</span>
+                                <h1>
+                                    {{ titulo }}
+                                </h1>
+                            </div>
+                            <div class="adminAccount">
+                                <span class="avatar">B</span>
+                                <div>
+                                    <strong>{{ user.nombres }}</strong><small>{% if request.session.bibliotecario_desarrollo %}Sesión local de desarrollo{% else %}Bibliotecario{% endif %}</small>
+                                </div>
+                            </div>
+                        </header>
+                        <main class="adminContent">
+                            {% with form=None %}
+                                {% for message in messages %}
+                                    <p class="formNotice {{ message.tags }}" role="status">
+                                        {{ message }}
+                                    </p>
+                                {% endfor %}
+                                {% if servicio_error %}
+                                    <p class="formNotice error" role="alert">
+                                        {{ servicio_error }}
+                                    </p>
+                                {% endif %}
+                                {% for error in form.non_field_errors %}
+                                    <p class="formNotice error" role="alert">
+                                        {{ error }}
+                                    </p>
+                                {% endfor %}
+                            {% endwith %}
+                            {% timezone "America/Lima" %}{% block panel_content %}{% endblock %}{% endtimezone %}
+                        </main>
+                    </div>
+                </div>
+            {% else %}{% endif %}
+        {% endblock %}
+
+        {% block scripts %}{% endblock %}
+    </body>
 </html>

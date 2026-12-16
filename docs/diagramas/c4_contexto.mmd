@@ -1,0 +1,12 @@
+flowchart LR
+    visitante["Persona: visitante<br/>Consulta el catálogo público"]
+    estudiante["Persona: estudiante<br/>Reserva y consulta sus operaciones"]
+    sistema["Sistema: Biblioteca Inteligente UNAMBA<br/>Catálogo, reservas, préstamos y validación facial"]
+    bibliotecario["Persona: bibliotecario<br/>Administra la colección y atiende operaciones"]
+    visitante -->|Consulta| sistema
+    estudiante -->|Reserva y seguimiento| sistema
+    bibliotecario -->|Gestiona| sistema
+    classDef persona fill:#eef2f7,stroke:#c5cfdb,color:#173554
+    classDef sistema fill:#082b56,stroke:#082b56,color:#ffffff
+    class visitante,estudiante,bibliotecario persona
+    class sistema sistema

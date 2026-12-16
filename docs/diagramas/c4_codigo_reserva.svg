@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" role="img" aria-labelledby="title desc">
+<title id="title">Código: confirmación de una reserva</title><desc id="desc">Detalle de funciones y entidades existentes. La comparación facial previa emite el certificado que recibe este flujo.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#617c98"/></marker></defs>
+<rect width="1440" height="820" rx="20" fill="#ffffff"/>
+<style>text{font-family:Segoe UI,Arial,sans-serif}.small{font-size:13px}.body{font-size:16px}.tag{font-size:11px;font-weight:700;letter-spacing:1.2px}.edge{fill:none;stroke:#617c98;stroke-width:2;stroke-linejoin:round;marker-end:url(#arrow)}</style>
+<rect x="36" y="28" width="5" height="56" rx="2" fill="#d99b13"/><text x="58" y="43" class="tag" fill="#94701b">BIBLIOTECA UNAMBA · C4 / NIVEL 4</text>
+<text x="58" y="73" font-size="27" font-weight="700" fill="#082b56">Código: confirmación de una reserva</text>
+<text x="58" y="100" class="small" fill="#52677e">Detalle de funciones y entidades existentes. La comparación facial previa emite el certificado que recibe este flujo.</text>
+<path d="M395 245 H515" class="edge"/>
+<rect x="424.7" y="214" width="60.599999999999994" height="23" rx="6" fill="#ffffff"/>
+<text x="455" y="229" text-anchor="middle" class="small" fill="#365775">Invoca</text>
+<path d="M935 245 H1060" class="edge"/>
+<rect x="930.2" y="214" width="131.6" height="23" rx="6" fill="#ffffff"/>
+<text x="996" y="229" text-anchor="middle" class="small" fill="#365775">Devuelve reserva</text>
+<path d="M625 320 V390 H217 V500" class="edge"/>
+<rect x="327.75" y="361" width="124.5" height="23" rx="6" fill="#ffffff"/>
+<text x="390" y="376" text-anchor="middle" class="small" fill="#365775">Revalida reglas</text>
+<path d="M725 320 V500" class="edge"/>
+<rect x="655.65" y="399" width="138.7" height="23" rx="6" fill="#ffffff"/>
+<text x="725" y="414" text-anchor="middle" class="small" fill="#365775">ORM transaccional</text>
+<path d="M825 320 V390 H1225 V500" class="edge"/>
+<rect x="1008.55" y="361" width="152.9" height="23" rx="6" fill="#ffffff"/>
+<text x="1085" y="376" text-anchor="middle" class="small" fill="#365775">Registra movimiento</text>
+<rect x="40" y="170" width="355" height="150" rx="13" fill="#edf2fc" stroke="#7d9bce" stroke-width="1.5"/>
+<text x="217.5" y="196" text-anchor="middle" class="tag" fill="#173d73" opacity=".8">FUNCIÓN</text>
+<text x="217.5" y="226" text-anchor="middle" font-size="21" font-weight="700" fill="#173d73">confirmar_reserva()</text>
+<text x="217.5" y="256" text-anchor="middle" class="body" fill="#173d73">views/estudiante.py</text>
+<text x="217.5" y="279" text-anchor="middle" class="body" fill="#173d73">Recibe certificado y libro</text>
+<text x="217.5" y="302" text-anchor="middle" class="body" fill="#173d73">Gestiona mensajes y respuesta</text>
+<rect x="515" y="170" width="420" height="150" rx="13" fill="#edf2fc" stroke="#7d9bce" stroke-width="1.5"/>
+<text x="725.0" y="196" text-anchor="middle" class="tag" fill="#173d73" opacity=".8">FUNCIÓN</text>
+<text x="725.0" y="226" text-anchor="middle" font-size="18" font-weight="700" fill="#173d73">confirmar_reserva_estudiante()</text>
+<text x="725.0" y="256" text-anchor="middle" class="body" fill="#173d73">services/reservas.py</text>
+<text x="725.0" y="279" text-anchor="middle" class="body" fill="#173d73">Firma, bloqueos y transacción</text>
+<text x="725.0" y="302" text-anchor="middle" class="body" fill="#173d73">Devuelve la reserva creada</text>
+<rect x="1060" y="170" width="330" height="150" rx="13" fill="#f1f5fa" stroke="#9fb4cd" stroke-width="1.5"/>
+<text x="1225.0" y="196" text-anchor="middle" class="tag" fill="#153a61" opacity=".8">COMPONENTE</text>
+<text x="1225.0" y="226" text-anchor="middle" font-size="21" font-weight="700" fill="#153a61">Respuesta al estudiante</text>
+<text x="1225.0" y="256" text-anchor="middle" class="body" fill="#153a61">Vista y navegación</text>
+<text x="1225.0" y="279" text-anchor="middle" class="body" fill="#153a61">Detalle de la reserva</text>
+<rect x="40" y="500" width="355" height="150" rx="13" fill="#edf2fc" stroke="#7d9bce" stroke-width="1.5"/>
+<text x="217.5" y="526" text-anchor="middle" class="tag" fill="#173d73" opacity=".8">FUNCIÓN</text>
+<text x="217.5" y="556" text-anchor="middle" font-size="21" font-weight="700" fill="#173d73">validar_restricciones()</text>
+<text x="217.5" y="586" text-anchor="middle" class="body" fill="#173d73">services/reservas.py</text>
+<text x="217.5" y="609" text-anchor="middle" class="body" fill="#173d73">Cuenta, límites, duplicados</text>
+<text x="217.5" y="632" text-anchor="middle" class="body" fill="#173d73">y préstamos vencidos</text>
+<rect x="515" y="500" width="420" height="150" rx="13" fill="#e7f5ef" stroke="#5a9f88" stroke-width="1.5"/>
+<text x="725.0" y="526" text-anchor="middle" class="tag" fill="#185345" opacity=".8">ALMACÉN DE DATOS</text>
+<text x="725.0" y="556" text-anchor="middle" font-size="21" font-weight="700" fill="#185345">Modelos y sesión Django</text>
+<text x="725.0" y="586" text-anchor="middle" class="body" fill="#185345">Usuario · Ejemplar · Reserva</text>
+<text x="725.0" y="609" text-anchor="middle" class="body" fill="#185345">ValidacionFacial · Session</text>
+<text x="725.0" y="632" text-anchor="middle" class="body" fill="#185345">Crea registros y consume la prueba</text>
+<rect x="1060" y="500" width="330" height="150" rx="13" fill="#edf2fc" stroke="#7d9bce" stroke-width="1.5"/>
+<text x="1225.0" y="526" text-anchor="middle" class="tag" fill="#173d73" opacity=".8">FUNCIÓN</text>
+<text x="1225.0" y="556" text-anchor="middle" font-size="21" font-weight="700" fill="#173d73">movimiento()</text>
+<text x="1225.0" y="586" text-anchor="middle" class="body" fill="#173d73">services/inventario.py</text>
+<text x="1225.0" y="609" text-anchor="middle" class="body" fill="#173d73">Registra MovimientoInventario</text>
+<text x="1225.0" y="632" text-anchor="middle" class="body" fill="#173d73">El ejemplar queda reservado</text>
+<line x1="42" y1="765" x2="1398" y2="765" stroke="#e0e7ef"/>
+<text x="48" y="791" class="small" fill="#52677e">La fotografía se verifica antes de esta fase. Aquí se revalida el certificado y se protege la asignación del ejemplar frente a concurrencia.</text>
+</svg>

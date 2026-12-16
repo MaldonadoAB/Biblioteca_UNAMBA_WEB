@@ -1,92 +1,312 @@
-
-{% extends "bibliotecario/base.html" %}
+{% extends "base.html" %}
+{% load static tz %}
 
 {% block panel_content %}
-
-<div class="page-toolbar">
-    <p>Consulta cuentas e historial. Las contraseñas y fotos faciales no se muestran.</p>
-</div>
-
-<section class="panel">
-
-    <form class="filters">
-        <input class="control" name="q"
-               value="{{ request.GET.q }}"
-               placeholder="Código, nombre o correo">
-
-        <select class="control" name="escuela">
-            <option value="">Todas las escuelas</option>
-            {% for e in escuelas %}
-            <option value="{{ e.pk }}"
-                {% if request.GET.escuela == e.pk|stringformat:'s' %}selected{% endif %}>
-                {{ e.nombre }}
-            </option>
-            {% endfor %}
-        </select>
-
-        <select class="control" name="estado">
-            <option value="">Todos los estados</option>
-            <option value="ACTIVO" {% if request.GET.estado == 'ACTIVO' %}selected{% endif %}>Activos</option>
-            <option value="INACTIVO" {% if request.GET.estado == 'INACTIVO' %}selected{% endif %}>Inactivos</option>
-        </select>
-
-        <button class="btn primary">Buscar</button>
-        <a class="btn subtle" href="{% url 'bib_usuarios' %}">Limpiar</a>
-    </form>
-
-    <div class="table-scroll">
-        <table>
-            <thead>
-                <tr>
-                    <th>Código</th>
-                    <th>Estudiante</th>
-                    <th>Escuela</th>
-                    <th>Estado</th>
-                    <th>Acción</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for u in pagina %}
-                <tr>
-                    <td>{{ u.codigo_estudiante }}</td>
-
-                    <td>
-                        <strong>{{ u.nombres }} {{ u.apellidos }}</strong>
-                        <small>{{ u.correo }}</small>
-                    </td>
-
-                    <td>{{ u.id_escuela.nombre|default:"—" }}</td>
-
-                    <td>
-                        <span class="badge {{ u.estado }}">
-                            {{ u.get_estado_display }}
-                        </span>
-                    </td>
-
-                    <td>
-                        <div class="row-actions">
-                            <a class="action-btn action-view"
-                               href="{% url 'bib_usuario_detalle' u.pk %}">
-                                ◉ Ver historial
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-
-                {% empty %}
-                <tr>
-                    <td colspan="5" class="empty">
-                        No se encontraron estudiantes.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    {% include "bibliotecario/partials/paginacion.html" %}
-
-</section>
-
+    {% if request.resolver_match.url_name == 'bib_usuario_detalle' %}
+        <a class="backLink" href="{% url 'bib_usuarios' %}">← Volver a estudiantes</a>
+        <section class="panel">
+            <div class="panelHeading">
+                <h2>
+                    {{ alumno.nombres }} {{ alumno.apellidos }}
+                </h2>
+                <span class="badge {{ alumno.estado }}">{{ alumno.get_estado_display }}</span>
+            </div>
+            <dl>
+                <dt>
+                    Código
+                </dt>
+                <dd>
+                    {{ alumno.codigo_estudiante }}
+                </dd>
+                <dt>
+                    Correo
+                </dt>
+                <dd>
+                    {{ alumno.correo }}
+                </dd>
+                <dt>
+                    Escuela
+                </dt>
+                <dd>
+                    {{ alumno.id_escuela.nombre|default:"—" }}
+                </dd>
+                <dt>
+                    Registro
+                </dt>
+                <dd>
+                    {{ alumno.fecha_registro|date:"d/m/Y" }}
+                </dd>
+            </dl>
+            <form method="post" action="{% url 'bib_usuario_estado' alumno.pk %}" data-confirm="¿Cambiar el estado de esta cuenta?">
+                {% csrf_token %}<input type="hidden" name="estado" value="{% if alumno.estado == 'ACTIVO' %}INACTIVO{% else %}ACTIVO{% endif %}"><button class="btn subtle">{% if alumno.estado == 'ACTIVO' %}Desactivar cuenta{% else %}Activar cuenta{% endif %}</button>
+            </form>
+        </section>
+        <section class="panel">
+            <h2>
+                Historial de reservas · últimas 100
+            </h2>
+            {% with filas=reservas %}
+                <div class="tableScroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>
+                                    Estudiante
+                                </th>
+                                <th>
+                                    Libro / ejemplar
+                                </th>
+                                <th>
+                                    Solicitud
+                                </th>
+                                <th>
+                                    Recojo hasta
+                                </th>
+                                <th>
+                                    Estado
+                                </th>
+                                <th>
+                                    Acción
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in filas %}
+                                <tr>
+                                    <!-- ESTUDIANTE -->
+                                    <td>
+                                        <a href="{% url 'bib_usuario_detalle' r.id_usuario_id %}">
+                                            <strong>
+                                                {{ r.id_usuario.nombres }}
+                                                {{ r.id_usuario.apellidos }}
+                                            </strong>
+                                        </a>
+                                        <small>
+                                            {{ r.id_usuario.codigo_estudiante }}
+                                        </small>
+                                    </td>
+                                    <!-- LIBRO Y EJEMPLAR -->
+                                    <td>
+                                        <strong>
+                                            {{ r.id_ejemplar.id_libro.titulo }}
+                                        </strong>
+                                        <small>
+                                            {{ r.id_ejemplar.codigo_inventario }}
+                                        </small>
+                                    </td>
+                                    <!-- FECHA DE SOLICITUD -->
+                                    <td>
+                                        {{ r.fecha_reserva|date:"d/m/Y H:i" }}
+                                    </td>
+                                    <!-- FECHA LIMITE -->
+                                    <td>
+                                        {{ r.fecha_limite_recojo|date:"d/m/Y H:i" }}
+                                    </td>
+                                    <!-- ESTADO -->
+                                    <td>
+                                        <span class="badge {{ r.estado_actual }}">
+                                            {{ r.estado_actual|lower }}
+                                        </span>
+                                    </td>
+                                    <!-- ACCIONES -->
+                                    <td>
+                                        <div class="rowActions">
+                                            {% if r.estado_actual == 'PENDIENTE' %}
+                                                <a class="actionBtn actionEdit"
+                                                    href="{% url 'bib_recojo' r.pk %}">
+                                                    Atender
+                                                </a>
+                                            {% endif %}
+                                            {% if r.estado == 'PENDIENTE' or r.estado == 'BORRADOR' %}
+                                                <form method="post"
+                                                    action="{% url 'bib_reserva_cancelar' r.pk %}"
+                                                    data-confirm="¿Cerrar esta reserva y liberar su ejemplar?">
+                                                    {% csrf_token %}
+                                                    {% if r.estado_actual == 'VENCIDA' %}
+                                                        <input type="hidden"
+                                                            name="accion"
+                                                            value="vencer">
+                                                        <button type="submit"
+                                                            class="actionBtn actionDisable">
+                                                            Vencer y liberar
+                                                        </button>
+                                                    {% else %}
+                                                        <button type="submit"
+                                                            class="actionBtn actionDisable">
+                                                            Cancelar
+                                                        </button>
+                                                    {% endif %}
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="6" class="empty">
+                                        No hay reservas que coincidan.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endwith %}
+        </section>
+        <section class="panel">
+            <h2>
+                Historial de préstamos · últimos 100
+            </h2>
+            {% with filas=prestamos %}
+                <div class="tableScroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>
+                                    Estudiante
+                                </th>
+                                <th>
+                                    Libro / ejemplar
+                                </th>
+                                <th>
+                                    Préstamo
+                                </th>
+                                <th>
+                                    Vencimiento
+                                </th>
+                                <th>
+                                    Estado
+                                </th>
+                                <th>
+                                    Acción
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in filas %}
+                                <tr>
+                                    <td>
+                                        {{ p.id_reserva.id_usuario.nombres }} {{ p.id_reserva.id_usuario.apellidos }}<small>{{ p.id_reserva.id_usuario.codigo_estudiante }}</small>
+                                    </td>
+                                    <td>
+                                        {{ p.id_reserva.id_ejemplar.id_libro.titulo }}<small>{{ p.id_reserva.id_ejemplar.codigo_inventario }}</small>
+                                    </td>
+                                    <td>
+                                        {{ p.fecha_prestamo|date:"d/m/Y H:i" }}
+                                    </td>
+                                    <td>
+                                        {{ p.fecha_vencimiento|date:"d/m/Y H:i" }}
+                                    </td>
+                                    <td>
+                                        <span class="badge {{ p.estado_actual }}">{{ p.estado_actual|lower }}</span>
+                                    </td>
+                                    <td>
+                                        {% if p.estado != 'DEVUELTO' %}<a href="{% url 'bib_devolver' p.pk %}">Registrar devolución</a>{% else %}—{% endif %}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="6" class="empty">
+                                        No hay préstamos que coincidan.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endwith %}
+        </section>
+    {% else %}
+        <div class="pageToolbar">
+            <p>
+                Consulta cuentas e historial. Las contraseñas y fotos faciales no se muestran.
+            </p>
+        </div>
+        <section class="panel">
+            <form class="filters">
+                <input class="control" name="q"
+                    value="{{ request.GET.q }}"
+                    placeholder="Código, nombre o correo">
+                <select class="control" name="escuela">
+                    <option value="">Todas las escuelas</option>
+                    {% for e in escuelas %}
+                        <option value="{{ e.pk }}"
+                            {% if request.GET.escuela == e.pk|stringformat:'s' %}selected{% endif %}>
+                            {{ e.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <select class="control" name="estado">
+                    <option value="">Todos los estados</option>
+                    <option value="ACTIVO" {% if request.GET.estado == 'ACTIVO' %}selected{% endif %}>Activos</option>
+                    <option value="INACTIVO" {% if request.GET.estado == 'INACTIVO' %}selected{% endif %}>Inactivos</option>
+                </select>
+                <button class="btn primary">Buscar</button>
+                <a class="btn subtle" href="{% url 'bib_usuarios' %}">Limpiar</a>
+            </form>
+            <div class="tableScroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>
+                                Código
+                            </th>
+                            <th>
+                                Estudiante
+                            </th>
+                            <th>
+                                Escuela
+                            </th>
+                            <th>
+                                Estado
+                            </th>
+                            <th>
+                                Acción
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in pagina %}
+                            <tr>
+                                <td>
+                                    {{ u.codigo_estudiante }}
+                                </td>
+                                <td>
+                                    <strong>{{ u.nombres }} {{ u.apellidos }}</strong>
+                                    <small>{{ u.correo }}</small>
+                                </td>
+                                <td>
+                                    {{ u.id_escuela.nombre|default:"—" }}
+                                </td>
+                                <td>
+                                    <span class="badge {{ u.estado }}">
+                                        {{ u.get_estado_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="rowActions">
+                                        <a class="actionBtn actionView"
+                                            href="{% url 'bib_usuario_detalle' u.pk %}">
+                                            ◉ Ver historial
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty">
+                                    No se encontraron estudiantes.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if pagina.paginator.num_pages > 1 %}
+                <nav class="pagination" aria-label="Páginas">
+                    {% if pagina.has_previous %}<a class="btn subtle" href="?{{ filtros_url }}&pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} registros</span>{% if pagina.has_next %}<a class="btn subtle" href="?{{ filtros_url }}&pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+                </nav>
+            {% endif %}
+        </section>
+    {% endif %}
 {% endblock %}

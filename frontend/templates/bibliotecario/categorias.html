@@ -1,135 +1,142 @@
-
-{% extends "bibliotecario/base.html" %}
+{% extends "base.html" %}
+{% load static tz %}
 
 {% block panel_content %}
-
-<div class="page-toolbar">
-    <p>Organiza la colección por temas.</p>
-
-    <a class="btn primary" href="{% url 'bib_categoria_nueva' %}">
-        + Nueva categoría
-    </a>
-</div>
-
-<section class="panel">
-
-    <form class="filters" method="get">
-
-        <input class="control"
-               name="q"
-               placeholder="Buscar categoría"
-               value="{{ request.GET.q }}">
-
-        <select class="control" name="estado">
-            <option value="">Todos los estados</option>
-            <option value="1" {% if request.GET.estado == '1' %}selected{% endif %}>
-                Activas
-            </option>
-            <option value="0" {% if request.GET.estado == '0' %}selected{% endif %}>
-                Inactivas
-            </option>
-        </select>
-
-        <button class="btn primary" type="submit">Buscar</button>
-
-        <a class="btn subtle" href="{% url 'bib_categorias' %}">
-            Limpiar
-        </a>
-
-    </form>
-
-    <div class="table-scroll">
-
-        <table>
-
-            <thead>
-                <tr>
-                    <th>Nombre</th>
-                    <th>Descripción</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for c in pagina %}
-
-                <tr>
-
-                    <td>
-                        <strong>{{ c.nombre }}</strong>
-                    </td>
-
-                    <td>{{ c.descripcion|default:"—" }}</td>
-
-                    <td>
-                        <span class="badge {% if c.estado %}ACTIVO{% else %}INACTIVO{% endif %}">
-                            {% if c.estado %}Activa{% else %}Inactiva{% endif %}
-                        </span>
-                    </td>
-
-                    <td>
-
-                        <div class="row-actions">
-
-                            <!-- EDITAR CATEGORÍA -->
-                            <a class="action-btn action-edit"
-                               href="{% url 'bib_categoria_editar' c.pk %}">
-                                <span aria-hidden="true">✎</span>
-                                Editar
-                            </a>
-
-                            <!-- ACTIVAR / DESACTIVAR -->
-                            <form method="post"
-                                  action="{% url 'bib_categoria_estado' c.pk %}"
-                                  data-confirm="¿Cambiar el estado de esta categoría?">
-
-                                {% csrf_token %}
-
-                                <input type="hidden"
-                                       name="activo"
-                                       value="{% if c.estado %}0{% else %}1{% endif %}">
-
-                                <button type="submit"
-                                        class="action-btn {% if c.estado %}action-disable{% else %}action-enable{% endif %}">
-
-                                    {% if c.estado %}
-                                        <span aria-hidden="true">⊘</span>
-                                        Desactivar
-                                    {% else %}
-                                        <span aria-hidden="true">✓</span>
-                                        Activar
-                                    {% endif %}
-
-                                </button>
-
-                            </form>
-
-                        </div>
-
-                    </td>
-
-                </tr>
-
-                {% empty %}
-
-                <tr>
-                    <td colspan="4" class="empty">
-                        No se encontraron categorías.
-                    </td>
-                </tr>
-
+    {% if request.resolver_match.url_name == 'bib_categoria_nueva' or request.resolver_match.url_name == 'bib_categoria_editar' %}
+        <a class="backLink" href="{% url volver %}">← Volver al listado</a>
+        <section class="panel formPanelAdmin">
+            <h2>
+                {{ titulo }}
+            </h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for error in form.non_field_errors %}
+                    <p class="notice error" role="alert">
+                        {{ error }}
+                    </p>
                 {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-    {% include "bibliotecario/partials/paginacion.html" %}
-
-</section>
-
+                <div class="adminFields">
+                    {% for campo in form %}
+                        <div class="field {% if campo.name == 'descripcion' or campo.name == 'escuelas' or campo.name == 'observacion' %}full{% endif %}">
+                            <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %}<span aria-label="obligatorio"> *</span>{% endif %}</label>{{ campo }}{% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}{% for error in campo.errors %}
+                                <p class="fieldError" role="alert">
+                                    {{ error }}
+                                </p>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="formActions">
+                    <button class="btn primary" type="submit">Guardar cambios</button><a class="btn subtle" href="{% url volver %}">Cancelar</a>
+                </div>
+            </form>
+        </section>
+    {% else %}
+        <div class="pageToolbar">
+            <p>
+                Organiza la colección por temas.
+            </p>
+            <a class="btn primary" href="{% url 'bib_categoria_nueva' %}">
+                + Nueva categoría
+            </a>
+        </div>
+        <section class="panel">
+            <form class="filters" method="get">
+                <input class="control"
+                    name="q"
+                    placeholder="Buscar categoría"
+                    value="{{ request.GET.q }}">
+                <select class="control" name="estado">
+                    <option value="">Todos los estados</option>
+                    <option value="1" {% if request.GET.estado == '1' %}selected{% endif %}>
+                        Activas
+                    </option>
+                    <option value="0" {% if request.GET.estado == '0' %}selected{% endif %}>
+                        Inactivas
+                    </option>
+                </select>
+                <button class="btn primary" type="submit">Buscar</button>
+                <a class="btn subtle" href="{% url 'bib_categorias' %}">
+                    Limpiar
+                </a>
+            </form>
+            <div class="tableScroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>
+                                Nombre
+                            </th>
+                            <th>
+                                Descripción
+                            </th>
+                            <th>
+                                Estado
+                            </th>
+                            <th>
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in pagina %}
+                            <tr>
+                                <td>
+                                    <strong>{{ c.nombre }}</strong>
+                                </td>
+                                <td>
+                                    {{ c.descripcion|default:"—" }}
+                                </td>
+                                <td>
+                                    <span class="badge {% if c.estado %}ACTIVO{% else %}INACTIVO{% endif %}">
+                                        {% if c.estado %}Activa{% else %}Inactiva{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="rowActions">
+                                        <!-- EDITAR CATEGORÍA -->
+                                        <a class="actionBtn actionEdit"
+                                            href="{% url 'bib_categoria_editar' c.pk %}">
+                                            <span aria-hidden="true">✎</span>
+                                            Editar
+                                        </a>
+                                        <!-- ACTIVAR / DESACTIVAR -->
+                                        <form method="post"
+                                            action="{% url 'bib_categoria_estado' c.pk %}"
+                                            data-confirm="¿Cambiar el estado de esta categoría?">
+                                            {% csrf_token %}
+                                            <input type="hidden"
+                                                name="activo"
+                                                value="{% if c.estado %}0{% else %}1{% endif %}">
+                                            <button type="submit"
+                                                class="actionBtn {% if c.estado %}actionDisable{% else %}actionEnable{% endif %}">
+                                                {% if c.estado %}
+                                                    <span aria-hidden="true">⊘</span>
+                                                    Desactivar
+                                                {% else %}
+                                                    <span aria-hidden="true">✓</span>
+                                                    Activar
+                                                {% endif %}
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="empty">
+                                    No se encontraron categorías.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if pagina.paginator.num_pages > 1 %}
+                <nav class="pagination" aria-label="Páginas">
+                    {% if pagina.has_previous %}<a class="btn subtle" href="?{{ filtros_url }}&pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} registros</span>{% if pagina.has_next %}<a class="btn subtle" href="?{{ filtros_url }}&pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+                </nav>
+            {% endif %}
+        </section>
+    {% endif %}
 {% endblock %}

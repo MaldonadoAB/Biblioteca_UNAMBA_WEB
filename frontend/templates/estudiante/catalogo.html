@@ -1,16 +1,235 @@
-{% extends "estudiante/base.html" %}
+{% extends "base.html" %}
+{% load static tz %}
+
 {% block student_content %}
-<div class="student-page-heading"><p class="student-eyebrow">EXPLORA, APRENDE, DESCUBRE</p><h1>Tu próxima lectura está aquí</h1><p>Busca entre los libros de tu biblioteca y reserva tu ejemplar.</p></div>
-<section class="student-surface">
-  <form class="catalog-filters" method="get" role="search">
-    <div class="filter-search"><label for="buscarCatalogo">¿Qué estás buscando?</label><input class="student-input" id="buscarCatalogo" name="q" type="search" value="{{ request.GET.q }}" placeholder="Título, autor o ISBN" maxlength="250"></div>
-    <div><label for="categoria">Categoría</label><select class="student-input" id="categoria" name="categoria"><option value="">Todas las categorías</option>{% for c in categorias %}<option value="{{ c.pk }}" {% if request.GET.categoria == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}</select></div>
-    <div><label for="escuela">Escuela profesional</label><select class="student-input" id="escuela" name="escuela"><option value="">Todas las escuelas</option>{% for e in escuelas %}<option value="{{ e.pk }}" {% if request.GET.escuela == e.pk|stringformat:'s' %}selected{% endif %}>{{ e.nombre }}</option>{% endfor %}</select></div>
-    <div><label for="disponibilidad">Disponibilidad</label><select class="student-input" id="disponibilidad" name="disponibilidad"><option value="">Todos los libros</option><option value="disponible" {% if request.GET.disponibilidad == 'disponible' %}selected{% endif %}>Disponibles</option><option value="agotado" {% if request.GET.disponibilidad == 'agotado' %}selected{% endif %}>Sin ejemplares libres</option></select></div>
-    <button class="student-button" type="submit">Buscar</button><a class="clear-filters" href="{% url 'est_catalogo' %}">Limpiar filtros</a>
-  </form>
-</section>
-<div class="results-heading"><h2>{% if request.GET.q %}Resultados para «{{ request.GET.q }}»{% else %}Descubre el catálogo{% endif %}</h2><span>{{ pagina.paginator.count }} libro{{ pagina.paginator.count|pluralize }}</span></div>
-<div class="student-books">{% for libro in pagina %}{% include "partials/tarjeta_libro.html" with modo_estudiante=True %}{% empty %}<div class="student-empty"><span>⌕</span><h3>No encontramos libros con esos filtros</h3><p>Prueba con otro título, autor o categoría.</p><a class="student-button subtle" href="{% url 'est_catalogo' %}">Ver todo el catálogo</a></div>{% endfor %}</div>
-{% include "estudiante/partials/paginacion.html" %}
+    {% if request.resolver_match.url_name == 'est_libro' %}
+        <section class="studentSurface studentBookDetail">
+            <div class="detailCover">
+                {% if libro.tiene_portada %}<img src="{% url 'est_portada' libro.pk %}" alt="Portada de {{ libro.titulo }}">{% else %}
+                    <div class="coverPlaceholder">
+                        <span>BIBLIOTECA UNAMBA</span><strong>{{ libro.titulo }}</strong><small>{{ libro.autor }}</small>
+                    </div>
+                {% endif %}
+            </div>
+            <div>
+                <p class="studentEyebrow">
+                    {{ libro.id_categoria.nombre }}
+                </p>
+                <h1>
+                    {{ libro.titulo }}
+                </h1>
+                <p class="detailAuthor">
+                    {{ libro.autor }}
+                </p>
+                <span class="availability {% if libro.disponibles %}available{% else %}unavailable{% endif %}">{% if libro.disponibles %}● {{ libro.disponibles }} ejemplar{{ libro.disponibles|pluralize:"es" }} disponible{{ libro.disponibles|pluralize }}{% else %}Sin ejemplares disponibles{% endif %}</span>
+                <dl class="studentData">
+                    <dt>
+                        ISBN
+                    </dt>
+                    <dd>
+                        {{ libro.isbn|default:"No registrado" }}
+                    </dd>
+                    <dt>
+                        Editorial
+                    </dt>
+                    <dd>
+                        {{ libro.editorial|default:"No registrada" }}
+                    </dd>
+                    <dt>
+                        Año
+                    </dt>
+                    <dd>
+                        {{ libro.anio_publicacion|default:"No registrado" }}
+                    </dd>
+                    <dt>
+                        Escuelas
+                    </dt>
+                    <dd>
+                        {% for r in libro.libroescuelaprofesional_set.all %}{{ r.id_escuela.nombre }}{% if not forloop.last %}, {% endif %}{% empty %}Todas las especialidades{% endfor %}
+                    </dd>
+                </dl>
+                <h2>
+                    Acerca de este libro
+                </h2>
+                <div class="bookDescription">
+                    {{ libro.descripcion|default:"La biblioteca todavía no agregó una descripción."|linebreaksbr }}
+                </div>
+                <div class="detailActions">
+                    {% if libro.disponibles %}<a class="studentButton" href="{% url 'est_reservar' libro.pk %}">Reservar este libro →</a>{% else %}<button class="studentButton" disabled>Por ahora no disponible</button>{% endif %}<small>Elige tu fecha de recojo y verifica tu identidad para reservar.</small>
+                </div>
+            </div>
+        </section>
+    {% else %}
+        <div class="studentPageHeading">
+            <p class="studentEyebrow">
+                EXPLORA, APRENDE, DESCUBRE
+            </p>
+            <h1>
+                Tu próxima lectura está aquí
+            </h1>
+            <p>
+                Busca entre los libros de tu biblioteca y reserva tu ejemplar.
+            </p>
+        </div>
+        <section class="studentSurface">
+            <form class="catalogFilters" method="get" role="search">
+                <div class="filterSearch">
+                    <label for="buscarCatalogo">¿Qué estás buscando?</label><input class="studentInput" id="buscarCatalogo" name="q" type="search" value="{{ request.GET.q }}" placeholder="Título, autor o ISBN" maxlength="250">
+                </div>
+                <div>
+                    <label for="categoria">Categoría</label><select class="studentInput" id="categoria" name="categoria"><option value="">Todas las categorías</option>{% for c in categorias %}<option value="{{ c.pk }}" {% if request.GET.categoria == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}</select>
+                </div>
+                <div>
+                    <label for="escuela">Escuela profesional</label><select class="studentInput" id="escuela" name="escuela"><option value="">Todas las escuelas</option>{% for e in escuelas %}<option value="{{ e.pk }}" {% if request.GET.escuela == e.pk|stringformat:'s' %}selected{% endif %}>{{ e.nombre }}</option>{% endfor %}</select>
+                </div>
+                <div>
+                    <label for="disponibilidad">Disponibilidad</label><select class="studentInput" id="disponibilidad" name="disponibilidad"><option value="">Todos los libros</option><option value="disponible" {% if request.GET.disponibilidad == 'disponible' %}selected{% endif %}>Disponibles</option><option value="agotado" {% if request.GET.disponibilidad == 'agotado' %}selected{% endif %}>Sin ejemplares libres</option></select>
+                </div>
+                <button class="studentButton" type="submit">Buscar</button><a class="clearFilters" href="{% url 'est_catalogo' %}">Limpiar filtros</a>
+            </form>
+        </section>
+        <div class="resultsHeading">
+            <h2>
+                {% if request.GET.q %}Resultados para «{{ request.GET.q }}»{% else %}Descubre el catálogo{% endif %}
+            </h2>
+            <span>{{ pagina.paginator.count }} libro{{ pagina.paginator.count|pluralize }}</span>
+        </div>
+        <div class="studentBooks">
+            {% for libro in pagina %}
+                {% with modo_estudiante=True %}
+                    {% if modo_estudiante %}
+                        <article class="studentBookCard">
+                            <a class="studentCover"
+                                href="{% url 'est_libro' libro.pk %}"
+                                aria-label="Ver {{ libro.titulo }}">
+                                {% if libro.tiene_portada %}
+                                    <img src="{% url 'est_portada' libro.pk %}"
+                                        alt="Portada de {{ libro.titulo }}"
+                                        loading="lazy">
+                                {% else %}
+                                    <div class="coverPlaceholder">
+                                        <span>BIBLIOTECA UNAMBA</span>
+                                        <strong>{{ libro.titulo }}</strong>
+                                        <small>{{ libro.autor }}</small>
+                                    </div>
+                                {% endif %}
+                            </a>
+                            <div class="studentBookInfo">
+                                <span class="bookCategory">
+                                    {{ libro.id_categoria.nombre }}
+                                </span>
+                                <h3>
+                                    <a href="{% url 'est_libro' libro.pk %}">
+                                        {{ libro.titulo }}
+                                    </a>
+                                </h3>
+                                <p>
+                                    {{ libro.autor }}
+                                </p>
+                                <span class="availability {% if libro.disponibles %}available{% else %}unavailable{% endif %}">
+                                    {% if libro.disponibles %}
+                                        ● {{ libro.disponibles }} disponible{{ libro.disponibles|pluralize }}
+                                    {% else %}
+                                        Sin ejemplares libres
+                                    {% endif %}
+                                </span>
+                                <a class="bookDetailLink"
+                                    href="{% url 'est_libro' libro.pk %}">
+                                    <span class="bookDetailText">
+                                        Conocer el libro
+                                    </span>
+                                    <span class="bookDetailArrow" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none">
+                                            <path d="M5 12H19M12 5L19 12L12 19"
+                                                stroke="currentColor"
+                                                stroke-width="2.2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"/>
+                                        </svg>
+                                    </span>
+                                </a>
+                            </div>
+                        </article>
+                    {% else %}
+                        <article class="bookCard">
+                            <a class="bookCover"
+                                href="{% url 'detalle_libro_publico' libro.pk %}"
+                                aria-label="Ver {{ libro.titulo }}">
+                                {% if libro.tiene_portada %}
+                                    <img src="{% url 'portada_publica' libro.pk %}"
+                                        alt="Portada de {{ libro.titulo }}"
+                                        loading="lazy">
+                                {% else %}
+                                    <svg viewBox="0 0 64 64" fill="none"
+                                        stroke="currentColor" stroke-width="2">
+                                        <path d="M7 13c10-5 18-3 25 4v38C24 48 16 46 7 51V13Z"/>
+                                        <path d="M57 13c-10-5-18-3-25 4v38c8-7 16-9 25-4V13Z"/>
+                                    </svg>
+                                {% endif %}
+                            </a>
+                            <div class="bookInfo">
+                                <h3>
+                                    <a href="{% url 'detalle_libro_publico' libro.pk %}">
+                                        {{ libro.titulo }}
+                                    </a>
+                                </h3>
+                                <p class="bookAuthor">
+                                    Autor: {{ libro.autor }}
+                                </p>
+                                <span class="bookStatus {% if libro.disponibles %}available{% else %}unavailable{% endif %}">
+                                    {% if libro.disponibles %}
+                                        {{ libro.disponibles }} disponible{{ libro.disponibles|pluralize }}
+                                    {% else %}
+                                        Sin ejemplares disponibles
+                                    {% endif %}
+                                </span>
+                                <div class="publicBookActions">
+                                    <a class="catalogButton secondaryButton"
+                                        href="{% url 'detalle_libro_publico' libro.pk %}">
+                                        Ver detalles
+                                    </a>
+                                    {% if libro.disponibles %}
+                                        {% url 'est_reservar' libro.pk as reserva_url %}
+                                        {% if not user.is_authenticated %}
+                                            <a class="catalogButton"
+                                                href="{% url 'login' %}?next={{ reserva_url|urlencode }}">
+                                                Reservar libro
+                                            </a>
+                                        {% elif user.rol == 'ESTUDIANTE' %}
+                                            <a class="catalogButton"
+                                                href="{{ reserva_url }}">
+                                                Reservar libro
+                                            </a>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="catalogButton disabledButton">
+                                            No disponible
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </article>
+                    {% endif %}
+                {% endwith %}
+            {% empty %}
+                <div class="studentEmpty">
+                    <span>⌕</span>
+                    <h3>
+                        No encontramos libros con esos filtros
+                    </h3>
+                    <p>
+                        Prueba con otro título, autor o categoría.
+                    </p>
+                    <a class="studentButton subtle" href="{% url 'est_catalogo' %}">Ver todo el catálogo</a>
+                </div>
+            {% endfor %}
+        </div>
+        {% if pagina.has_other_pages %}
+            <nav class="studentPagination" aria-label="Páginas de resultados">
+                {% if pagina.has_previous %}<a href="?{{ filtros_url }}&pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
+                <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+                {% if pagina.has_next %}<a href="?{{ filtros_url }}&pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+            </nav>
+        {% endif %}
+    {% endif %}
 {% endblock %}

@@ -13,7 +13,7 @@ class CambioPasswordForm(PasswordChangeForm):
         for nombre, campo in self.fields.items():
             campo.max_length = 1024
             campo.validators.append(MaxLengthValidator(1024, message='La contraseña es demasiado larga.'))
-            campo.widget.attrs.update({'class': 'student-input', 'maxlength': 1024})
+            campo.widget.attrs.update({'class': 'studentInput', 'maxlength': 1024})
             campo.error_messages.update(required='Completa este campo.', max_length='La contraseña es demasiado larga.')
             campo.label = {
                 'old_password': 'Contraseña actual',
@@ -91,7 +91,7 @@ class RegistroForm(forms.Form):
             )
             if name not in ('foto_registro', 'captura_token', 'consentimiento_facial'):
                 field.error_messages['required'] = 'Completa este campo.'
-            field.widget.attrs['class'] = 'form-control'
+            field.widget.attrs['class'] = 'formControl'
             field.widget.attrs['autocomplete'] = {
                 'nombres': 'given-name', 'apellidos': 'family-name',
                 'correo': 'email', 'password': 'new-password',
@@ -119,7 +119,7 @@ class ActualizarFotoForm(forms.Form):
         max_length=1024,
         widget=forms.PasswordInput(
             attrs={
-                'class': 'student-input',
+                'class': 'studentInput',
                 'autocomplete': 'current-password',
             }
         ),
@@ -145,9 +145,3 @@ class ActualizarFotoForm(forms.Form):
         },
     )
 
-    consentimiento_facial = forms.BooleanField(
-        label='Acepto el tratamiento de mi fotografía facial',
-        error_messages={
-            'required': 'Debes aceptar el tratamiento de tu fotografía facial.'
-        },
-    )

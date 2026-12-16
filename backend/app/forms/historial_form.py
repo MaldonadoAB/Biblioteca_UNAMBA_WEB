@@ -1,14 +1,16 @@
 from django import forms
 from django.utils import timezone
 from app.forms.reporte_form import ReporteForm
-from app.models import Devolucion, Prestamo, Reserva
 
 
 class HistorialForm(ReporteForm):
     tipo = forms.ChoiceField(required=False, label='Actividad', choices=[
         ('', 'Toda la actividad'), ('reserva', 'Reservas'), ('prestamo', 'Préstamos'), ('devolucion', 'Devoluciones')])
-    estado = forms.ChoiceField(required=False, label='Estado', choices=[('', 'Todos los estados'),
-        *dict(Reserva.ESTADOS+Prestamo.ESTADOS+Devolucion.CONDICIONES).items()])
+    estado = forms.ChoiceField(required=False, label='Estado', choices=[
+        ('', 'Todos los estados'), ('RESERVADO', 'Reservado'),
+        ('PRESTADO', 'Prestado'), ('DEVUELTO', 'Devuelto'),
+        ('CANCELADO', 'Cancelado'), ('VENCIDO', 'Vencido'),
+    ])
 
     def clean(self):
         datos = super().clean()

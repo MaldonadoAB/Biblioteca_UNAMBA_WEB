@@ -1,0 +1,495 @@
+{% extends "base.html" %}
+{% load static tz %}
+
+{% block title %}Biblioteca Inteligente UNAMBA{% endblock %}
+
+{% block theme_color %}#082b56{% endblock %}
+
+{% block body_class %}paginaInicio{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/public.css' %}">
+    {% if user.rol %}
+        <link rel="stylesheet" href="{% static 'css/reconocimiento_facial.css' %}">
+        <link rel="stylesheet" href="{% static 'css/estudiante.css' %}">
+    {% endif %}
+{% endblock %}
+
+{% block head_scripts %}
+    <script src="{% static 'js/public.js' %}" defer></script>
+    {% if user.rol %}
+        <script src="{% static 'js/reconocimiento_facial.js' %}" defer></script>
+        <script src="{% static 'js/reservas.js' %}" defer></script>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <header class="siteHeader" id="inicio">
+        <div class="headerInner">
+            <div class="brandArea">
+                <a class="universityBrand"
+                    href="{% url 'inicio' %}"
+                    aria-label="UNAMBA - Inicio">
+                    <img class="universityLogo"
+                        src="{% static 'img/identidad/logo-unamba.png' %}"
+                        alt="Logo de la UNAMBA">
+                </a>
+                <a class="libraryBrand"
+                    href="{% url 'inicio' %}"
+                    aria-label="Biblioteca Inteligente UNAMBA"
+                    style="
+                    display: flex;
+                    align-items: center;
+                    width: 250px;
+                    flex: 0 0 250px;
+                    margin-left: -56px;
+                    overflow: visible;
+                    ">
+                    <img class="libraryLogo"
+                        src="{% static 'img/identidad/logoo.png' %}"
+                        alt="Biblioteca Inteligente UNAMBA"
+                        style="
+                        display: block;
+                        width: 230px !important;
+                        height: 85px !important;
+                        max-width: none !important;
+                        max-height: none !important;
+                        object-fit: contain;
+                        flex-shrink: 0;
+                        transform: scale(1.18);
+                        transform-origin: left center;
+                        ">
+                </a>
+            </div>
+            <nav class="mainNav" aria-label="Navegación principal">
+                <a class="navLink {% if request.resolver_match.url_name == 'inicio' %}active{% endif %}"
+                    href="{% url 'inicio' %}">
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.9">
+                        <path d="m3 10 9-7 9 7"/>
+                        <path d="M5 9v11h14V9M9 20v-7h6v7"/>
+                    </svg>
+                    Inicio
+                </a>
+                <a class="navLink {% if request.resolver_match.url_name == 'catalogo_publico' or request.resolver_match.url_name == 'detalle_libro_publico' %}active{% endif %}"
+                    href="{% url 'catalogo_publico' %}">
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.9">
+                        <path d="M3 5.5C6.5 3.8 9.5 4.2 12 6v14c-2.5-1.8-5.5-2.2-9-0.5v-14Z"/>
+                        <path d="M21 5.5C17.5 3.8 14.5 4.2 12 6v14c2.5-1.8 5.5-2.2 9-0.5v-14Z"/>
+                    </svg>
+                    Catálogo
+                </a>
+                <a class="navLink"
+                    href="{% url 'inicio' %}#contacto">
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.9">
+                        <rect x="3" y="5" width="18" height="14" rx="2"/>
+                        <path d="m4 7 8 6 8-6"/>
+                    </svg>
+                    Contacto
+                </a>
+                {% if user.is_authenticated %}
+                    <a class="navLink" href="{% url 'mi_cuenta' %}">
+                        Mi cuenta
+                    </a>
+                    <form class="logoutForm"
+                        method="post"
+                        action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="loginLink" type="submit">
+                            Cerrar sesión
+                        </button>
+                    </form>
+                {% else %}
+                    <a class="loginLink"
+                        href="{% url 'login' %}">
+                        <svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.9">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M4 21c.7-4 3.5-6 8-6s7.3 2 8 6"/>
+                        </svg>
+                        Iniciar Sesión
+                    </a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    <main>
+        <!-- BANNER PRINCIPAL -->
+        <section class="hero" aria-labelledby="tituloPrincipal">
+            <div class="contenidoBanner">
+                <div class="textoBanner">
+                    <h1 id="tituloPrincipal">
+                        Biblioteca Inteligente
+                        <span>UNAMBA</span>
+                    </h1>
+                    <div class="separadorBanner">
+                    </div>
+                    <p>
+                        Reserva, recojo y devolución de libros
+                        con validación facial.
+                    </p>
+                    <a class="enlaceCatalogo" href="{% url 'catalogo_publico' %}">
+                        <svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M3 5.5C6.5 3.8 9.5 4.2 12 6v14c-2.5-1.8-5.5-2.2-9-0.5v-14Z"/>
+                            <path d="M21 5.5C17.5 3.8 14.5 4.2 12 6v14c2.5-1.8 5.5-2.2 9-0.5v-14Z"/>
+                        </svg>
+                        Explorar Catálogo
+                        <svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M4 12h15M13 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+        <!-- SERVICIOS PRINCIPALES -->
+        <section class="contenedorServicios" aria-label="Servicios principales">
+            <div class="services">
+                <article class="service">
+                    <div class="iconoServicio">
+                        <svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.8">
+                            <path d="M3 5.5C6.5 3.8 9.5 4.2 12 6v14c-2.5-1.8-5.5-2.2-9-0.5v-14Z"/>
+                            <path d="M21 5.5C17.5 3.8 14.5 4.2 12 6v14c2.5-1.8 5.5-2.2 9-0.5v-14Z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2>
+                            Catálogo en línea
+                        </h2>
+                        <p>
+                            Busca y consulta la colección bibliográfica de la UNAMBA.
+                        </p>
+                    </div>
+                </article>
+                <article class="service">
+                    <div class="iconoServicio">
+                        <svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.8">
+                            <rect x="3" y="5" width="18" height="16" rx="2"/>
+                            <path d="M7 3v4M17 3v4M3 10h18M8 15l2.5 2.5L16 12"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2>
+                            Reserva de libros
+                        </h2>
+                        <p>
+                            Aparta ejemplares de forma rápida y sencilla.
+                        </p>
+                    </div>
+                </article>
+                <article class="service">
+                    <div class="iconoServicio">
+                        <svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.8">
+                            <path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3"/>
+                            <circle cx="12" cy="10" r="3"/>
+                            <path d="M6.5 19c.5-3 2.3-4.5 5.5-4.5s5 1.5 5.5 4.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2>
+                            Validación facial
+                        </h2>
+                        <p>
+                            Accede y gestiona tus préstamos con tecnología segura.
+                        </p>
+                    </div>
+                </article>
+                <article class="service">
+                    <div class="iconoServicio">
+                        <svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.8">
+                            <path d="M12 7v5l3 2"/>
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M19 4v4h-4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2>
+                            Historial de préstamos
+                        </h2>
+                        <p>
+                            Revisa tus préstamos, reservas y devoluciones en todo momento.
+                        </p>
+                    </div>
+                </article>
+            </div>
+        </section>
+        <!-- LIBROS RECOMENDADOS -->
+        <section class="benefits" id="catalogo"
+            aria-labelledby="tituloRecomendados">
+            <div class="benefitsInner">
+                <div class="sectionHeading">
+                    <h2 id="tituloRecomendados">
+                        Libros <span>recomendados</span>
+                    </h2>
+                </div>
+                <p class="booksIntro">
+                    Descubre los libros seleccionados por nuestra biblioteca
+                    para enriquecer tu aprendizaje y formación profesional.
+                </p>
+                <div class="booksGrid">
+                    {% for libro in libros_recomendados %}
+                        <article class="bookCard">
+                            <a class="bookCover"
+                                href="{% url 'detalle_libro_publico' libro.pk %}"
+                                aria-label="Ver {{ libro.titulo }}">
+                                {% if libro.tiene_portada %}
+                                    <img src="{% url 'portada_publica' libro.pk %}"
+                                        alt="Portada de {{ libro.titulo }}"
+                                        loading="lazy">
+                                {% else %}
+                                    <svg viewBox="0 0 64 64" fill="none"
+                                        stroke="currentColor" stroke-width="2">
+                                        <path d="M7 13c10-5 18-3 25 4v38C24 48 16 46 7 51V13Z"/>
+                                        <path d="M57 13c-10-5-18-3-25 4v38c8-7 16-9 25-4V13Z"/>
+                                    </svg>
+                                {% endif %}
+                            </a>
+                            <div class="bookInfo">
+                                <h3>
+                                    <a href="{% url 'detalle_libro_publico' libro.pk %}">
+                                        {{ libro.titulo }}
+                                    </a>
+                                </h3>
+                                <p class="bookAuthor">
+                                    Autor: {{ libro.autor }}
+                                </p>
+                                <span class="bookStatus {% if libro.disponibles %}available{% else %}unavailable{% endif %}">
+                                    {% if libro.disponibles %}
+                                        {{ libro.disponibles }} disponible{{ libro.disponibles|pluralize }}
+                                    {% else %}
+                                        Sin ejemplares disponibles
+                                    {% endif %}
+                                </span>
+                                <div class="publicBookActions">
+                                    <a class="catalogButton secondaryButton"
+                                        href="{% url 'detalle_libro_publico' libro.pk %}">
+                                        Ver detalles
+                                    </a>
+                                    {% if libro.disponibles %}
+                                        {% url 'est_reservar' libro.pk as reserva_url %}
+                                        {% if not user.is_authenticated %}
+                                            <a class="catalogButton"
+                                                href="{% url 'login' %}?next={{ reserva_url|urlencode }}">
+                                                Reservar libro
+                                            </a>
+                                        {% elif user.rol == 'ESTUDIANTE' %}
+                                            <a class="catalogButton"
+                                                href="{{ reserva_url }}">
+                                                Reservar libro
+                                            </a>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="catalogButton disabledButton">
+                                            No disponible
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </article>
+                    {% empty %}
+                        <div class="librosVacios">
+                            <h3>
+                                Próximamente nuevas recomendaciones
+                            </h3>
+                            <p>
+                                Nuestra biblioteca está preparando
+                                una selección especial de libros para ti.
+                            </p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- PIE DE PÁGINA -->
+    <footer class="siteFooter" id="contacto">
+        Biblioteca Inteligente UNAMBA ·
+        Universidad Nacional Micaela Bastidas de Apurímac
+    </footer>
+    <!-- VENTANA DE PRUEBA DE VALIDACIÓN FACIAL -->
+    {% if user.rol %}
+        <dialog id="reservaDialog" class="reservaDialog"
+            aria-labelledby="reservaTitulo">
+            <button type="button"
+                class="reservaClose"
+                id="cerrarReserva"
+                aria-label="Cerrar prueba">×</button>
+            <p class="reservaEyebrow">
+                PRUEBA DE RESERVA
+            </p>
+            <h2 id="reservaTitulo">
+                Confirma tu identidad
+            </h2>
+            <p class="reservaSubtitle">
+                Solo valida tu rostro. No crea reservas.
+            </p>
+            <form id="reservaPruebaForm"
+                method="post"
+                action="{% url 'probar_reserva' %}">
+                {% csrf_token %}
+                {% with modo_prueba=True %}
+                    <fieldset
+                        class="facialSection"
+                        id="capturaFacial"
+                        data-consentimiento-previo="true"
+                        data-validacion-url="{% url 'validar_rostro' %}"
+                        >
+                        <legend>
+                            {% if modo_prueba %}
+                                Valida tu identidad
+                            {% else %}
+                                Tu fotografía
+                            {% endif %}
+                        </legend>
+                        <div class="facialHeading">
+                            <span class="facialLabel">CAPTURA AUTOMÁTICA</span>
+                            <span class="facialTime">Captura rápida</span>
+                        </div>
+                        <p class="fieldHelp" id="facialInstrucciones">
+                            Centra tu rostro. Nosotros tomamos la foto.
+                        </p>
+                        
+                        <div class="facialIdle" id="facialEspera" aria-hidden="true">
+                            <svg viewBox="0 0 64 64" fill="none">
+                                <path
+                                    d="M8 22V10h12M44 10h12v12M8 42v12h12M44 54h12V42"
+                                    stroke="currentColor"
+                                    stroke-width="3"
+                                    stroke-linecap="round"
+                                    />
+                                <circle
+                                    cx="32"
+                                    cy="26"
+                                    r="9"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    />
+                                <path
+                                    d="M18 48c0-9 6-14 14-14s14 5 14 14"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    />
+                            </svg>
+                            <span>Tu rostro va aquí</span>
+                        </div>
+                        <div class="facialCamera" id="facialCamara" hidden>
+                            <video
+                                id="facialVideo"
+                                autoplay
+                                muted
+                                playsinline
+                                aria-describedby="facialInstrucciones"
+                                ></video>
+                            <div
+                                class="facialGuide"
+                                id="facialGuia"
+                                aria-hidden="true"
+                                >
+                            </div>
+                            <div
+                                class="facialTracking"
+                                id="facialRostros"
+                                aria-hidden="true"
+                                >
+                            </div>
+                            <span class="facialLive">Cámara activa</span>
+                            <span
+                                class="facialCountdown"
+                                id="facialCuenta"
+                                aria-hidden="true"
+                                hidden
+                                ></span>
+                        </div>
+                        <figure class="facialPreview" id="facialPreview" hidden>
+                            <img
+                                id="facialFotoPreview"
+                                alt="Tu fotografía facial capturada"
+                                >
+                            <figcaption>Fotografía lista</figcaption>
+                        </figure>
+                        <div class="facialProgress" aria-hidden="true">
+                            <span id="facialProgreso"></span>
+                        </div>
+                        <p
+                            class="facialStatus"
+                            id="facialEstado"
+                            role="status"
+                            aria-live="polite"
+                            >
+                            Acepta y activa la cámara.
+                        </p>
+                        <div class="facialActions">
+                            <button
+                                type="button"
+                                class="facialButton"
+                                id="facialActivar"
+                                disabled
+                                >
+                                Activar cámara
+                            </button>
+                            <button
+                                type="button"
+                                class="facialButton"
+                                id="facialDetener"
+                                hidden
+                                >
+                                Detener cámara
+                            </button>
+                            <button
+                                type="button"
+                                class="facialButton"
+                                id="facialRepetir"
+                                hidden
+                                >
+                                Tomar otra foto
+                            </button>
+                        </div>
+                        {% if modo_prueba %}
+                            <input
+                                type="hidden"
+                                name="foto_registro"
+                                id="id_foto_registro"
+                                >
+                            <input
+                                type="hidden"
+                                name="captura_token"
+                                id="id_captura_token"
+                                >
+                        {% else %}
+                            {{ form.foto_registro }}
+                            {{ form.captura_token }}
+                            {% for error in form.foto_registro.errors %}
+                                <p class="fieldError" role="alert">
+                                    {{ error }}
+                                </p>
+                            {% endfor %}
+                            {% for error in form.captura_token.errors %}
+                                <p class="fieldError" role="alert">
+                                    {{ error }}
+                                </p>
+                            {% endfor %}
+                        {% endif %}
+                        <noscript>
+                            <p class="fieldError">
+                                Activa JavaScript para completar la captura facial obligatoria.
+                            </p>
+                        </noscript>
+                    </fieldset>
+                {% endwith %}
+            </form>
+            <div id="reservaResultado"
+                class="reservaResult"
+                role="status"
+                aria-live="polite"
+                hidden>
+            </div>
+        </dialog>
+    {% endif %}
+{% endblock %}

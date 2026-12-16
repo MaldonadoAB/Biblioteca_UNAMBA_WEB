@@ -1,98 +1,289 @@
-{% extends "estudiante/base.html" %}
-{% load static %}
+{% extends "base.html" %}
+{% load static tz %}
 
-{% block student_styles %}<link rel="stylesheet" href="{% static 'css/shared/facial.css' %}">{% endblock %}
+{% block student_styles %}<link rel="stylesheet" href="{% static 'css/reconocimiento_facial.css' %}">{% endblock %}
 
 {% block student_scripts %}
-<script src="{% static 'js/shared/facial.js' %}" defer></script>
-<script src="{% static 'js/estudiante/perfil.js' %}" defer></script>
+    <script src="{% static 'js/reconocimiento_facial.js' %}" defer></script>
 {% endblock %}
 
 {% block student_content %}
-<div class="student-page-heading">
-  <h1>Mi perfil</h1>
-  <p>Tu informaci&oacute;n y la seguridad de tu cuenta.</p>
-</div>
-
-<div class="student-operation profile-layout">
-  <section class="student-surface profile-summary">
-    <div class="profile-avatar">{{ user.nombres|first|upper }}</div>
-    <h2>{{ user.nombres }} {{ user.apellidos }}</h2>
-    <p class="muted">Estudiante de la UNAMBA</p>
-
-    <dl class="student-data profile-data">
-      <dt>C&oacute;digo de estudiante</dt><dd>{{ user.codigo_estudiante }}</dd>
-      <dt>Correo institucional</dt><dd>{{ user.correo }}</dd>
-      <dt>Escuela profesional</dt><dd>{{ user.id_escuela.nombre|default:"Sin escuela asignada" }}</dd>
-      <dt>Estado de cuenta</dt>
-      <dd><span class="student-badge {{ user.estado }}">{{ user.get_estado_display }}</span></dd>
-      <dt>Registro facial</dt>
-      <dd>
-        {% if user.foto_registro %}
-          <span class="student-badge ACTIVO" id="estadoRegistroFacial">Fotograf&iacute;a registrada</span>
-        {% else %}
-          <span class="student-badge VENCIDO" id="estadoRegistroFacial">Sin registro facial</span>
-        {% endif %}
-      </dd>
-    </dl>
-
-    <button type="button" class="student-button" id="abrirPerfilFoto">
-      {% if user.foto_registro %}Actualizar fotograf&iacute;a facial{% else %}Registrar fotograf&iacute;a facial{% endif %}
-    </button>
-    <p id="resultadoPerfilFoto" class="student-notice" role="status" hidden></p>
-    <p class="student-notice">Para corregir tus datos personales, contacta a la biblioteca.</p>
-  </section>
-
-  <section class="student-surface profile-security">
-    <h2>Seguridad de la cuenta</h2>
-    <form method="post" class="password-change-form">
-      {% csrf_token %}
-      {% for error in form.non_field_errors %}<p class="student-notice error">{{ error }}</p>{% endfor %}
-      {% for campo in form %}
-        <div class="student-field">
-          <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-          <div class="password-input-wrap">
-            {{ campo }}
-            <button class="password-visibility" type="button" data-toggle-password aria-label="Mostrar contrase&ntilde;a" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+    <div class="studentPageHeading">
+        <h1>
+            Mi perfil
+        </h1>
+        <p>
+            Tu informaci&oacute;n y la seguridad de tu cuenta.
+        </p>
+    </div>
+    <div class="studentOperation profileLayout">
+        <section class="studentSurface profileSummary">
+            <div class="profileAvatar">
+                {{ user.nombres|first|upper }}
+            </div>
+            <h2>
+                {{ user.nombres }} {{ user.apellidos }}
+            </h2>
+            <p class="muted">
+                Estudiante de la UNAMBA
+            </p>
+            <dl class="studentData profileData">
+                <dt>
+                    C&oacute;digo de estudiante
+                </dt>
+                <dd>
+                    {{ user.codigo_estudiante }}
+                </dd>
+                <dt>
+                    Correo institucional
+                </dt>
+                <dd>
+                    {{ user.correo }}
+                </dd>
+                <dt>
+                    Escuela profesional
+                </dt>
+                <dd>
+                    {{ user.id_escuela.nombre|default:"Sin escuela asignada" }}
+                </dd>
+                <dt>
+                    Estado de cuenta
+                </dt>
+                <dd>
+                    <span class="studentBadge {{ user.estado }}">{{ user.get_estado_display }}</span>
+                </dd>
+                <dt>
+                    Registro facial
+                </dt>
+                <dd>
+                    {% if user.foto_registro %}
+                        <span class="studentBadge ACTIVO" id="estadoRegistroFacial">Fotograf&iacute;a registrada</span>
+                    {% else %}
+                        <span class="studentBadge VENCIDO" id="estadoRegistroFacial">Sin registro facial</span>
+                    {% endif %}
+                </dd>
+            </dl>
+            <button type="button" class="studentButton" id="abrirPerfilFoto">
+                {% if user.foto_registro %}Actualizar fotograf&iacute;a facial{% else %}Registrar fotograf&iacute;a facial{% endif %}
             </button>
-          </div>
-          {% for error in campo.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            <p id="resultadoPerfilFoto" class="studentNotice" role="status" hidden>
+            </p>
+            <p class="studentNotice">
+                Para corregir tus datos personales, contacta a la biblioteca.
+            </p>
+        </section>
+        <section class="studentSurface profileSecurity">
+            <h2>
+                Seguridad de la cuenta
+            </h2>
+            <form method="post" class="passwordChangeForm">
+                {% csrf_token %}
+                {% for error in form.non_field_errors %}
+                    <p class="studentNotice error">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+                {% for campo in form %}
+                    <div class="studentField">
+                        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                        <div class="passwordInputWrap">
+                            {{ campo }}
+                            <button class="passwordVisibility" type="button" data-toggle-password aria-label="Mostrar contrase&ntilde;a" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                        {% for error in campo.errors %}
+                            <p class="fieldError" role="alert">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <button class="studentButton" type="submit">Guardar nueva contrase&ntilde;a</button>
+            </form>
+        </section>
+    </div>
+    <dialog id="perfilFotoModal" aria-labelledby="perfilFotoTitulo">
+        <div class="perfilFotoHeading">
+            <div>
+                <p class="studentEyebrow">
+                    SEGURIDAD DE LA CUENTA
+                </p>
+                <h2 id="perfilFotoTitulo">
+                    {% if user.foto_registro %}Actualizar fotograf&iacute;a facial{% else %}Registrar fotograf&iacute;a facial{% endif %}
+                </h2>
+            </div>
+            <button type="button" class="studentButton subtle perfilFotoClose" id="cerrarPerfilFoto" aria-label="Cerrar">&times;</button>
         </div>
-      {% endfor %}
-      <button class="student-button" type="submit">Guardar nueva contrase&ntilde;a</button>
-    </form>
-  </section>
-</div>
-
-<dialog id="perfilFotoModal" aria-labelledby="perfilFotoTitulo">
-  <div class="perfil-foto-heading">
-    <div>
-      <p class="student-eyebrow">SEGURIDAD DE LA CUENTA</p>
-      <h2 id="perfilFotoTitulo">{% if user.foto_registro %}Actualizar fotograf&iacute;a facial{% else %}Registrar fotograf&iacute;a facial{% endif %}</h2>
-    </div>
-    <button type="button" class="student-button subtle perfil-foto-close" id="cerrarPerfilFoto" aria-label="Cerrar">&times;</button>
-  </div>
-  <p class="muted perfil-foto-description">Confirma tu contrase&ntilde;a y captura una nueva fotograf&iacute;a facial.</p>
-
-  <form method="post" action="{% url 'est_actualizar_foto' %}" id="perfilFotoForm">
-    {% csrf_token %}
-    <div class="student-field">
-      <label for="{{ foto_form.password.id_for_label }}">Contrase&ntilde;a actual</label>
-      <div class="password-input-wrap">
-        {{ foto_form.password }}
-        <button class="password-visibility" type="button" data-toggle-password aria-label="Mostrar contrase&ntilde;a" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
-      </div>
-    </div>
-
-    {% include "partials/captura_facial.html" with form=foto_form modo_prueba=False %}
-    <p id="mensajePerfilFoto" class="student-notice" role="status" aria-live="polite" hidden></p>
-    <div class="perfil-foto-actions">
-      <button type="button" class="student-button subtle" id="cancelarPerfilFoto">Cancelar</button>
-      <button type="submit" class="student-button" id="guardarPerfilFoto">Guardar fotograf&iacute;a</button>
-    </div>
-  </form>
-</dialog>
+        <p class="muted perfilFotoDescription">
+            Confirma tu contrase&ntilde;a y captura una nueva fotograf&iacute;a facial.
+        </p>
+        <form method="post" action="{% url 'est_actualizar_foto' %}" id="perfilFotoForm">
+            {% csrf_token %}
+            <div class="studentField">
+                <label for="{{ foto_form.password.id_for_label }}">Contrase&ntilde;a actual</label>
+                <div class="passwordInputWrap">
+                    {{ foto_form.password }}
+                    <button class="passwordVisibility" type="button" data-toggle-password aria-label="Mostrar contrase&ntilde;a" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+            {% with form=foto_form modo_prueba=False %}
+                <fieldset
+                    class="facialSection"
+                    id="capturaFacial"
+                    data-consentimiento-previo="true"
+                    data-validacion-url="{% url 'validar_rostro' %}"
+                    >
+                    <legend>
+                        {% if modo_prueba %}
+                            Valida tu identidad
+                        {% else %}
+                            Tu fotografía
+                        {% endif %}
+                    </legend>
+                    <div class="facialHeading">
+                        <span class="facialLabel">CAPTURA AUTOMÁTICA</span>
+                        <span class="facialTime">Captura rápida</span>
+                    </div>
+                    <p class="fieldHelp" id="facialInstrucciones">
+                        Centra tu rostro. Nosotros tomamos la foto.
+                    </p>
+                    
+                    <div class="facialIdle" id="facialEspera" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" fill="none">
+                            <path
+                                d="M8 22V10h12M44 10h12v12M8 42v12h12M44 54h12V42"
+                                stroke="currentColor"
+                                stroke-width="3"
+                                stroke-linecap="round"
+                                />
+                            <circle
+                                cx="32"
+                                cy="26"
+                                r="9"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                />
+                            <path
+                                d="M18 48c0-9 6-14 14-14s14 5 14 14"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                />
+                        </svg>
+                        <span>Tu rostro va aquí</span>
+                    </div>
+                    <div class="facialCamera" id="facialCamara" hidden>
+                        <video
+                            id="facialVideo"
+                            autoplay
+                            muted
+                            playsinline
+                            aria-describedby="facialInstrucciones"
+                            ></video>
+                        <div
+                            class="facialGuide"
+                            id="facialGuia"
+                            aria-hidden="true"
+                            >
+                        </div>
+                        <div
+                            class="facialTracking"
+                            id="facialRostros"
+                            aria-hidden="true"
+                            >
+                        </div>
+                        <span class="facialLive">Cámara activa</span>
+                        <span
+                            class="facialCountdown"
+                            id="facialCuenta"
+                            aria-hidden="true"
+                            hidden
+                            ></span>
+                    </div>
+                    <figure class="facialPreview" id="facialPreview" hidden>
+                        <img
+                            id="facialFotoPreview"
+                            alt="Tu fotografía facial capturada"
+                            >
+                        <figcaption>Fotografía lista</figcaption>
+                    </figure>
+                    <div class="facialProgress" aria-hidden="true">
+                        <span id="facialProgreso"></span>
+                    </div>
+                    <p
+                        class="facialStatus"
+                        id="facialEstado"
+                        role="status"
+                        aria-live="polite"
+                        >
+                        Acepta y activa la cámara.
+                    </p>
+                    <div class="facialActions">
+                        <button
+                            type="button"
+                            class="facialButton"
+                            id="facialActivar"
+                            disabled
+                            >
+                            Activar cámara
+                        </button>
+                        <button
+                            type="button"
+                            class="facialButton"
+                            id="facialDetener"
+                            hidden
+                            >
+                            Detener cámara
+                        </button>
+                        <button
+                            type="button"
+                            class="facialButton"
+                            id="facialRepetir"
+                            hidden
+                            >
+                            Tomar otra foto
+                        </button>
+                    </div>
+                    {% if modo_prueba %}
+                        <input
+                            type="hidden"
+                            name="foto_registro"
+                            id="id_foto_registro"
+                            >
+                        <input
+                            type="hidden"
+                            name="captura_token"
+                            id="id_captura_token"
+                            >
+                    {% else %}
+                        {{ form.foto_registro }}
+                        {{ form.captura_token }}
+                        {% for error in form.foto_registro.errors %}
+                            <p class="fieldError" role="alert">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+                        {% for error in form.captura_token.errors %}
+                            <p class="fieldError" role="alert">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+                    {% endif %}
+                    <noscript>
+                        <p class="fieldError">
+                            Activa JavaScript para completar la captura facial obligatoria.
+                        </p>
+                    </noscript>
+                </fieldset>
+            {% endwith %}
+            <p id="mensajePerfilFoto" class="studentNotice" role="status" aria-live="polite" hidden>
+            </p>
+            <div class="perfilFotoActions">
+                <button type="button" class="studentButton subtle" id="cancelarPerfilFoto">Cancelar</button>
+                <button type="submit" class="studentButton" id="guardarPerfilFoto">Guardar fotograf&iacute;a</button>
+            </div>
+        </form>
+    </dialog>
 {% endblock %}

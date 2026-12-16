@@ -1,0 +1,18 @@
+flowchart LR
+    navegador["Cliente: navegador web<br/>HTML, CSS, JavaScript y cámara"]
+    subgraph biblioteca["Sistema Biblioteca Inteligente UNAMBA"]
+        django["Contenedor: aplicación Django<br/>MVT, sesiones, servicios y motor facial local"]
+        mysql[("Contenedor de datos: MySQL<br/>Datos de negocio y sesiones Django")]
+        fotos["Almacén de archivos: rostros/<br/>Fotografías privadas JPEG"]
+        pesos["Recursos locales: env/<br/>Pesos de los modelos faciales"]
+        django -->|SQL mediante ORM y mysqlclient| mysql
+        django -->|Lectura y escritura JPEG| fotos
+        django -->|Carga de recursos faciales| pesos
+    end
+    navegador -->|HTTP: HTML, JSON y formularios| django
+    classDef app fill:#e7f0fb,stroke:#6391bd,color:#10385c
+    classDef sistema fill:#082b56,stroke:#082b56,color:#ffffff
+    classDef datos fill:#e7f5ef,stroke:#5a9f88,color:#185345
+    class navegador app
+    class django sistema
+    class mysql,fotos,pesos datos

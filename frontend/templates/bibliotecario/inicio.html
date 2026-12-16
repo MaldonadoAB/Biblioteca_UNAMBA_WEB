@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load static tz %}
+
+{% block panel_content %}
+    <section class="welcomeBanner">
+        <div>
+            <p class="eyebrow">
+                GESTIÓN BIBLIOTECARIA
+            </p>
+            <h2>
+                Todo listo para una nueva lectura.
+            </h2>
+            <p>
+                Consulta la colección y atiende a tus estudiantes.
+            </p>
+        </div>
+        <a class="btn gold" href="{% url 'bib_libro_nuevo' %}">+ Registrar libro</a>
+    </section>
+    <div class="kpiGrid">
+        <a class="kpi" href="{% url 'bib_libros' %}"><span class="kpiIcon blue">▤</span>
+            <p>
+                Libros registrados
+            </p>
+            <strong>{{ libros }}</strong><small>Catálogo bibliográfico</small></a>
+        <a class="kpi" href="{% url 'bib_ejemplares' %}?estado=DISPONIBLE"><span class="kpiIcon green">✓</span>
+            <p>
+                Ejemplares disponibles
+            </p>
+            <strong>{{ disponibles }}</strong><small>Listos para prestar</small></a>
+        <a class="kpi" href="{% url 'bib_reservas' %}?estado=PENDIENTE"><span class="kpiIcon goldBg">◷</span>
+            <p>
+                Reservas pendientes
+            </p>
+            <strong>{{ reservas }}</strong><small>Dentro del plazo de recojo</small></a>
+        <a class="kpi" href="{% url 'bib_prestamos' %}?estado=ACTIVO"><span class="kpiIcon blue">⇄</span>
+            <p>
+                Préstamos activos
+            </p>
+            <strong>{{ prestamos }}</strong><small>Con vencimiento futuro</small></a>
+        <a class="kpi" href="{% url 'bib_prestamos' %}?estado=VENCIDO"><span class="kpiIcon red">!</span>
+            <p>
+                Préstamos vencidos
+            </p>
+            <strong>{{ vencidos }}</strong><small>Pendientes de devolución</small></a>
+        <a class="kpi" href="{% url 'bib_usuarios' %}"><span class="kpiIcon violet">♙</span>
+            <p>
+                Estudiantes registrados
+            </p>
+            <strong>{{ estudiantes }}</strong><small>Cuentas de la biblioteca</small></a>
+    </div>
+    <div class="dashboardColumns">
+        <section class="panel">
+            <div class="panelHeading">
+                <h2>
+                    Préstamos por mes
+                </h2>
+                <span>Últimos 180 días</span>
+            </div>
+            {% with datos=periodos %}
+                <div class="barChart">
+                    {% for fila in datos %}
+                        <div class="chartColumn">
+                            <strong>{{ fila.total }}</strong><span class="chartBar" data-bar-value="{{ fila.total }}" aria-label="{{ fila.mes|date:'m/Y' }}: {{ fila.total }} préstamos"></span><small>{{ fila.mes|date:"M Y" }}</small>
+                        </div>
+                    {% empty %}
+                        <p class="empty">
+                            No hay préstamos en este periodo.
+                        </p>
+                    {% endfor %}
+                </div>
+            {% endwith %}
+        </section>
+        <section class="panel">
+            <div class="panelHeading">
+                <h2>
+                    Disponibilidad
+                </h2>
+                <a href="{% url 'bib_inventario' %}">Ver inventario →</a>
+            </div>
+            <div class="stockList">
+                {% for fila in stock %}
+                    <div>
+                        <span class="badge {{ fila.estado }}">{{ fila.estado|lower|cut:"_" }}</span><strong>{{ fila.total }}</strong>
+                    </div>
+                {% empty %}
+                    <p class="empty">
+                        Todavía no hay ejemplares.
+                    </p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+    <section class="panel">
+        <div class="panelHeading">
+            <h2>
+                Actividad reciente
+            </h2>
+            <a href="{% url 'bib_inventario' %}">Ver movimientos →</a>
+        </div>
+        <div class="tableScroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>
+                            Movimiento
+                        </th>
+                        <th>
+                            Libro / ejemplar
+                        </th>
+                        <th>
+                            Operador
+                        </th>
+                        <th>
+                            Fecha
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in actividad %}
+                        <tr>
+                            <td>
+                                <span class="badge">{{ m.motivo }}</span>
+                            </td>
+                            <td>
+                                {{ m.id_ejemplar.id_libro.titulo }}<small>{{ m.id_ejemplar.codigo_inventario }}</small>
+                            </td>
+                            <td>
+                                {{ m.id_usuario_operador.nombres }}
+                            </td>
+                            <td>
+                                {{ m.fecha_movimiento|date:"d/m/Y H:i" }}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="empty">
+                                Aún no hay movimientos registrados.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

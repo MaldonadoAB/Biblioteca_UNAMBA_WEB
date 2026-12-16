@@ -1,159 +1,569 @@
-
-{% extends "bibliotecario/base.html" %}
+{% extends "base.html" %}
+{% load static tz %}
 
 {% block panel_content %}
-
-<div class="page-toolbar">
-    <p>Consulta y administra tu colección bibliográfica.</p>
-    <a class="btn primary" href="{% url 'bib_libro_nuevo' %}">
-        + Registrar libro
-    </a>
-</div>
-
-<section class="panel">
-
-    <form class="filters" method="get">
-
-        <input class="control"
-               name="q"
-               placeholder="Título, autor o ISBN"
-               value="{{ request.GET.q }}">
-
-        <select class="control" name="categoria">
-            <option value="">Todas las categorías</option>
-            {% for c in categorias %}
-            <option value="{{ c.pk }}"
-                {% if request.GET.categoria == c.pk|stringformat:'s' %}selected{% endif %}>
-                {{ c.nombre }}
-            </option>
-            {% endfor %}
-        </select>
-
-        <select class="control" name="escuela">
-            <option value="">Todas las escuelas</option>
-            {% for e in escuelas %}
-            <option value="{{ e.pk }}"
-                {% if request.GET.escuela == e.pk|stringformat:'s' %}selected{% endif %}>
-                {{ e.nombre }}
-            </option>
-            {% endfor %}
-        </select>
-
-        <select class="control" name="estado">
-            <option value="">Todos los estados</option>
-            <option value="1" {% if request.GET.estado == '1' %}selected{% endif %}>
-                Activos
-            </option>
-            <option value="0" {% if request.GET.estado == '0' %}selected{% endif %}>
-                Inactivos
-            </option>
-        </select>
-
-        <button class="btn primary" type="submit">Buscar</button>
-
-        <a class="btn subtle" href="{% url 'bib_libros' %}">
-            Limpiar
-        </a>
-
-    </form>
-
-    <div class="table-scroll">
-        <table>
-
-            <thead>
-                <tr>
-                    <th>Libro</th>
-                    <th>Categoría</th>
-                    <th>ISBN</th>
-                    <th>Ejemplares</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for l in pagina %}
-
-                <tr>
-
-                    <td>
-                        <a href="{% url 'bib_libro_detalle' l.pk %}">
-                            <strong>{{ l.titulo }}</strong>
-                        </a>
-                        <small>{{ l.autor }}</small>
-                    </td>
-
-                    <td>{{ l.id_categoria.nombre }}</td>
-
-                    <td>{{ l.isbn|default:"—" }}</td>
-
-                    <td>{{ l.total_ejemplares }}</td>
-
-                    <td>
-                        <span class="badge {% if l.estado %}ACTIVO{% else %}INACTIVO{% endif %}">
-                            {% if l.estado %}Activo{% else %}Inactivo{% endif %}
-                        </span>
-                    </td>
-
-                    <td>
-                        <div class="row-actions">
-
-                            <!-- EDITAR -->
-                            <a class="action-btn action-edit"
-                               href="{% url 'bib_libro_editar' l.pk %}">
-                                <span aria-hidden="true">✎</span>
-                                Editar
-                            </a>
-
-                            <!-- ACTIVAR / DESACTIVAR -->
-                            <form method="post"
-                                  action="{% url 'bib_libro_estado' l.pk %}"
-                                  data-confirm="¿Cambiar el estado de este libro?">
-
-                                {% csrf_token %}
-
-                                <input type="hidden"
-                                       name="activo"
-                                       value="{% if l.estado %}0{% else %}1{% endif %}">
-
-                                <button type="submit"
-                                        class="action-btn {% if l.estado %}action-disable{% else %}action-enable{% endif %}">
-
-                                    {% if l.estado %}
-                                        <span aria-hidden="true">⊘</span>
-                                        Desactivar
+    {% if request.resolver_match.url_name == 'bib_recomendaciones' %}
+        <div class="pageToolbar">
+            <p>
+                Selecciona los libros que aparecerán como recomendados en el inicio de los estudiantes.
+            </p>
+        </div>
+        <!-- AGREGAR LIBROS -->
+        <section class="panel">
+            <div class="panelHeading">
+                <div>
+                    <h2>
+                        Agregar libros recomendados
+                    </h2>
+                    <p>
+                        Busca libros del catálogo para destacarlos en el inicio.
+                    </p>
+                </div>
+            </div>
+            <form method="get" class="filters">
+                <input
+                    type="search"
+                    class="control"
+                    name="buscar_libro"
+                    value="{{ buscar_libro }}"
+                    placeholder="Buscar por título, autor o ISBN"
+                    >
+                <button type="submit" class="btn primary">
+                    Buscar libros
+                </button>
+                <a href="{% url 'bib_recomendaciones' %}" class="btn subtle">
+                    Limpiar
+                </a>
+            </form>
+            <div class="tableScroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>
+                                Libro
+                            </th>
+                            <th>
+                                Categoría
+                            </th>
+                            <th>
+                                Autor
+                            </th>
+                            <th>
+                                Acción
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for libro in libros_disponibles %}
+                            <tr>
+                                <td>
+                                    <strong>{{ libro.titulo }}</strong>
+                                </td>
+                                <td>
+                                    {{ libro.id_categoria.nombre }}
+                                </td>
+                                <td>
+                                    {{ libro.autor }}
+                                </td>
+                                <td>
+                                    <form
+                                        method="post"
+                                        action="{% url 'bib_recomendacion_agregar' %}"
+                                        >
+                                        {% csrf_token %}
+                                        <input
+                                            type="hidden"
+                                            name="libro_id"
+                                            value="{{ libro.pk }}"
+                                            >
+                                        <button
+                                            type="submit"
+                                            class="actionBtn actionEnable"
+                                            >
+                                            + Recomendar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="empty">
+                                    No hay libros disponibles para agregar.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="sectionDescription">
+                Se muestran hasta 12 libros por búsqueda.
+            </p>
+        </section>
+        <!-- LISTA DE RECOMENDACIONES -->
+        <section class="panel">
+            <div class="panelHeading">
+                <div>
+                    <h2>
+                        Libros recomendados
+                    </h2>
+                    <p>
+                        Administra los libros publicados y su orden de aparición.
+                    </p>
+                </div>
+            </div>
+            <form method="get" class="filters">
+                <input
+                    type="search"
+                    name="q"
+                    class="control"
+                    placeholder="Buscar recomendación"
+                    value="{{ request.GET.q }}"
+                    >
+                <select name="estado" class="control">
+                    <option value="">Todos los estados</option>
+                    <option value="1"
+                        {% if request.GET.estado == '1' %}selected{% endif %}>
+                        Publicados
+                    </option>
+                    <option value="0"
+                        {% if request.GET.estado == '0' %}selected{% endif %}>
+                        Inactivos
+                    </option>
+                </select>
+                <button type="submit" class="btn primary">
+                    Filtrar
+                </button>
+                <a href="{% url 'bib_recomendaciones' %}" class="btn subtle">
+                    Limpiar
+                </a>
+            </form>
+            <div class="tableScroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>
+                                Posición
+                            </th>
+                            <th>
+                                Libro
+                            </th>
+                            <th>
+                                Categoría
+                            </th>
+                            <th>
+                                Estado
+                            </th>
+                            <th>
+                                Orden
+                            </th>
+                            <th>
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in pagina %}
+                            <tr>
+                                <td>
+                                    <strong>
+                                        {% if r.activo %}
+                                            {{ r.posicion }}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </strong>
+                                </td>
+                                <td>
+                                    <strong>{{ r.id_libro.titulo }}</strong>
+                                    <small>{{ r.id_libro.autor }}</small>
+                                </td>
+                                <td>
+                                    {{ r.id_libro.id_categoria.nombre }}
+                                </td>
+                                <td>
+                                    <span class="badge {% if r.activo %}ACTIVO{% else %}INACTIVO{% endif %}">
+                                        {% if r.activo %}
+                                            Publicado
+                                        {% else %}
+                                            Inactivo
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if r.activo %}
+                                        <div class="rowActions">
+                                            <form
+                                                method="post"
+                                                action="{% url 'bib_recomendacion_mover' r.pk %}"
+                                                >
+                                                {% csrf_token %}
+                                                <input type="hidden" name="direccion" value="-1">
+                                                <button
+                                                    type="submit"
+                                                    class="actionBtn actionEdit"
+                                                    title="Mover hacia arriba"
+                                                    >
+                                                    ↑
+                                                </button>
+                                            </form>
+                                            <form
+                                                method="post"
+                                                action="{% url 'bib_recomendacion_mover' r.pk %}"
+                                                >
+                                                {% csrf_token %}
+                                                <input type="hidden" name="direccion" value="1">
+                                                <button
+                                                    type="submit"
+                                                    class="actionBtn actionEdit"
+                                                    title="Mover hacia abajo"
+                                                    >
+                                                    ↓
+                                                </button>
+                                            </form>
+                                        </div>
                                     {% else %}
-                                        <span aria-hidden="true">✓</span>
-                                        Activar
+                                        —
                                     {% endif %}
-
-                                </button>
-
-                            </form>
-
-                        </div>
-                    </td>
-
-                </tr>
-
-                {% empty %}
-
-                <tr>
-                    <td colspan="6" class="empty">
-                        No se encontraron libros.
-                    </td>
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-    </div>
-
-    {% include "bibliotecario/partials/paginacion.html" %}
-
-</section>
-
+                                </td>
+                                <td>
+                                    <div class="rowActions">
+                                        <form
+                                            method="post"
+                                            action="{% url 'bib_recomendacion_estado' r.pk %}"
+                                            data-confirm="¿Cambiar el estado de esta recomendación?"
+                                            >
+                                            {% csrf_token %}
+                                            <input
+                                                type="hidden"
+                                                name="activo"
+                                                value="{% if r.activo %}0{% else %}1{% endif %}"
+                                                >
+                                            <button
+                                                type="submit"
+                                                class="actionBtn {% if r.activo %}actionDisable{% else %}actionEnable{% endif %}"
+                                                >
+                                                {% if r.activo %}
+                                                    Despublicar
+                                                {% else %}
+                                                    Publicar
+                                                {% endif %}
+                                            </button>
+                                        </form>
+                                        <form
+                                            method="post"
+                                            action="{% url 'bib_recomendacion_retirar' r.pk %}"
+                                            data-confirm="¿Retirar esta recomendación? El libro seguirá existiendo en el catálogo."
+                                            >
+                                            {% csrf_token %}
+                                            <button
+                                                type="submit"
+                                                class="actionBtn actionDisable"
+                                                >
+                                                Retirar
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="empty">
+                                    Todavía no hay libros recomendados.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if pagina.paginator.num_pages > 1 %}
+                <nav class="pagination" aria-label="Páginas">
+                    {% if pagina.has_previous %}<a class="btn subtle" href="?{{ filtros_url }}&pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} registros</span>{% if pagina.has_next %}<a class="btn subtle" href="?{{ filtros_url }}&pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+                </nav>
+            {% endif %}
+        </section>
+    {% else %}
+        {% if request.resolver_match.url_name == 'bib_libro_detalle' %}
+            <a class="backLink" href="{% url 'bib_libros' %}">← Volver a libros</a>
+            <section class="panel bookDetail">
+                <div class="cover">
+                    {% if libro.imagen_portada %}<img src="{% url 'bib_portada' libro.pk %}" alt="Portada de {{ libro.titulo }}">{% else %}<span>▤</span>{% endif %}
+                </div>
+                <div>
+                    <p class="eyebrow">
+                        {{ libro.id_categoria.nombre }}
+                    </p>
+                    <h2>
+                        {{ libro.titulo }}
+                    </h2>
+                    <p>
+                        {{ libro.autor }}
+                    </p>
+                    <dl>
+                        <dt>
+                            ISBN
+                        </dt>
+                        <dd>
+                            {{ libro.isbn|default:"—" }}
+                        </dd>
+                        <dt>
+                            Editorial
+                        </dt>
+                        <dd>
+                            {{ libro.editorial|default:"—" }}
+                        </dd>
+                        <dt>
+                            Año
+                        </dt>
+                        <dd>
+                            {{ libro.anio_publicacion|default:"—" }}
+                        </dd>
+                        <dt>
+                            Escuelas
+                        </dt>
+                        <dd>
+                            {% for relacion in libro.libroescuelaprofesional_set.all %}{{ relacion.id_escuela.nombre }}{% if not forloop.last %}, {% endif %}{% empty %}Sin escuelas asociadas{% endfor %}
+                        </dd>
+                    </dl>
+                    <p>
+                        {{ libro.descripcion|default:"Sin descripción."|linebreaksbr }}
+                    </p>
+                    <a class="btn primary" href="{% url 'bib_libro_editar' libro.pk %}">Editar libro</a>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="panelHeading">
+                    <h2>
+                        Ejemplares físicos
+                    </h2>
+                    <a href="{% url 'bib_ejemplar_nuevo' %}">Agregar ejemplares →</a>
+                </div>
+                {% with filas=ejemplares %}
+                    <div class="tableScroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Código de inventario
+                                    </th>
+                                    <th>
+                                        Libro
+                                    </th>
+                                    <th>
+                                        Ubicación
+                                    </th>
+                                    <th>
+                                        Estado
+                                    </th>
+                                    <th>
+                                        Acción
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for e in filas %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ e.codigo_inventario }}</strong>
+                                        </td>
+                                        <td>
+                                            {{ e.id_libro.titulo }}
+                                        </td>
+                                        <td>
+                                            {{ e.ubicacion|default:"Sin ubicación" }}
+                                        </td>
+                                        <td>
+                                            <span class="badge {{ e.estado }}">
+                                                {{ e.get_estado_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a class="actionBtn actionEdit"
+                                                href="{% url 'bib_ejemplar_editar' e.pk %}">
+                                                <span>✎</span> Editar
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="empty">
+                                            No hay ejemplares que coincidan.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endwith %}
+            </section>
+        {% elif request.resolver_match.url_name == 'bib_libro_nuevo' or request.resolver_match.url_name == 'bib_libro_editar' %}
+            <a class="backLink" href="{% url volver %}">← Volver al listado</a>
+            <section class="panel formPanelAdmin">
+                <h2>
+                    {{ titulo }}
+                </h2>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for error in form.non_field_errors %}
+                        <p class="notice error" role="alert">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                    <div class="adminFields">
+                        {% for campo in form %}
+                            <div class="field {% if campo.name == 'descripcion' or campo.name == 'escuelas' or campo.name == 'observacion' %}full{% endif %}">
+                                <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %}<span aria-label="obligatorio"> *</span>{% endif %}</label>{{ campo }}{% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}{% for error in campo.errors %}
+                                    <p class="fieldError" role="alert">
+                                        {{ error }}
+                                    </p>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="formActions">
+                        <button class="btn primary" type="submit">Guardar cambios</button><a class="btn subtle" href="{% url volver %}">Cancelar</a>
+                    </div>
+                </form>
+            </section>
+        {% else %}
+            <div class="pageToolbar">
+                <p>
+                    Consulta y administra tu colección bibliográfica.
+                </p>
+                <a class="btn primary" href="{% url 'bib_libro_nuevo' %}">
+                    + Registrar libro
+                </a>
+            </div>
+            <section class="panel">
+                <form class="filters" method="get">
+                    <input class="control"
+                        name="q"
+                        placeholder="Título, autor o ISBN"
+                        value="{{ request.GET.q }}">
+                    <select class="control" name="categoria">
+                        <option value="">Todas las categorías</option>
+                        {% for c in categorias %}
+                            <option value="{{ c.pk }}"
+                                {% if request.GET.categoria == c.pk|stringformat:'s' %}selected{% endif %}>
+                                {{ c.nombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <select class="control" name="escuela">
+                        <option value="">Todas las escuelas</option>
+                        {% for e in escuelas %}
+                            <option value="{{ e.pk }}"
+                                {% if request.GET.escuela == e.pk|stringformat:'s' %}selected{% endif %}>
+                                {{ e.nombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <select class="control" name="estado">
+                        <option value="">Todos los estados</option>
+                        <option value="1" {% if request.GET.estado == '1' %}selected{% endif %}>
+                            Activos
+                        </option>
+                        <option value="0" {% if request.GET.estado == '0' %}selected{% endif %}>
+                            Inactivos
+                        </option>
+                    </select>
+                    <button class="btn primary" type="submit">Buscar</button>
+                    <a class="btn subtle" href="{% url 'bib_libros' %}">
+                        Limpiar
+                    </a>
+                </form>
+                <div class="tableScroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>
+                                    Libro
+                                </th>
+                                <th>
+                                    Categoría
+                                </th>
+                                <th>
+                                    ISBN
+                                </th>
+                                <th>
+                                    Ejemplares
+                                </th>
+                                <th>
+                                    Estado
+                                </th>
+                                <th>
+                                    Acciones
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for l in pagina %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'bib_libro_detalle' l.pk %}">
+                                            <strong>{{ l.titulo }}</strong>
+                                        </a>
+                                        <small>{{ l.autor }}</small>
+                                    </td>
+                                    <td>
+                                        {{ l.id_categoria.nombre }}
+                                    </td>
+                                    <td>
+                                        {{ l.isbn|default:"—" }}
+                                    </td>
+                                    <td>
+                                        {{ l.total_ejemplares }}
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if l.estado %}ACTIVO{% else %}INACTIVO{% endif %}">
+                                            {% if l.estado %}Activo{% else %}Inactivo{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="rowActions">
+                                            <!-- EDITAR -->
+                                            <a class="actionBtn actionEdit"
+                                                href="{% url 'bib_libro_editar' l.pk %}">
+                                                <span aria-hidden="true">✎</span>
+                                                Editar
+                                            </a>
+                                            <!-- ACTIVAR / DESACTIVAR -->
+                                            <form method="post"
+                                                action="{% url 'bib_libro_estado' l.pk %}"
+                                                data-confirm="¿Cambiar el estado de este libro?">
+                                                {% csrf_token %}
+                                                <input type="hidden"
+                                                    name="activo"
+                                                    value="{% if l.estado %}0{% else %}1{% endif %}">
+                                                <button type="submit"
+                                                    class="actionBtn {% if l.estado %}actionDisable{% else %}actionEnable{% endif %}">
+                                                    {% if l.estado %}
+                                                        <span aria-hidden="true">⊘</span>
+                                                        Desactivar
+                                                    {% else %}
+                                                        <span aria-hidden="true">✓</span>
+                                                        Activar
+                                                    {% endif %}
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="6" class="empty">
+                                        No se encontraron libros.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if pagina.paginator.num_pages > 1 %}
+                    <nav class="pagination" aria-label="Páginas">
+                        {% if pagina.has_previous %}<a class="btn subtle" href="?{{ filtros_url }}&pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} registros</span>{% if pagina.has_next %}<a class="btn subtle" href="?{{ filtros_url }}&pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+                    </nav>
+                {% endif %}
+            </section>
+        {% endif %}
+    {% endif %}
 {% endblock %}

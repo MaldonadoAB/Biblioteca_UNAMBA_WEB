@@ -1,2 +1,0 @@
-{% extends "bibliotecario/base.html" %}
-{% block panel_content %}<a class="back-link" href="{% url volver %}">← Volver al listado</a><section class="panel form-panel-admin"><h2>{{ titulo }}</h2><form method="post" enctype="multipart/form-data">{% csrf_token %}{% include "bibliotecario/partials/campos.html" %}<div class="form-actions"><button class="btn primary" type="submit">Guardar cambios</button><a class="btn subtle" href="{% url volver %}">Cancelar</a></div></form></section>{% endblock %}

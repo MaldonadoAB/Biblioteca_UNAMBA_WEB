@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="970" viewBox="0 0 1440 970" role="img" aria-labelledby="title desc">
+<title id="title">Componentes y responsabilidades</title><desc id="desc">Organización lógica dentro de Django. Las rutas coordinan la entrada; cada módulo tiene una responsabilidad concreta.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#617c98"/></marker></defs>
+<rect width="1440" height="970" rx="20" fill="#ffffff"/>
+<style>text{font-family:Segoe UI,Arial,sans-serif}.small{font-size:13px}.body{font-size:16px}.tag{font-size:11px;font-weight:700;letter-spacing:1.2px}.edge{fill:none;stroke:#617c98;stroke-width:2;stroke-linejoin:round;marker-end:url(#arrow)}</style>
+<rect x="36" y="28" width="5" height="56" rx="2" fill="#d99b13"/><text x="58" y="43" class="tag" fill="#94701b">BIBLIOTECA UNAMBA · C4 / NIVEL 3</text>
+<text x="58" y="73" font-size="27" font-weight="700" fill="#082b56">Componentes y responsabilidades</text>
+<text x="58" y="100" class="small" fill="#52677e">Organización lógica dentro de Django. Las rutas coordinan la entrada; cada módulo tiene una responsabilidad concreta.</text>
+<path d="M700 270 V335" class="edge"/>
+<rect x="669.7" y="289" width="60.599999999999994" height="23" rx="6" fill="#ffffff"/>
+<text x="700" y="304" text-anchor="middle" class="small" fill="#365775">Enruta</text>
+<path d="M390 397 H520" class="edge"/>
+<rect x="421.15" y="367" width="67.69999999999999" height="23" rx="6" fill="#ffffff"/>
+<text x="455" y="382" text-anchor="middle" class="small" fill="#365775">Protege</text>
+<path d="M880 397 H1050" class="edge"/>
+<rect x="913.4" y="367" width="103.19999999999999" height="23" rx="6" fill="#ffffff"/>
+<text x="965" y="382" text-anchor="middle" class="small" fill="#365775">Valida datos</text>
+<path d="M700 460 V540" class="edge"/>
+<rect x="623.55" y="490" width="152.9" height="23" rx="6" fill="#ffffff"/>
+<text x="700" y="505" text-anchor="middle" class="small" fill="#365775">Aplica casos de uso</text>
+<path d="M880 430 H970 V602 H1050" class="edge"/>
+<rect x="928.05" y="488" width="81.9" height="23" rx="6" fill="#ffffff"/>
+<text x="969" y="503" text-anchor="middle" class="small" fill="#365775">Renderiza</text>
+<path d="M600 665 V705 H218 V745" class="edge"/>
+<rect x="283.55" y="676" width="152.9" height="23" rx="6" fill="#ffffff"/>
+<text x="360" y="691" text-anchor="middle" class="small" fill="#365775">Consulta y persiste</text>
+<path d="M700 665 V745" class="edge"/>
+<rect x="627.1" y="693" width="145.8" height="23" rx="6" fill="#ffffff"/>
+<text x="700" y="708" text-anchor="middle" class="small" fill="#365775">Verifica identidad</text>
+<rect x="520" y="145" width="360" height="125" rx="13" fill="#f1f5fa" stroke="#9fb4cd" stroke-width="1.5"/>
+<text x="700.0" y="171" text-anchor="middle" class="tag" fill="#153a61" opacity=".8">COMPONENTE</text>
+<text x="700.0" y="201" text-anchor="middle" font-size="21" font-weight="700" fill="#153a61">config/</text>
+<text x="700.0" y="231" text-anchor="middle" class="body" fill="#153a61">Configuración, middleware</text>
+<text x="700.0" y="254" text-anchor="middle" class="body" fill="#153a61">y rutas de la aplicación</text>
+<rect x="45" y="335" width="345" height="125" rx="13" fill="#f1f5fa" stroke="#9fb4cd" stroke-width="1.5"/>
+<text x="217.5" y="361" text-anchor="middle" class="tag" fill="#153a61" opacity=".8">COMPONENTE</text>
+<text x="217.5" y="391" text-anchor="middle" font-size="21" font-weight="700" fill="#153a61">seguridad.py</text>
+<text x="217.5" y="421" text-anchor="middle" class="body" fill="#153a61">Autenticación, sesiones</text>
+<text x="217.5" y="444" text-anchor="middle" class="body" fill="#153a61">y permisos por rol</text>
+<rect x="520" y="335" width="360" height="125" rx="13" fill="#f1f5fa" stroke="#9fb4cd" stroke-width="1.5"/>
+<text x="700.0" y="361" text-anchor="middle" class="tag" fill="#153a61" opacity=".8">COMPONENTE</text>
+<text x="700.0" y="391" text-anchor="middle" font-size="21" font-weight="700" fill="#153a61">views/</text>
+<text x="700.0" y="421" text-anchor="middle" class="body" fill="#153a61">Recibe solicitudes y coordina</text>
+<text x="700.0" y="444" text-anchor="middle" class="body" fill="#153a61">la respuesta de cada área</text>
+<rect x="1050" y="335" width="345" height="125" rx="13" fill="#f1f5fa" stroke="#9fb4cd" stroke-width="1.5"/>
+<text x="1222.5" y="361" text-anchor="middle" class="tag" fill="#153a61" opacity=".8">COMPONENTE</text>
+<text x="1222.5" y="391" text-anchor="middle" font-size="21" font-weight="700" fill="#153a61">forms/</text>
+<text x="1222.5" y="421" text-anchor="middle" class="body" fill="#153a61">Campos, conversión de datos</text>
+<text x="1222.5" y="444" text-anchor="middle" class="body" fill="#153a61">y validaciones del formulario</text>
+<rect x="520" y="540" width="360" height="125" rx="13" fill="#f1f5fa" stroke="#9fb4cd" stroke-width="1.5"/>
+<text x="700.0" y="566" text-anchor="middle" class="tag" fill="#153a61" opacity=".8">COMPONENTE</text>
+<text x="700.0" y="596" text-anchor="middle" font-size="21" font-weight="700" fill="#153a61">services/</text>
+<text x="700.0" y="626" text-anchor="middle" class="body" fill="#153a61">Reglas de negocio, consultas</text>
+<text x="700.0" y="649" text-anchor="middle" class="body" fill="#153a61">y operaciones transaccionales</text>
+<rect x="1050" y="540" width="345" height="125" rx="13" fill="#f1f5fa" stroke="#9fb4cd" stroke-width="1.5"/>
+<text x="1222.5" y="566" text-anchor="middle" class="tag" fill="#153a61" opacity=".8">COMPONENTE</text>
+<text x="1222.5" y="596" text-anchor="middle" font-size="21" font-weight="700" fill="#153a61">frontend/</text>
+<text x="1222.5" y="626" text-anchor="middle" class="body" fill="#153a61">Plantillas Django y recursos</text>
+<text x="1222.5" y="649" text-anchor="middle" class="body" fill="#153a61">HTML, CSS, JavaScript e imágenes</text>
+<rect x="45" y="745" width="345" height="125" rx="13" fill="#f1f5fa" stroke="#9fb4cd" stroke-width="1.5"/>
+<text x="217.5" y="771" text-anchor="middle" class="tag" fill="#153a61" opacity=".8">COMPONENTE</text>
+<text x="217.5" y="801" text-anchor="middle" font-size="21" font-weight="700" fill="#153a61">models/</text>
+<text x="217.5" y="831" text-anchor="middle" class="body" fill="#153a61">Entidades y relaciones</text>
+<text x="217.5" y="854" text-anchor="middle" class="body" fill="#153a61">ORM sobre las tablas MySQL</text>
+<rect x="520" y="745" width="360" height="125" rx="13" fill="#f1f5fa" stroke="#9fb4cd" stroke-width="1.5"/>
+<text x="700.0" y="771" text-anchor="middle" class="tag" fill="#153a61" opacity=".8">COMPONENTE</text>
+<text x="700.0" y="801" text-anchor="middle" font-size="21" font-weight="700" fill="#153a61">reconocimiento_facial/</text>
+<text x="700.0" y="831" text-anchor="middle" class="body" fill="#153a61">Detección, vitalidad, comparación</text>
+<text x="700.0" y="854" text-anchor="middle" class="body" fill="#153a61">y almacenamiento privado</text>
+<line x1="42" y1="915" x2="1398" y2="915" stroke="#e0e7ef"/>
+<text x="48" y="941" class="small" fill="#52677e">Relaciones principales. Los formularios también pueden consultar el ORM y algunas vistas realizan consultas directas a modelos.</text>
+</svg>
