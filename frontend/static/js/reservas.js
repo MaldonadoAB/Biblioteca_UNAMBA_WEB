@@ -1,9 +1,10 @@
-/* reservas.js */
 "use strict";
 
 (() => {
+
   const timers = document.querySelectorAll("[data-reservation-timer]");
 
+  // Convierte el plazo restante en días, horas y minutos.
   const formatRemaining = (milliseconds) => {
     const minutesTotal = Math.ceil(milliseconds / 60000);
     const days = Math.floor(minutesTotal / 1440);
@@ -30,6 +31,7 @@
 
     const totalDuration = Math.max(1, deadline - startsAt);
 
+    // Actualiza el tiempo y la barra de progreso de la reserva.
     const update = () => {
       const now = Date.now();
       const remaining = deadline - now;
@@ -55,11 +57,8 @@
   });
 })();
 
-/* reservas.js */
-"use strict";
-
-// Reserva real: captura, comparacion y confirmacion.
 (() => {
+
   const form = document.getElementById("reservaVerificacion");
   if (!form) return;
 
@@ -77,48 +76,8 @@
   let vencimiento = null;
   let enCurso = false;
 
-  function hayCaptura() {
-    return form.elements.foto_registro.value
-      && form.elements.captura_token.value;
-  }
-
-  function mostrarResultado(mensaje, tipo = "") {
-    resultado.hidden = false;
-
-    resultado.className = tipo === "loading"
-      ? "facialStatus reservaResult loading"
-      : `facialStatus studentNotice ${tipo}`;
-
-    resultado.textContent = mensaje;
-  }
-
-  function reiniciar() {
-    intento += 1;
-
-    peticion?.abort();
-    peticion = null;
-
-    clearTimeout(vencimiento);
-
-    enCurso = false;
-
-    confirmar.disabled = true;
-    confirmar.textContent = "Confirmar mi reserva →";
-
-    certificado.value = "";
-    fechaConfirmada.value = "";
-
-    verificar.hidden = true;
-    verificar.disabled = true;
-    verificar.textContent = "Verificar mi identidad";
-
-    repetir.disabled = false;
-
-    resultado.className = "facialStatus";
-    resultado.removeAttribute("aria-busy");
-  }
-
   form.addEventListener("submit", (event) => {
+    // Valida el envío y ejecuta la operación correspondiente.
     event.preventDefault();
   });
 
@@ -127,13 +86,53 @@
   repetir.addEventListener("click", reiniciar);
 
   fechaRecojo.addEventListener("input", () => {
+    // Actualiza las validaciones al editar los datos.
     reiniciar();
     verificar.hidden = !hayCaptura();
     verificar.disabled = !hayCaptura();
     mostrarResultado("Fecha de recojo actualizada. Verifica tu identidad antes de confirmar.");
   });
 
+  captura.addEventListener(
+    "facial:capturada",
+    verificarIdentidad
+  );
+
+  verificar.addEventListener(
+    "click",
+    verificarIdentidad
+  );
+
+  window.addEventListener("pageshow", () => {
+    // Reanuda la verificación pendiente al mostrar la página.
+    if (hayCaptura() && !certificado.value) {
+      verificarIdentidad();
+    }
+  });
+
+  document.getElementById("confirmarReservaForm")
+    .addEventListener("submit", (event) => {
+
+      // Valida el envío y ejecuta la operación correspondiente.
+      if (
+        enCurso
+        || !certificado.value
+        || fechaConfirmada.value !== fechaRecojo.value
+        || !form.reportValidity()
+      ) {
+        event.preventDefault();
+        return;
+      }
+
+      confirmar.disabled = true;
+      confirmar.textContent = "Confirmando tu reserva…";
+    });
+
+  window.addEventListener("pagehide", reiniciar);
+
+  // Verifica la identidad y vincula la prueba con la fecha de recojo.
   async function verificarIdentidad() {
+
     if (enCurso) return;
 
     reiniciar();
@@ -177,6 +176,7 @@
     confirmar.textContent = "Validando identidad…";
 
     try {
+
       const response = await fetch(form.action, {
         method: "POST",
         credentials: "same-origin",
@@ -281,176 +281,48 @@
     }
   }
 
-  captura.addEventListener(
-    "facial:capturada",
-    verificarIdentidad
-  );
-
-  verificar.addEventListener(
-    "click",
-    verificarIdentidad
-  );
-
-  window.addEventListener("pageshow", () => {
-    if (hayCaptura() && !certificado.value) {
-      verificarIdentidad();
-    }
-  });
-
-  document.getElementById("confirmarReservaForm")
-    .addEventListener("submit", (event) => {
-
-      if (
-        enCurso
-        || !certificado.value
-        || fechaConfirmada.value !== fechaRecojo.value
-        || !form.reportValidity()
-      ) {
-        event.preventDefault();
-        return;
-      }
-
-      confirmar.disabled = true;
-      confirmar.textContent = "Confirmando tu reserva…";
-    });
-
-  window.addEventListener("pagehide", reiniciar);
-
-})();
-
-
-// Dialogo de prueba existente.
-(() => {
-
-  const dialog = document.getElementById("reservaDialog");
-  if (!dialog) return;
-
-  const form = document.getElementById("reservaPruebaForm");
-  const captura = document.getElementById("capturaFacial");
-  const resultado = document.getElementById("reservaResultado");
-  const repetir = document.getElementById("facialRepetir");
-
-  let peticion = null;
-  let intento = 0;
-
-  function cancelar() {
+  // Cancela el intento anterior y restablece los controles de reserva.
+  function reiniciar() {
     intento += 1;
+
     peticion?.abort();
     peticion = null;
+
+    clearTimeout(vencimiento);
+
+    enCurso = false;
+
+    confirmar.disabled = true;
+    confirmar.textContent = "Confirmar mi reserva →";
+
+    certificado.value = "";
+    fechaConfirmada.value = "";
+
+    verificar.hidden = true;
+    verificar.disabled = true;
+    verificar.textContent = "Verificar mi identidad";
+
     repetir.disabled = false;
+
+    resultado.className = "facialStatus";
+    resultado.removeAttribute("aria-busy");
   }
 
-  function limpiar() {
-    cancelar();
-
-    captura.camara?.limpiar();
-
-
-    resultado.hidden = true;
-    resultado.textContent = "";
+  // Comprueba que existan una fotografía y su token firmado.
+  function hayCaptura() {
+    return form.elements.foto_registro.value
+      && form.elements.captura_token.value;
   }
 
-  document.getElementById("abrirReserva")
-    ?.addEventListener("click", () => {
-      limpiar();
-      dialog.showModal();
-    });
-
-  document.getElementById("cerrarReserva")
-    .addEventListener("click", () => dialog.close());
-
-  dialog.addEventListener("close", limpiar);
-
-  form.addEventListener("submit", (evento) => {
-    evento.preventDefault();
-  });
-
-  captura.addEventListener("facial:invalidada", () => {
-    cancelar();
-    resultado.hidden = true;
-  });
-
-  repetir.addEventListener("click", () => {
-    cancelar();
-    resultado.hidden = true;
-  });
-
-  captura.addEventListener("facial:capturada", async (evento) => {
-
-    cancelar();
-
-    const actual = intento;
-
-    peticion = new AbortController();
-
-    const limite = setTimeout(() => {
-      if (actual === intento) peticion?.abort();
-    }, 45000);
-
+  // Muestra el estado de la verificación de la reserva.
+  function mostrarResultado(mensaje, tipo = "") {
     resultado.hidden = false;
-    resultado.className = "reservaResult loading";
-    resultado.textContent = "Validando tu identidad. Espera un momento…";
 
-    repetir.disabled = true;
+    resultado.className = tipo === "loading"
+      ? "facialStatus reservaResult loading"
+      : `facialStatus studentNotice ${tipo}`;
 
-    try {
-
-      const response = await fetch(form.action, {
-
-        method: "POST",
-        credentials: "same-origin",
-
-        headers: {
-          "X-CSRFToken": form.elements.csrfmiddlewaretoken.value
-        },
-
-        signal: peticion.signal,
-
-        body: new URLSearchParams({
-          foto: evento.detail.foto,
-          captura_token: evento.detail.token,
-          consentimiento: "true"
-        }),
-      });
-
-      if (actual !== intento || !dialog.open) return;
-
-      if (response.redirected || response.status === 403) {
-        throw new Error(
-          "Tu sesión venció. Vuelve a iniciar sesión."
-        );
-      }
-
-      const data = await response.json();
-
-      if (actual !== intento || !dialog.open) return;
-
-      resultado.className = `reservaResult ${
-        response.ok && data.coincide ? "success" : "error"
-      }`;
-
-      resultado.textContent = data.mensaje;
-
-    } catch (error) {
-
-      if (actual !== intento || !dialog.open) return;
-
-      resultado.className = "reservaResult error";
-
-      resultado.textContent = error.name === "AbortError"
-        ? "La comparación tardó demasiado. Vuelve a probar."
-        : error.message.includes("sesión")
-          ? error.message
-          : "Sin conexión. Vuelve a probar.";
-
-    } finally {
-
-      clearTimeout(limite);
-
-      if (actual === intento) {
-        repetir.disabled = false;
-      }
-    }
-  });
+    resultado.textContent = mensaje;
+  }
 
 })();

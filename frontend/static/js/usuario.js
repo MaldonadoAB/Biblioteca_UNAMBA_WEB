@@ -1,13 +1,15 @@
-/* usuario.js */
 "use strict";
 
 (() => {
+
   document.querySelectorAll("#registroForm, #loginForm").forEach((form) => {
     const esRegistro = form.id === "registroForm";
 
     form.addEventListener("input", (evento) => {
+      // Actualiza las validaciones al editar los datos.
       evento.target.setCustomValidity?.("");
       if (!esRegistro) return;
+
       const campos = form.elements;
       campos.password_confirmacion.setCustomValidity(
         campos.password_confirmacion.value && campos.password.value !== campos.password_confirmacion.value
@@ -20,6 +22,7 @@
     });
 
     form.addEventListener("invalid", (evento) => {
+      // Muestra el requisito que falta completar.
       const campo = evento.target;
       if (campo.validity.valueMissing) {
         campo.setCustomValidity(campo.type === "checkbox" ? "Acepta el consentimiento." : "Completa este campo.");
@@ -34,7 +37,10 @@
     if (!toggle) return;
     const password = form.querySelector("#password");
     const icono = form.querySelector("#eyeIcon");
+
     toggle.addEventListener("click", () => {
+
+      // Ejecuta la acción del control pulsado.
       const mostrar = password.type === "password";
       password.type = mostrar ? "text" : "password";
       toggle.setAttribute("aria-pressed", String(mostrar));
@@ -45,18 +51,18 @@
     });
   });
 })();
-// Controlar la flecha Atrás del navegador en el login
+
 (() => {
+
     const loginPage = document.querySelector(".loginPage");
     const homeUrl = loginPage?.dataset.homeUrl;
 
     if (!homeUrl) return;
 
-    // Crear un estado para controlar la navegación
     history.pushState({ loginGuard: true }, "", location.href);
 
-    // Si el usuario presiona Atrás, enviarlo al inicio
     window.addEventListener("popstate", () => {
+        // Regresa al inicio desde el historial del login.
         window.location.replace(homeUrl);
     });
 })();

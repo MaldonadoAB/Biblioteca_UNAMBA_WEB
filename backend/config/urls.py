@@ -22,7 +22,6 @@ urlpatterns = [
 
     # Cuenta y servicios del estudiante.
     path('mi-cuenta/', estudiante.mi_cuenta, name='mi_cuenta'),
-    path('mi-cuenta/probar-reserva/', reconocimiento_facial.probar_reserva, name='probar_reserva'),
     path('mi-cuenta/catalogo/', estudiante.catalogo, name='est_catalogo'),
     path('mi-cuenta/libros/<int:pk>/', estudiante.detalle_estudiante, name='est_libro'),
     path('mi-cuenta/libros/<int:pk>/portada/', estudiante.portada_estudiante, name='est_portada'),

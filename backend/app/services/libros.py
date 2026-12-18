@@ -17,6 +17,7 @@ def catalogo_estudiante(filtros):
         tiene_portada=Case(When(imagen_portada__isnull=False, then=Value(True)),
             default=Value(False), output_field=BooleanField()),
     )
+    
     if filtros.get('disponibilidad') == 'disponible':
         consulta = consulta.filter(disponibles__gt=0)
     elif filtros.get('disponibilidad') == 'agotado':

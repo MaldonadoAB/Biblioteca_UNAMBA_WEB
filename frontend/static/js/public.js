@@ -1,6 +1,8 @@
 "use strict";
 
 document.addEventListener("click", (evento) => {
+
+    // Ejecuta la acción del control pulsado.
     const enlace = evento.target.closest('a[href*="#"]');
 
     if (!enlace) return;

@@ -1,11 +1,8 @@
-from app.reconocimiento_facial.almacenamiento_fotos import leer_rostro
-from app.reconocimiento_facial.comparacion_rostros import comparar_fotografias
 from app.reconocimiento_facial.deteccion_rostro import analizar_fotografia
 from app.reconocimiento_facial.deteccion_rostro import codificar_fotografia
 from app.reconocimiento_facial.deteccion_rostro import recortar_rostro
 from app.reconocimiento_facial.deteccion_suplantacion import comprobar_vitalidad
 from django.core import signing
-from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.utils.crypto import constant_time_compare
 import base64
@@ -21,40 +18,6 @@ MUESTRAS_ESTABLE = 2
 
 
 SEGUNDOS_ESTABLE = 0.15
-
-
-def verificar_usuario(usuario, foto, captura_token, consentimiento):
-    """Comparar la captura con la fotografia registrada."""
-
-    if not usuario.foto_registro:
-        raise ValidationError(
-            'Tu cuenta no tiene una foto registrada.',
-            code='sin_foto'
-        )
-
-    llave = f'prueba-facial:{usuario.pk}'
-
-    if not cache.add(llave, True, timeout=45):
-        raise ValidationError(
-            'Espera unos segundos y vuelve a probar.',
-            code='en_curso'
-        )
-
-    try:
-        registrada = leer_rostro(usuario.foto_registro)
-
-        nueva = validar_captura(
-            foto,
-            captura_token,
-            consentimiento
-        )
-
-        resultado = comparar_fotografias(registrada, nueva)
-
-        return bool(resultado['verified'])
-
-    finally:
-        cache.delete(llave)
 
 
 def _leer_estado(estado):

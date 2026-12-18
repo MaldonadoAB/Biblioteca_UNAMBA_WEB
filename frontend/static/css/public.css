@@ -219,15 +219,6 @@ button, a {
     transition: transform .2s ease, box-shadow .2s ease;
 }
 
-.developmentPanelForm {
-    margin-top: 14px;
-}
-
-.developmentPanelButton {
-    border: 0;
-    font-family: inherit;
-    cursor: pointer;
-}
 
 .enlaceCatalogo:hover {
     transform: translateY(-2px);
@@ -434,10 +425,6 @@ button, a {
     font-weight: 700;
 }
 
-.bookStatus.pending {
-    color: #526078;
-    background: #eef2f7;
-}
 
 .bookStatus.available {
     color: #167344;
@@ -1059,11 +1046,6 @@ button.loginLink:hover {
     transform: none;
 }
 
-.catalogMore {
-    display: flex;
-    justify-content: center;
-    margin-top: 32px;
-}
 
 /* TARJETAS */
 .bookCard .bookCover {

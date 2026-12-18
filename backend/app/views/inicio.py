@@ -49,7 +49,7 @@ def catalogo_publico(request):
         'categorias': Categoria.objects.filter(
             estado=True
         ).order_by('nombre'),
-        'mostrar_panel_bibliotecario': es_local(request),
+        'mostrar_panel_bibliotecario': es_local(request), 
     })
 
 

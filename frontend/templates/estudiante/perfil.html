@@ -129,7 +129,7 @@
                     </button>
                 </div>
             </div>
-            {% with form=foto_form modo_prueba=False %}
+            {% with form=foto_form %}
                 <fieldset
                     class="facialSection"
                     id="capturaFacial"
@@ -137,11 +137,7 @@
                     data-validacion-url="{% url 'validar_rostro' %}"
                     >
                     <legend>
-                        {% if modo_prueba %}
-                            Valida tu identidad
-                        {% else %}
-                            Tu fotografía
-                        {% endif %}
+                        Tu fotografía
                     </legend>
                     <div class="facialHeading">
                         <span class="facialLabel">CAPTURA AUTOMÁTICA</span>
@@ -246,31 +242,18 @@
                             Tomar otra foto
                         </button>
                     </div>
-                    {% if modo_prueba %}
-                        <input
-                            type="hidden"
-                            name="foto_registro"
-                            id="id_foto_registro"
-                            >
-                        <input
-                            type="hidden"
-                            name="captura_token"
-                            id="id_captura_token"
-                            >
-                    {% else %}
-                        {{ form.foto_registro }}
-                        {{ form.captura_token }}
-                        {% for error in form.foto_registro.errors %}
-                            <p class="fieldError" role="alert">
-                                {{ error }}
-                            </p>
-                        {% endfor %}
-                        {% for error in form.captura_token.errors %}
-                            <p class="fieldError" role="alert">
-                                {{ error }}
-                            </p>
-                        {% endfor %}
-                    {% endif %}
+                    {{ form.foto_registro }}
+                    {{ form.captura_token }}
+                    {% for error in form.foto_registro.errors %}
+                        <p class="fieldError" role="alert">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                    {% for error in form.captura_token.errors %}
+                        <p class="fieldError" role="alert">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
                     <noscript>
                         <p class="fieldError">
                             Activa JavaScript para completar la captura facial obligatoria.

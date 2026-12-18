@@ -1,41 +1,51 @@
-// Navegación, formularios y gráficos del bibliotecario.
 "use strict";
 (() => {
+
   const menu = document.getElementById("menuToggle");
   const overlay = document.getElementById("menuOverlay");
-  function cerrar() {
-    document.body.classList.remove("menuOpen");
-    menu?.setAttribute("aria-expanded", "false");
-    if (overlay) overlay.hidden = true;
-  }
+
   menu?.addEventListener("click", () => {
+    // Ejecuta la acción del control pulsado.
     const abierto = document.body.classList.toggle("menuOpen");
     menu.setAttribute("aria-expanded", String(abierto));
     overlay.hidden = !abierto;
   });
   overlay?.addEventListener("click", cerrar);
   document.addEventListener("keydown", (event) => {
+    // Cierra los controles abiertos al pulsar Escape.
     if (event.key === "Escape") cerrar();
   });
   document.querySelectorAll("form[data-confirm]").forEach((form) => form.addEventListener("submit", (event) => {
+    // Valida el envío y ejecuta la operación correspondiente.
     if (!window.confirm(form.dataset.confirm)) event.preventDefault();
   }));
+
   document.querySelectorAll(".barChart").forEach((chart) => {
     const barras = [...chart.querySelectorAll("[data-bar-value]")];
     const maximo = Math.max(1, ...barras.map((bar) => Number(bar.dataset.barValue)));
+
     barras.forEach((bar) => bar.style.setProperty("--bar-height", `${Number(bar.dataset.barValue) / maximo * 125}px`));
   });
+
   document.querySelectorAll("form").forEach((form) => {
     form.addEventListener("input", (event) => event.target.setCustomValidity?.(""));
     form.addEventListener("invalid", (event) => {
+      // Muestra el requisito que falta completar.
       if (event.target.validity.valueMissing) event.target.setCustomValidity("Completa este campo.");
       else if (event.target.validity.typeMismatch) event.target.setCustomValidity("Revisa este valor.");
     }, true);
   });
+
+  // Cierra el menú y restablece sus controles.
+  function cerrar() {
+    document.body.classList.remove("menuOpen");
+    menu?.setAttribute("aria-expanded", "false");
+    if (overlay) overlay.hidden = true;
+  }
 })();
 
-// Verificación facial y confirmación de entrega en dos pasos.
 (() => {
+
   const form = document.getElementById("recojoForm");
   const captura = document.getElementById("capturaFacial");
   if (!form || !captura) return;
@@ -55,15 +65,28 @@
   let peticion = null;
   let vencimiento = null;
 
-  function mostrar(mensaje, tipo = "") {
-    resultado.textContent = mensaje;
-    resultado.dataset.estado = tipo;
+  activar.addEventListener("click", iniciarCaptura);
+  repetir.addEventListener("click", iniciarCaptura);
+
+  // Valida el formulario antes de iniciar la captura facial.
+  function iniciarCaptura(evento) {
+    if (!form.reportValidity()) {
+      evento.stopImmediatePropagation();
+      return;
+    }
+    invalidar("Capturando el rostro del estudiante…");
+    estadoCaptura.hidden = false;
   }
 
-  function bloquearDatos(bloquear) {
-    campos.forEach((campo) => { campo.readOnly = bloquear; });
-  }
+  captura.addEventListener("facial:invalidada", () => invalidar());
+  campos.forEach((campo) => {
+    campo.addEventListener("input", () => {
+      // Actualiza las validaciones al editar los datos.
+      invalidar("Los datos cambiaron. Repite la verificación facial.");
+    });
+  });
 
+  // Invalida la prueba anterior y bloquea la entrega.
   function invalidar(mensaje = "Pendiente de verificación facial") {
     if (fase === "entregado" || fase === "confirmando") return;
     intento += 1;
@@ -78,28 +101,13 @@
     mostrar(mensaje);
   }
 
-  function iniciarCaptura(evento) {
-    if (!form.reportValidity()) {
-      evento.stopImmediatePropagation();
-      return;
-    }
-    invalidar("Capturando el rostro del estudiante…");
-    estadoCaptura.hidden = false;
-  }
-
-  activar.addEventListener("click", iniciarCaptura);
-  repetir.addEventListener("click", iniciarCaptura);
-  captura.addEventListener("facial:invalidada", () => invalidar());
-  campos.forEach((campo) => {
-    campo.addEventListener("input", () => {
-      invalidar("Los datos cambiaron. Repite la verificación facial.");
-    });
-  });
-
   captura.addEventListener("facial:capturada", async () => {
+
+    // Procesa la captura facial y solicita la verificación.
     if (fase === "entregado" || fase === "confirmando") return;
     invalidar();
     if (!form.reportValidity()) return;
+
     const actual = intento;
     const datos = new FormData(form);
     datos.set("foto", form.elements.foto_registro.value);
@@ -113,6 +121,7 @@
     mostrar("Comparando el rostro con la fotografía registrada…");
 
     try {
+
       const respuesta = await fetch(form.dataset.verificacionUrl, {
         method: "POST",
         credentials: "same-origin",
@@ -124,6 +133,7 @@
       if (respuesta.redirected || respuesta.status === 403) {
         throw new Error("Tu sesión venció. Vuelve a iniciar sesión.");
       }
+
       const datosRespuesta = await respuesta.json();
       if (actual !== intento) return;
       if (!respuesta.ok || datosRespuesta.verificado !== true || !datosRespuesta.certificado) {
@@ -157,7 +167,9 @@
   });
 
   form.addEventListener("submit", async (evento) => {
+    // Valida el envío y ejecuta la operación correspondiente.
     evento.preventDefault();
+
     if (fase !== "verificado" || !certificado.value) {
       if (fase !== "entregado" && fase !== "confirmando") {
         mostrar("Verifica la identidad antes de confirmar la entrega.", "error");
@@ -165,6 +177,7 @@
       return;
     }
     if (!form.reportValidity()) return;
+
     const datos = new FormData(form);
     datos.delete("foto_registro");
     datos.delete("captura_token");
@@ -178,6 +191,7 @@
     mostrar("Confirmando la entrega del libro…");
 
     try {
+
       const respuesta = await fetch(form.action, {
         method: "POST",
         credentials: "same-origin",
@@ -187,10 +201,12 @@
       if (respuesta.redirected || respuesta.status === 403) {
         throw new Error("Tu sesión venció. Vuelve a iniciar sesión.");
       }
+
       const datosRespuesta = await respuesta.json();
       if (!respuesta.ok || !datosRespuesta.prestamo) {
         throw new Error(datosRespuesta.mensaje || "No se confirmó la entrega.");
       }
+
       fase = "entregado";
       certificado.value = "";
       captura.camara?.detener();
@@ -216,10 +232,22 @@
   });
 
   window.addEventListener("pagehide", () => {
+    // Cancela las operaciones locales al abandonar la página.
     peticion?.abort();
     clearTimeout(vencimiento);
     certificado.value = "";
     confirmar.disabled = true;
     if (fase !== "entregado" && fase !== "confirmando") fase = "pendiente";
   });
+
+  // Muestra el estado de la entrega.
+  function mostrar(mensaje, tipo = "") {
+    resultado.textContent = mensaje;
+    resultado.dataset.estado = tipo;
+  }
+
+  // Controla la edición de los datos durante la verificación.
+  function bloquearDatos(bloquear) {
+    campos.forEach((campo) => { campo.readOnly = bloquear; });
+  }
 })();

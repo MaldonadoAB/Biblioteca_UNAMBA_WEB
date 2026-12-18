@@ -18,6 +18,239 @@ Esta guía explica la estructura y el funcionamiento de la implementación actua
 Las capas son una organización lógica. El proyecto permite consultas ORM desde ciertas vistas y formularios; no impone que todo acceso a datos pase exclusivamente por un servicio.
 
 La carpeta `frontend/` contiene plantillas dependientes de Django y recursos que se ejecutan en el navegador. Su separación física no constituye un segundo servidor de aplicación.
+He revisado tu proyecto **Biblioteca_UNAMBA_WEB**. Te lo resumo por carpetas y archivos para que puedas explicarlo al docente mientras recorres el código en Visual Studio Code.
+
+# 1. FRONTEND — HTML
+
+Contiene las plantillas que muestran la información al usuario, los formularios, botones y referencias a las URLs.
+
+## `templates/public/`
+
+| Archivo | ¿Qué contiene? |
+|---|---|
+| `inicio.html` | Pantalla principal, botones de inicio, catálogo, contacto, inicio de sesión, libros recomendados y prueba de reserva facial. |
+| `catalogo.html` | Catálogo público, búsqueda, filtros, disponibilidad y detalles de los libros. |
+
+## `templates/usuario/`
+
+| Archivo | ¿Qué contiene? |
+|---|---|
+| `acceso.html` | Formularios de inicio de sesión y registro, correo institucional, contraseña, consentimiento y captura facial. |
+
+## `templates/estudiante/`
+
+| Archivo | ¿Qué contiene? |
+|---|---|
+| `inicio.html` | Panel del estudiante, buscador, cantidad de reservas, préstamos, vencimientos y libros recomendados. |
+| `catalogo.html` | Listado de libros, filtros, detalles, disponibilidad y botón de reservar. |
+| `reservas.html` | Formulario de reserva, fecha de recojo, impedimentos, reconocimiento facial, confirmación, listado y cancelación de reservas. |
+| `prestamos.html` | Préstamos del estudiante, fechas de devolución y estados. |
+| `historial.html` | Historial de operaciones del estudiante y sus filtros. |
+| `perfil.html` | Información personal, cambio de contraseña y actualización de fotografía facial. |
+
+## `templates/bibliotecario/`
+
+| Archivo | ¿Qué contiene? |
+|---|---|
+| `inicio.html` | Panel administrativo y resumen de la biblioteca. |
+| `libros.html` | Registro, edición, consulta de libros y administración de recomendaciones. |
+| `categorias.html` | Registro, edición y cambio de estado de categorías. |
+| `inventario.html` | Administración de ejemplares físicos y movimientos del inventario. |
+| `reservas.html` | Consulta, registro y cancelación de reservas. |
+| `prestamos.html` | Gestión de préstamos, recojo de libros y verificación facial. |
+| `devoluciones.html` | Registro y consulta de devoluciones. |
+| `usuarios.html` | Consulta de estudiantes, detalles y modificación de estados. |
+| `reportes.html` | Visualización de reportes y estadísticas de la biblioteca. |
+
+## `templates/base.html`
+
+Contiene la estructura compartida de las páginas, menús de navegación, encabezados, notificaciones y referencias a archivos CSS y JavaScript.
+
+# 2. FRONTEND — JavaScript
+
+Carpeta `frontend/static/js/`.
+
+Se encarga de controlar eventos, manipular elementos HTML, realizar validaciones del lado del cliente y enviar determinadas peticiones al backend.
+
+| Archivo | ¿Qué realiza? |
+|---|---|
+| `public.js` | Controla el desplazamiento suave entre secciones de la página pública. |
+| `usuario.js` | Valida campos del registro, correo institucional, coincidencia de contraseñas y permite mostrar u ocultar la contraseña. |
+| `estudiante.js` | Controla notificaciones, actualización de vencimientos, confirmaciones, contraseñas y actualización de fotografía del perfil. |
+| `reconocimiento_facial.js` | Activa la cámara, solicita permisos, captura fotogramas, los envía al backend y muestra la fotografía validada. |
+| `reservas.js` | Controla los temporizadores, verifica la identidad, procesa respuestas JSON y controla la confirmación de reservas. |
+| `bibliotecario.js` | Controla el menú administrativo, gráficos y verificación facial durante el recojo de libros. |
+
+### ¿Cómo se relacionan HTML y JavaScript?
+
+Por ejemplo, en `reservas.html`:
+
+```html
+<button id="facialActivar" type="button">
+    Activar cámara
+</button>
+```
+
+En `reconocimiento_facial.js`:
+
+```javascript
+const activar = document.getElementById("facialActivar");
+
+activar.addEventListener("click", abrirCamara);
+```
+
+El HTML define el botón y JavaScript determina qué sucede al presionarlo.
+
+# 3. BACKEND — Configuración
+
+Carpeta `backend/config/`.
+
+| Archivo | ¿Qué realiza? |
+|---|---|
+| `settings.py` | Configuración de Django, base de datos, aplicaciones, plantillas y archivos estáticos. |
+| `urls.py` | Define las rutas y las relaciona con las funciones de las vistas. |
+| `asgi.py` | Punto de entrada para servidores compatibles con ASGI. |
+| `wsgi.py` | Punto de entrada para servidores compatibles con WSGI. |
+
+`manage.py` permite ejecutar el servidor, migraciones y comandos administrativos de Django.
+
+# 4. BACKEND — Views
+
+Carpeta `backend/app/views/`.
+
+Recibe las peticiones HTTP, coordina formularios y servicios y devuelve respuestas HTML, JSON o redirecciones.
+
+| Archivo | ¿Qué realiza? |
+|---|---|
+| `inicio.py` | Procesa la página principal, catálogo público, detalles y portadas de libros. |
+| `usuario.py` | Procesa el inicio de sesión, registro y cierre de sesión. |
+| `estudiante.py` | Procesa las operaciones del estudiante, catálogo, reservas, préstamos, historial y perfil. |
+| `bibliotecario.py` | Procesa las operaciones administrativas de la biblioteca. |
+| `reconocimiento_facial.py` | Recibe las fotografías enviadas desde JavaScript y coordina la validación de fotogramas y la prueba de reserva. |
+
+# 5. BACKEND — Forms
+
+Carpeta `backend/app/forms/`.
+
+Se encarga de validar y preparar los datos recibidos mediante los formularios.
+
+| Archivo | ¿Qué valida? |
+|---|---|
+| `usuario_form.py` | Login, registro, actualización de fotografía y cambio de contraseña. |
+| `libro_form.py` | Datos correspondientes al registro y edición de libros. |
+| `categoria_form.py` | Datos de las categorías. |
+| `ejemplar_form.py` | Registro y edición de ejemplares físicos. |
+| `reserva_form.py` | Datos de reserva y fecha de recojo. |
+| `prestamo_form.py` | Datos y fechas de préstamos. |
+| `devolucion_form.py` | Datos de devolución de libros. |
+| `historial_form.py` | Filtros del historial. |
+| `reporte_form.py` | Parámetros y filtros de reportes. |
+| `panel_form.py` | Elementos compartidos de formularios administrativos y estado de usuarios. |
+
+# 6. BACKEND — Services
+
+Carpeta `backend/app/services/`.
+
+Aquí se concentra la lógica de negocio del sistema.
+
+| Archivo | ¿Qué realiza? |
+|---|---|
+| `usuarios.py` | Registro de estudiantes, comprobación de acceso, restricciones y avisos. |
+| `libros.py` | Consultas del catálogo, administración de libros, categorías, portadas y recomendaciones. |
+| `reservas.py` | Valida impedimentos, límites de reservas, disponibilidad, identidad, confirmación, cancelación y vencimientos. |
+| `prestamos.py` | Gestiona el recojo, préstamos, devoluciones y vencimientos. |
+| `inventario.py` | Gestiona ejemplares físicos y movimientos del inventario. |
+| `reportes.py` | Calcula resúmenes, estadísticas y reportes por periodos. |
+
+# 7. BACKEND — Models
+
+Carpeta `backend/app/models/`.
+
+Define las entidades, sus atributos y relaciones con la base de datos mediante el ORM de Django.
+
+| Archivo | ¿Qué representa? |
+|---|---|
+| `usuario.py` | Estudiantes y bibliotecarios. |
+| `libro.py` | Información bibliográfica de los libros. |
+| `categoria.py` | Clasificación de libros. |
+| `ejemplar.py` | Copias físicas de cada libro. |
+| `reserva.py` | Reservas realizadas. |
+| `prestamo.py` | Préstamos registrados. |
+| `devolucion.py` | Devoluciones realizadas. |
+| `escuela_profesional.py` | Escuelas profesionales de la universidad. |
+| `libro_escuela_profesional.py` | Relación entre libros y escuelas profesionales. |
+| `libro_recomendado.py` | Libros seleccionados como recomendaciones. |
+| `movimiento_inventario.py` | Registro de movimientos del inventario. |
+| `validacion_facial.py` | Registro de las validaciones faciales. |
+
+# 8. BACKEND — Reconocimiento facial
+
+Carpeta `backend/app/reconocimiento_facial/`.
+
+Esta carpeta contiene el procesamiento especializado de imágenes y reconocimiento facial.
+
+| Archivo | ¿Qué realiza? |
+|---|---|
+| `almacenamiento_fotos.py` | Guarda, recupera, reemplaza y elimina fotografías. |
+| `deteccion_rostro.py` | Procesa imágenes, detecta y recorta rostros. |
+| `deteccion_suplantacion.py` | Realiza comprobaciones de vitalidad para detectar posibles suplantaciones. |
+| `comparacion_rostros.py` | Compara la fotografía registrada con la fotografía capturada. |
+| `validacion_captura.py` | Evalúa las capturas, controla su estado y valida los tokens correspondientes. |
+
+# 9. BACKEND — Seguridad
+
+| Archivo | ¿Qué realiza? |
+|---|---|
+| `app/seguridad.py` | Controla la autenticación, sesiones, permisos, roles y restricciones de acceso. |
+| `app/apps.py` | Define la configuración de la aplicación Django. |
+| `migrations/` | Contiene los cambios en la estructura de la base de datos. |
+| `__init__.py` | Identifica paquetes de Python y permite organizar importaciones. |
+
+# 10. Relación completa de las carpetas
+
+```mermaid
+flowchart TD
+    A[Usuario] --> B[HTML]
+    B -->|Eventos| C[JavaScript]
+    B -->|Enlaces y formularios| D[urls.py]
+    C -->|Peticiones fetch| D
+    D --> E[Views]
+    E -->|Validar datos| F[Forms]
+    F --> E
+    E -->|Lógica de negocio| G[Services]
+    G --> H[Models]
+    G --> I[Reconocimiento facial]
+    H <--> J[(MySQL)]
+    G -->|Resultado| E
+    E -->|HTML o JSON| K[Navegador]
+```
+
+## Lo que debes memorizar para tu exposición
+
+| Componente | Responsabilidad principal |
+|---|---|
+| **HTML** | Muestra la información y define elementos. |
+| **CSS** | Define la apariencia visual. |
+| **JavaScript** | Controla eventos e interacciones. |
+| **URLs** | Direccionan las peticiones. |
+| **Views** | Coordinan las operaciones. |
+| **Forms** | Validan los datos de entrada. |
+| **Services** | Ejecutan las reglas de negocio. |
+| **Models** | Representan y permiten consultar los datos. |
+| **Reconocimiento facial** | Procesa y compara las fotografías. |
+| **Seguridad** | Controla la autenticación y los permisos. |
+
+**Importante para el docente:** tu proyecto es una aplicación monolítica desarrollada con Django bajo la arquitectura MVT, complementada con una capa de servicios, formularios y un módulo especializado de reconocimiento facial para separar responsabilidades.
+
+| Orden | Archivo | Funcionalidad |
+|---|---|---|
+| 1 | `acceso.html` | El estudiante ingresa sus datos. |
+| 2 | `urls.py` | Identifica la ruta `/registro/`. |
+| 3 | `views/usuario.py` | Recibe los datos enviados. |
+| 4 | `forms/usuario_form.py` | Valida los campos ingresados. |
+| 5 | `services/usuarios.py` | Verifica duplicados, procesa la fotografía y genera el hash de la contraseña. |
+| 6 | `models/usuario.py` | Representa la tabla usuario y permite guardar el registro. |
+| 7 | `MySQL` | Almacena la información. |
 
 ## 2. Vistas C4
 
@@ -113,7 +346,7 @@ Las vistas reciben `request`, leen los parámetros, aplican decoradores, coordin
 | [usuario.py](../backend/app/views/usuario.py) | Inicio y cierre de sesión, registro y acceso de desarrollo. |
 | [estudiante.py](../backend/app/views/estudiante.py) | Cuenta, catálogo, reservas, préstamos, historial y perfil del estudiante. |
 | [bibliotecario.py](../backend/app/views/bibliotecario.py) | Gestión de colección, inventario, operaciones, estudiantes, recomendaciones y reportes. |
-| [reconocimiento_facial.py](../backend/app/views/reconocimiento_facial.py) | Validación de fotogramas y prueba facial de identidad. |
+| [reconocimiento_facial.py](../backend/app/views/reconocimiento_facial.py) | Validación de fotogramas para las capturas faciales de los flujos activos. |
 
 El contexto es el conjunto de datos que una vista entrega a su plantilla. Incluye formularios, páginas de resultados, filtros, títulos, avisos y registros necesarios para la pantalla.
 
@@ -181,7 +414,7 @@ Los 12 modelos de negocio declaran `managed = False`: representan tablas existen
 | `deteccion_rostro.py` | Decodificar JPEG, detectar rostros y comprobar dimensiones, posición y calidad; preparar el recorte. |
 | `comparacion_rostros.py` | Preparar imágenes y comparar una fotografía registrada con una captura mediante DeepFace. |
 | `deteccion_suplantacion.py` | Comprobar vitalidad mediante FasNet y el motor ONNX disponible. |
-| `validacion_captura.py` | Evaluar estabilidad, emitir y comprobar certificados de captura, y verificar identidad. |
+| `validacion_captura.py` | Evaluar estabilidad y emitir y comprobar certificados de captura. |
 | `almacenamiento_fotos.py` | Guardar, leer, reemplazar o eliminar fotografías dentro del directorio privado. |
 
 El modelo de comparación es `Facenet512`; el código utiliza detección OpenCV y distancia coseno. NumPy representa las imágenes y ONNX Runtime ejecuta la parte de vitalidad. Estos componentes son bibliotecas del backend.

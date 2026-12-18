@@ -1,89 +1,5 @@
 /* estudiante.css */
-.reserveTestTrigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    vertical-align: middle;
-    margin: 14px 0 0 12px;
-    padding: 0 20px;
-    min-height: 58px;
-    border: 1.5px solid #f4c34e;
-    border-radius: 13px;
-    color: #fff;
-    background: #082b5680;
-    font: inherit;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background .2s, transform .2s;
-}
 
-.reserveTestTrigger svg {
-    width: 23px;
-    height: 23px;
-}
-
-.reserveTestTrigger:hover {
-    background: #123d70;
-    transform: translateY(-2px);
-}
-
-.reservaDialog {
-    width: min(540px, calc(100% - 28px));
-    max-height: calc(100dvh - 40px);
-    overflow-y: auto;
-    padding: 30px;
-    border: 0;
-    border-top: 4px solid #d99b13;
-    border-radius: 24px;
-    color: #10264a;
-    background: #fff;
-    box-shadow: 0 30px 100px #00152d60;
-}
-
-.reservaDialog::backdrop {
-    background: #041a36a8;
-    backdrop-filter: blur(5px);
-}
-
-.reservaDialog h2 {
-    font-size: 28px;
-    letter-spacing: -.6px;
-    margin: 0 35px 8px 0;
-}
-
-.reservaEyebrow {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    color: #9a700f;
-    margin: 0 0 10px;
-}
-
-.reservaSubtitle {
-    font-size: 13px;
-    color: #526078;
-    margin: 0 0 22px;
-}
-
-.reservaClose {
-    position: absolute;
-    right: 18px;
-    top: 18px;
-    width: 34px;
-    height: 34px;
-    border: 0;
-    border-radius: 50%;
-    background: #eef2f7;
-    color: #526078;
-    font-size: 24px;
-    cursor: pointer;
-}
-
-.reservaClose:hover {
-    background: #e1e8f2;
-}
 
 .reservaResult {
     margin-top: 12px;
@@ -96,17 +12,7 @@
     border: 1px solid #d6e2f2;
 }
 
-.reservaResult.success {
-    color: #14623d;
-    background: #eaf8ef;
-    border-color: #b9e5cb;
-}
 
-.reservaResult.error {
-    color: #a13131;
-    background: #fff1f1;
-    border-color: #efcdcd;
-}
 
 .reservaResult.loading::before {
     content: "";
@@ -127,21 +33,6 @@
     }
 }
 
-body:has(.reservaDialog[open]) {
-    overflow: hidden;
-}
-
-@media (max-width: 600px) {
-    .reservaDialog {
-        padding: 24px 18px;
-    }
-    .reservaDialog h2 {
-        font-size: 24px;
-    }
-    .reserveTestTrigger {
-        margin-left: 0;
-    }
-}
 
 @media (prefers-reduced-motion: reduce) {
     .reservaResult.loading::before {
@@ -908,45 +799,6 @@ body.paginaEstudiante {
     font-size:35px;
 }
 
-.paginaEstudiante .recordBody {
-    flex:1;
-    min-width:0;
-}
-
-.paginaEstudiante .recordBody h2 {
-    font-size:19px;
-    margin:8px 0 4px;
-    overflow-wrap:anywhere;
-}
-
-.paginaEstudiante .recordBody>p {
-    margin:0;
-    color:var(--student-muted);
-    font-size:12px;
-}
-
-.paginaEstudiante .recordDates {
-    display:flex;
-    flex-wrap:wrap;
-    gap:12px 28px;
-    margin-top:16px;
-    font-size:10px;
-    color:var(--student-muted);
-}
-
-.paginaEstudiante .recordDates strong {
-    display:block;
-    color:var(--student-ink);
-    font-size:12px;
-    margin-top:4px;
-    font-weight:600;
-}
-
-.paginaEstudiante .recordActions {
-    display:grid;
-    justify-items:center;
-    gap:14px;
-}
 
 .paginaEstudiante .studentTextButton {
     background:none;
@@ -1009,28 +861,6 @@ body.paginaEstudiante {
     color:#fff;
 }
 
-.paginaEstudiante .loanCountdown {
-    text-align:right;
-    flex-shrink:0;
-}
-
-.paginaEstudiante .loanCountdown strong {
-    display:block;
-    font-size:23px;
-    letter-spacing:-.5px;
-}
-
-.paginaEstudiante .loanCountdown span {
-    display:block;
-    font-size:10px;
-    color:var(--student-muted);
-}
-
-.paginaEstudiante .loanCountdown a {
-    display:inline-block;
-    font-size:11px;
-    margin-top:20px;
-}
 
 .paginaEstudiante .overdueRecord {
     border-left:4px solid #cb7d68;
@@ -1048,9 +878,6 @@ body.paginaEstudiante {
     min-width:0;
 }
 
-.paginaEstudiante .studentTimeline {
-    margin-top:30px;
-}
 
 .paginaEstudiante .timelineEvent {
     display:flex;
@@ -1300,21 +1127,6 @@ body.paginaEstudiante {
     color:#a34e42;
 }
 
-.paginaEstudiante .studentFooter {
-    max-width:1240px;
-    margin:0 auto;
-    border-top:1px solid var(--student-line);
-    padding:22px 0 28px;
-    display:flex;
-    flex-wrap:wrap;
-    gap:20px;
-    color:#7d8c97;
-    font-size:11px;
-}
-
-.paginaEstudiante .studentFooter>span {
-    margin-right:auto;
-}
 
 @media(max-width:1050px) {
     .studentBooks {
@@ -1337,9 +1149,7 @@ body.paginaEstudiante {
     .paginaEstudiante .studentStats div>span {
         font-size:10px;
     }
-    .paginaEstudiante .studentFooter {
-        margin:0 30px;
-    }
+
     .paginaEstudiante .studentBookDetail {
         grid-template-columns:240px minmax(0,1fr);
         gap:25px;
@@ -1428,18 +1238,8 @@ body.paginaEstudiante {
         flex-wrap:wrap;
         padding:20px;
     }
-    .paginaEstudiante .recordBody {
-        flex-basis:calc(100% - 115px);
-    }
-    .paginaEstudiante .recordActions {
-        display:flex;
-        justify-content:flex-end;
-        width:100%;
-    }
-    .paginaEstudiante .loanCountdown {
-        text-align:left;
-        padding-left:99px;
-    }
+
+
     .paginaEstudiante .studentSurface {
         padding:23px;
     }
@@ -1449,9 +1249,7 @@ body.paginaEstudiante {
     .paginaEstudiante .notificationsPopover {
         right:-75px;
     }
-    .paginaEstudiante .studentFooter {
-        margin:0 20px;
-    }
+
 }
 
 @media(max-width:450px) {
@@ -1594,34 +1392,16 @@ body.paginaEstudiante {
         width:63px;
         height:92px;
     }
-    .paginaEstudiante .recordBody {
-        flex-basis:calc(100% - 82px);
-    }
-    .paginaEstudiante .recordBody h2 {
-        font-size:16px;
-    }
-    .paginaEstudiante .recordDates {
-        gap:10px;
-    }
-    .paginaEstudiante .recordActions {
-        flex-wrap:wrap;
-        justify-content:flex-start;
-    }
-    .paginaEstudiante .loanCountdown {
-        padding-left:79px;
-    }
+
+
     .paginaEstudiante .resultsHeading h2 {
         font-size:18px;
     }
     .paginaEstudiante .deadlineGrid {
         grid-template-columns:1fr;
     }
-    .paginaEstudiante .studentFooter {
-        margin:0 14px;
-    }
-    .paginaEstudiante .studentFooter>span {
-        display:none;
-    }
+
+
 }
 
 @media(prefers-reduced-motion:reduce) {
@@ -2401,10 +2181,6 @@ body.paginaEstudiante {
     background: transparent;
 }
 
-.paginaEstudiante .studentContainer {
-    width: min(100%, 1400px);
-    margin: 0 auto;
-}
 
 /* MENSAJES DEL SISTEMA */
 .paginaEstudiante .studentMain .messages, .paginaEstudiante .studentMain .alert {
@@ -2412,48 +2188,10 @@ body.paginaEstudiante {
 }
 
 /* PIE DE PÁGINA */
-.paginaEstudiante .studentFooter {
-    padding: 19px 26px;
-    color: var(--student-navy);
-    background: var(--student-paper);
-    border-top: 1px solid var(--student-border);
-}
 
-.paginaEstudiante .studentFooterInner {
-    width: min(100%, 1400px);
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-}
-
-.paginaEstudiante .studentFooter strong {
-    display: block;
-    font-size: 13px;
-}
-
-.paginaEstudiante .studentFooter span {
-    display: block;
-    margin-top: 4px;
-    color: var(--student-muted);
-    font-size: 11px;
-}
-
-.paginaEstudiante .studentFooter a {
-    color: #8d681b;
-    font-size: 12px;
-    font-weight: 650;
-    text-decoration: none;
-}
 
 /* CLASES COMUNES PARA LAS SECCIONES */
-.paginaEstudiante .studentCard {
-    border: 1px solid var(--student-border);
-    border-radius: 15px;
-    background: rgba(255, 253, 248, .97);
-    box-shadow: var(--student-shadow);
-}
+
 
 .paginaEstudiante .studentPageHeading {
     margin: 0 0 23px;
@@ -2474,57 +2212,9 @@ body.paginaEstudiante {
     line-height: 1.55;
 }
 
-.paginaEstudiante .studentSectionHeading {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 18px;
-    margin: 28px 0 18px;
-}
-
-.paginaEstudiante .studentSectionHeading h2 {
-    margin: 7px 0;
-    color: var(--student-navy);
-    font-size: 24px;
-}
-
-.paginaEstudiante .studentSectionHeading p {
-    margin: 0;
-    color: var(--student-muted);
-    font-size: 13px;
-}
 
 /* TABLAS COMUNES */
-.paginaEstudiante .studentTableWrapper {
-    width: 100%;
-    overflow-x: auto;
-    border-radius: 12px;
-}
 
-.paginaEstudiante .studentTable {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-}
-
-.paginaEstudiante .studentTable th, .paginaEstudiante .studentTable td {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--student-border);
-    text-align: left;
-    vertical-align: middle;
-    font-size: 13px;
-}
-
-.paginaEstudiante .studentTable th {
-    color: var(--student-navy);
-    background: #f8f3e8;
-    font-weight: 750;
-    white-space: nowrap;
-}
-
-.paginaEstudiante .studentTable tbody tr:hover {
-    background: #fcfaf5;
-}
 
 /* BOTONES COMUNES */
 .paginaEstudiante .studentButton {
@@ -2550,16 +2240,6 @@ body.paginaEstudiante {
     transform: translateY(-1px);
 }
 
-.paginaEstudiante .studentButtonSecondary {
-    border-color: var(--student-navy);
-    color: white;
-    background: var(--student-navy);
-}
-
-.paginaEstudiante .studentButtonOutline {
-    color: var(--student-navy);
-    background: transparent;
-}
 
 /* FORMULARIOS COMUNES */
 .paginaEstudiante input, .paginaEstudiante select, .paginaEstudiante textarea {
@@ -2692,14 +2372,8 @@ body.paginaEstudiante {
     .paginaEstudiante .studentNav a {
         min-height: 43px;
     }
-    .paginaEstudiante .studentFooterInner {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-    .paginaEstudiante .studentSectionHeading {
-        align-items: flex-start;
-        flex-direction: column;
-    }
+
+
 }
 
 /* ==========================================================
@@ -3333,10 +3007,7 @@ body.paginaEstudiante {
 }
 
 /* Tarjetas limpias sobre el fondo */
-.paginaEstudiante .studentCard {
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(5px);
-}
+
 
 html:where(:has(body.paginaEstudiante)), body:where(.paginaEstudiante) {
     max-width: 100%;
@@ -3619,9 +3290,6 @@ html:where(:has(body.paginaEstudiante)), body:where(.paginaEstudiante) {
     background: #fde8e8;
 }
 
-.paginaEstudiante .deadlineCard.urgente {
-    border-left-color: #d58a2d;
-}
 
 /* =====================================================
    ESTADOS VACÍOS

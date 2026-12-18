@@ -19,7 +19,7 @@ from django.utils.crypto import constant_time_compare
 from django.utils.translation import override
 from django.urls import reverse
 
-from app.models import Devolucion, EscuelaProfesional, Usuario
+from app.models import EscuelaProfesional, Usuario
 from app.reconocimiento_facial.almacenamiento_fotos import eliminar_rostro, guardar_rostro, reemplazar_rostro
 from app.reconocimiento_facial.validacion_captura import validar_captura
 from app.seguridad import exigir_bibliotecario, id_filtro_valido
@@ -222,13 +222,6 @@ def mis_prestamos(usuario, filtros=None):
     return servicio_prestamos.consultar_prestamos(filtros or {}).filter(id_reserva__id_usuario=usuario).annotate(
         tiene_portada=Case(When(id_reserva__id_ejemplar__id_libro__imagen_portada__isnull=False, then=Value(True)),
             default=Value(False), output_field=BooleanField()))
-
-
-def mis_devoluciones(usuario):
-    exigir_estudiante(usuario)
-    return Devolucion.objects.filter(id_prestamo__id_reserva__id_usuario=usuario).select_related(
-        'id_prestamo__id_reserva__id_ejemplar__id_libro').defer(
-            'id_prestamo__id_reserva__id_ejemplar__id_libro__imagen_portada').order_by('-fecha_devolucion', '-pk')
 
 
 def indicar_plazos(prestamos):

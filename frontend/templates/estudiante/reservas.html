@@ -165,231 +165,205 @@
 
                         {% csrf_token %}
 
-                        {% with modo_prueba=True consentimiento_reserva=True %}
+                        <fieldset
+                            class="facialSection"
+                            id="capturaFacial"
+                            data-consentimiento-previo="true"
+                            data-validacion-url="{% url 'validar_rostro' %}"
+                        >
 
-                            <fieldset
-                                class="facialSection"
-                                id="capturaFacial"
-                                data-consentimiento-previo="true"
-                                data-validacion-url="{% url 'validar_rostro' %}"
+                            <legend>
+                                Verificación de identidad
+                            </legend>
+
+                            <div class="facialHeading">
+                                <span class="facialLabel">
+                                    CAPTURA AUTOMÁTICA
+                                </span>
+
+                                <span class="facialTime">
+                                    Captura rápida
+                                </span>
+                            </div>
+
+                            <p class="fieldHelp" id="facialInstrucciones">
+                                Centra tu rostro frente a la cámara.
+                                Nosotros tomamos la foto.
+                            </p>
+
+                            <!-- CÁMARA EN ESPERA -->
+
+                            <div
+                                class="facialIdle"
+                                id="facialEspera"
+                                aria-hidden="true"
                             >
 
-                                <legend>
-                                    {% if modo_prueba %}
-                                        Verificación de identidad
-                                    {% else %}
-                                        Tu fotografía
-                                    {% endif %}
-                                </legend>
+                                <svg viewBox="0 0 64 64" fill="none">
 
-                                <div class="facialHeading">
-                                    <span class="facialLabel">
-                                        CAPTURA AUTOMÁTICA
-                                    </span>
+                                    <path
+                                        d="M8 22V10h12M44 10h12v12M8 42v12h12M44 54h12V42"
+                                        stroke="currentColor"
+                                        stroke-width="3"
+                                        stroke-linecap="round"
+                                    />
 
-                                    <span class="facialTime">
-                                        Captura rápida
-                                    </span>
-                                </div>
+                                    <circle
+                                        cx="32"
+                                        cy="26"
+                                        r="9"
+                                        stroke="currentColor"
+                                        stroke-width="2.5"
+                                    />
 
-                                <p class="fieldHelp" id="facialInstrucciones">
-                                    Centra tu rostro frente a la cámara.
-                                    Nosotros tomamos la foto.
-                                </p>
+                                    <path
+                                        d="M18 48c0-9 6-14 14-14s14 5 14 14"
+                                        stroke="currentColor"
+                                        stroke-width="2.5"
+                                    />
 
-                                <!-- CÁMARA EN ESPERA -->
+                                </svg>
+
+                                <span>Tu rostro va aquí</span>
+
+                            </div>
+
+                            <!-- CÁMARA ACTIVA -->
+
+                            <div
+                                class="facialCamera"
+                                id="facialCamara"
+                                hidden
+                            >
+
+                                <video
+                                    id="facialVideo"
+                                    autoplay
+                                    muted
+                                    playsinline
+                                    aria-describedby="facialInstrucciones"
+                                ></video>
 
                                 <div
-                                    class="facialIdle"
-                                    id="facialEspera"
+                                    class="facialGuide"
+                                    id="facialGuia"
                                     aria-hidden="true"
+                                ></div>
+
+                                <div
+                                    class="facialTracking"
+                                    id="facialRostros"
+                                    aria-hidden="true"
+                                ></div>
+
+                                <span class="facialLive">
+                                    Cámara activa
+                                </span>
+
+                                <span
+                                    class="facialCountdown"
+                                    id="facialCuenta"
+                                    aria-hidden="true"
+                                    hidden
+                                ></span>
+
+                            </div>
+
+                            <!-- FOTOGRAFÍA CAPTURADA -->
+
+                            <figure
+                                class="facialPreview"
+                                id="facialPreview"
+                                hidden
+                            >
+
+                                <img
+                                    id="facialFotoPreview"
+                                    alt="Tu fotografía facial capturada"
                                 >
 
-                                    <svg viewBox="0 0 64 64" fill="none">
+                                <figcaption>
+                                    Fotografía lista
+                                </figcaption>
 
-                                        <path
-                                            d="M8 22V10h12M44 10h12v12M8 42v12h12M44 54h12V42"
-                                            stroke="currentColor"
-                                            stroke-width="3"
-                                            stroke-linecap="round"
-                                        />
+                            </figure>
 
-                                        <circle
-                                            cx="32"
-                                            cy="26"
-                                            r="9"
-                                            stroke="currentColor"
-                                            stroke-width="2.5"
-                                        />
+                            <!-- PROGRESO Y ESTADO -->
 
-                                        <path
-                                            d="M18 48c0-9 6-14 14-14s14 5 14 14"
-                                            stroke="currentColor"
-                                            stroke-width="2.5"
-                                        />
+                            <div
+                                class="facialProgress"
+                                aria-hidden="true"
+                            >
+                                <span id="facialProgreso"></span>
+                            </div>
 
-                                    </svg>
+                            <p
+                                class="facialStatus"
+                                id="facialEstado"
+                                role="status"
+                                aria-live="polite"
+                            >
+                                Activa la cámara para comenzar.
+                            </p>
 
-                                    <span>Tu rostro va aquí</span>
+                            <!-- CONTROLES DE CÁMARA -->
 
-                                </div>
+                            <div class="facialActions">
 
-                                <!-- CÁMARA ACTIVA -->
+                                <button
+                                    type="button"
+                                    class="facialButton"
+                                    id="facialActivar"
+                                    disabled
+                                >
+                                    Activar cámara
+                                </button>
 
-                                <div
-                                    class="facialCamera"
-                                    id="facialCamara"
+                                <button
+                                    type="button"
+                                    class="facialButton"
+                                    id="facialDetener"
                                     hidden
                                 >
+                                    Detener cámara
+                                </button>
 
-                                    <video
-                                        id="facialVideo"
-                                        autoplay
-                                        muted
-                                        playsinline
-                                        aria-describedby="facialInstrucciones"
-                                    ></video>
-
-                                    <div
-                                        class="facialGuide"
-                                        id="facialGuia"
-                                        aria-hidden="true"
-                                    ></div>
-
-                                    <div
-                                        class="facialTracking"
-                                        id="facialRostros"
-                                        aria-hidden="true"
-                                    ></div>
-
-                                    <span class="facialLive">
-                                        Cámara activa
-                                    </span>
-
-                                    <span
-                                        class="facialCountdown"
-                                        id="facialCuenta"
-                                        aria-hidden="true"
-                                        hidden
-                                    ></span>
-
-                                </div>
-
-                                <!-- FOTOGRAFÍA CAPTURADA -->
-
-                                <figure
-                                    class="facialPreview"
-                                    id="facialPreview"
+                                <button
+                                    type="button"
+                                    class="facialButton"
+                                    id="facialRepetir"
                                     hidden
                                 >
+                                    Tomar otra foto
+                                </button>
 
-                                    <img
-                                        id="facialFotoPreview"
-                                        alt="Tu fotografía facial capturada"
-                                    >
+                            </div>
 
-                                    <figcaption>
-                                        Fotografía lista
-                                    </figcaption>
+                            <!-- DATOS DE VALIDACIÓN FACIAL -->
 
-                                </figure>
 
-                                <!-- PROGRESO Y ESTADO -->
+                            <input
+                                type="hidden"
+                                name="foto_registro"
+                                id="id_foto_registro"
+                            >
 
-                                <div
-                                    class="facialProgress"
-                                    aria-hidden="true"
-                                >
-                                    <span id="facialProgreso"></span>
-                                </div>
+                            <input
+                                type="hidden"
+                                name="captura_token"
+                                id="id_captura_token"
+                            >
 
-                                <p
-                                    class="facialStatus"
-                                    id="facialEstado"
-                                    role="status"
-                                    aria-live="polite"
-                                >
-                                    Activa la cámara para comenzar.
+
+                            <noscript>
+                                <p class="fieldError">
+                                    Activa JavaScript para completar
+                                    la captura facial obligatoria.
                                 </p>
+                            </noscript>
 
-                                <!-- CONTROLES DE CÁMARA -->
+                        </fieldset>
 
-                                <div class="facialActions">
-
-                                    <button
-                                        type="button"
-                                        class="facialButton"
-                                        id="facialActivar"
-                                        disabled
-                                    >
-                                        Activar cámara
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        class="facialButton"
-                                        id="facialDetener"
-                                        hidden
-                                    >
-                                        Detener cámara
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        class="facialButton"
-                                        id="facialRepetir"
-                                        hidden
-                                    >
-                                        Tomar otra foto
-                                    </button>
-
-                                </div>
-
-                                <!-- DATOS DE VALIDACIÓN FACIAL -->
-
-                                {% if modo_prueba %}
-
-                                    <input
-                                        type="hidden"
-                                        name="foto_registro"
-                                        id="id_foto_registro"
-                                    >
-
-                                    <input
-                                        type="hidden"
-                                        name="captura_token"
-                                        id="id_captura_token"
-                                    >
-
-                                {% else %}
-
-                                    {{ form.foto_registro }}
-                                    {{ form.captura_token }}
-
-                                    {% for error in form.foto_registro.errors %}
-                                        <p class="fieldError" role="alert">
-                                            {{ error }}
-                                        </p>
-                                    {% endfor %}
-
-                                    {% for error in form.captura_token.errors %}
-                                        <p class="fieldError" role="alert">
-                                            {{ error }}
-                                        </p>
-                                    {% endfor %}
-
-                                {% endif %}
-
-                                <noscript>
-                                    <p class="fieldError">
-                                        Activa JavaScript para completar
-                                        la captura facial obligatoria.
-                                    </p>
-                                </noscript>
-
-                            </fieldset>
-
-                        {% endwith %}
 
                     </form>
 

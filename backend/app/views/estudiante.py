@@ -318,6 +318,7 @@ def preparar_reserva(request, pk):
         bloqueo=bloqueo)
 
 
+
 @sensitive_post_parameters('foto', 'captura_token')
 @never_cache
 @require_POST

@@ -543,17 +543,6 @@ html, body {
     color: var(--navy);
 }
 
-.authBack {
-    display: inline-block;
-    margin-bottom: 25px;
-    color: #526078;
-    font-size: 12px;
-    text-decoration: none;
-}
-
-.authBack:hover {
-    color: #986700;
-}
 
 .authEyebrow {
     margin: 0 0 9px;

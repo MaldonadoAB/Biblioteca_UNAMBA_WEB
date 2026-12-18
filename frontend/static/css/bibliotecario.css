@@ -557,13 +557,6 @@ tbody tr:last-child td {
     margin:0;
 }
 
-.linkButton {
-    border:0;
-    background:transparent;
-    color:#174f8e;
-    padding:0;
-    font-size:12px;
-}
 
 .pagination {
     display:flex;
@@ -711,11 +704,6 @@ dd {
     color:var(--muted);
 }
 
-.operationLayout {
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:22px;
-}
 
 .sidebarOverlay[hidden] {
     display:none;
@@ -778,9 +766,7 @@ dd {
         background:#031c3a80;
         z-index:25;
     }
-    .operationLayout {
-        grid-template-columns:1fr;
-    }
+
 }
 
 @media(max-width:600px) {
