@@ -48,6 +48,8 @@ class Usuario(AbstractBaseUser):
         choices=ROLES,
         default='ESTUDIANTE'
     )
+    # Permiso interno exclusivo del personal autorizado.
+    es_admin = models.BooleanField(default=False)
     estado = models.CharField(
         max_length=8,
         choices=ESTADOS,
@@ -69,7 +71,15 @@ class Usuario(AbstractBaseUser):
                 ),
                 name='chk_usuario_codigo_estudiante',
             ),
+            models.CheckConstraint(
+                condition=models.Q(es_admin=False) | models.Q(rol='BIBLIOTECARIO'),
+                name='chk_usuario_es_admin',
+            ),
         ]
+
+    @property
+    def puede_registrar_bibliotecarios(self):
+        return self.is_active and self.rol == 'BIBLIOTECARIO' and self.es_admin
 
     @property
     def is_active(self):

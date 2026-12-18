@@ -145,3 +145,29 @@ class ActualizarFotoForm(forms.Form):
         },
     )
 
+
+
+class RegistroBibliotecarioForm(forms.Form):
+    nombres = forms.CharField(max_length=100, label='Nombres')
+    apellidos = forms.CharField(max_length=100, label='Apellidos')
+    correo = forms.EmailField(max_length=150, label='Correo electrónico')
+    password = forms.CharField(
+        strip=False, max_length=1024, label='Contraseña inicial',
+        widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
+    )
+    password_confirmacion = forms.CharField(
+        strip=False, max_length=1024, label='Confirmar contraseña',
+        widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for campo in self.fields.values():
+            campo.widget.attrs['class'] = 'control'
+
+    def clean(self):
+        datos = super().clean()
+        if ('password' in datos and 'password_confirmacion' in datos
+                and datos['password'] != datos['password_confirmacion']):
+            self.add_error('password_confirmacion', 'Las contraseñas deben coincidir.')
+        return datos

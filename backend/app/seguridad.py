@@ -91,6 +91,18 @@ def bibliotecario_required(view):
     return never_cache(protegida)
 
 
+def administrador_biblioteca_required(view):
+    # Solo el bibliotecario autorizado y autenticado con sus credenciales.
+    @bibliotecario_required
+    @wraps(view)
+    def protegida(request, *args, **kwargs):
+        if (request.session.get('bibliotecario_desarrollo')
+                or not request.user.puede_registrar_bibliotecarios):
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+    return protegida
+
+
 # Validacion del operador bibliotecario
 
 def exigir_bibliotecario(operador):

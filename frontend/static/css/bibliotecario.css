@@ -1876,3 +1876,32 @@ dd {
 @media (max-width: 480px) {
     .paginaBibliotecario .recojoLayout .panel { padding: 18px; }
 }
+.passwordWrap {
+    position: relative;
+    width: 100%;
+}
+
+.passwordWrap input {
+    width: 100%;
+    padding-right: 45px;
+    box-sizing: border-box;
+}
+
+.passwordToggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #62748a;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+}
+
+.passwordToggle:hover {
+    color: #0b2d50;
+}

@@ -248,6 +248,13 @@
                                 <span aria-hidden="true">▥</span>
                                 Reportes
                             </a>
+                            {% if user.puede_registrar_bibliotecarios and not request.session.bibliotecario_desarrollo %}
+                                <a href="{% url 'bib_registrar_bibliotecario' %}"
+                                    class="{% if modulo == 'registrar_bibliotecario' %}selected{% endif %}">
+                                    <span aria-hidden="true">＋</span>
+                                    Registrar bibliotecarios
+                                </a>
+                            {% endif %}
                         </nav>
                         <!-- CERRAR SESIÓN -->
                         <div class="sidebarBottom">

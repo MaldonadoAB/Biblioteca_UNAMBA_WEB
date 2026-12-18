@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Recuperación de contraseña | Biblioteca UNAMBA{% endblock %}
+{% block body_class %}paginaUsuario{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/usuario.css' %}">
+<style>
+    .recoveryPage { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 480px); }
+    .recoveryPage .brandPanel { min-height: 100vh; }
+    .recoveryPage .formPanel { display: grid; place-items: center; padding: 36px; }
+    .recoveryPage .loginCard { width: 100%; max-width: 390px; position: relative; z-index: 1; }
+    .recoveryPage .formGroup { margin: 18px 0; }
+    .recoveryPage .registerArea { margin-top: 30px; }
+    .recoveryPassword { position: relative; }
+    .recoveryPassword input { padding-right: 46px; }
+    .recoveryToggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: #62748a; cursor: pointer; padding:4px; }
+    @media (max-width: 760px) {
+        .recoveryPage { grid-template-columns: 1fr; }
+        .recoveryPage .brandPanel { display:none; }
+        .recoveryPage .formPanel { min-height:100vh; padding:24px; }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<main class="recoveryPage">
+    <section class="brandPanel" aria-label="Biblioteca UNAMBA">
+        <img class="institutionLogo" src="{% static 'img/identidad/logo-acceso.png' %}" alt="UNAMBA">
+        <div class="brandCopy">
+            <h1 class="brandTitle">Biblioteca<br>Inteligente<span>UNAMBA</span></h1>
+            <p class="brandSlogan">Tu conocimiento, nuestra prioridad</p>
+        </div>
+    </section>
+    <section class="formPanel" aria-label="Recuperación de contraseña">
+        <div class="loginCard">
+            <p class="authEyebrow">BIBLIOTECA UNAMBA</p>
+            {% if paso == 'solicitar' %}
+                <h2 class="loginHeading">Recuperar contraseña</h2>
+                <p class="authSubtitle">Ingresa el correo asociado a tu cuenta.</p>
+                <div class="headingUnderline"></div>
+            {% elif paso == 'enviado' %}
+                <h2 class="loginHeading">Revisa tu correo</h2>
+                <p class="authSubtitle">Si existe una cuenta activa con ese correo, recibirás un enlace para cambiar tu contraseña. Revisa también el correo no deseado.</p>
+            {% elif paso == 'confirmar' and validlink %}
+                <h2 class="loginHeading">Nueva contraseña</h2>
+                <p class="authSubtitle">Crea una contraseña segura de al menos ocho caracteres.</p>
+                <div class="headingUnderline"></div>
+            {% elif paso == 'confirmar' %}
+                <h2 class="loginHeading">Enlace no válido</h2>
+                <p class="authSubtitle">Este enlace ha vencido, es incorrecto o ya fue utilizado.</p>
+                <a class="registerLink" href="{% url 'password_reset' %}">Solicitar otro enlace</a>
+            {% else %}
+                <h2 class="loginHeading">Contraseña actualizada</h2>
+                <p class="authSubtitle">Ahora puedes iniciar sesión con tu nueva contraseña.</p>
+            {% endif %}
+            {% if paso == 'solicitar' or paso == 'confirmar' and validlink %}
+                <form method="post">
+                    {% csrf_token %}
+                    {% for error in form.non_field_errors %}
+                        <p class="formNotice error" role="alert">{{ error }}</p>
+                    {% endfor %}
+                    {% for campo in form %}
+                        <div class="formGroup">
+                            <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                            {% if paso == 'confirmar' %}
+                                <div class="recoveryPassword">
+                                    {{ campo }}
+                                    <button class="recoveryToggle" type="button" aria-label="Mostrar contraseña" aria-pressed="false">
+                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                                            <circle cx="12" cy="12" r="3"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            {% else %}
+                                {{ campo }}
+                            {% endif %}
+                            {% for error in campo.errors %}
+                                <p class="authFieldError" role="alert">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    <button class="submitButton" type="submit">{% if paso == 'solicitar' %}Enviar enlace{% else %}Guardar contraseña{% endif %}</button>
+                </form>
+            {% endif %}
+            <div class="registerArea"><a class="registerLink" href="{% url 'login' %}">Volver al inicio de sesión</a></div>
+        </div>
+    </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.recoveryToggle').forEach(boton => {
+    boton.addEventListener('click', () => {
+        const campo = boton.parentElement.querySelector('input');
+        const mostrar = campo.type === 'password';
+        campo.type = mostrar ? 'text' : 'password';
+        boton.setAttribute('aria-pressed', String(mostrar));
+        boton.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    });
+});
+</script>
+{% endblock %}

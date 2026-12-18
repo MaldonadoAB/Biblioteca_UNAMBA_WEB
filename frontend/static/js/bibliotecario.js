@@ -251,3 +251,18 @@
     campos.forEach((campo) => { campo.readOnly = bloquear; });
   }
 })();
+function mostrarPassword(boton) {
+    const input = boton.parentElement.querySelector("input");
+    const mostrar = input.type === "password";
+
+    input.type = mostrar ? "text" : "password";
+
+    boton.setAttribute("aria-pressed", mostrar);
+
+    boton.setAttribute(
+        "aria-label",
+        mostrar ? "Ocultar contraseña" : "Mostrar contraseña"
+    );
+
+    boton.style.opacity = mostrar ? "0.5" : "1";
+}

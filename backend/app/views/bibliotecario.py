@@ -18,11 +18,12 @@ from app.forms.devolucion_form import DevolucionForm
 from app.forms.ejemplar_form import AltaEjemplaresForm, EjemplarForm
 from app.forms.libro_form import LibroForm
 from app.forms.panel_form import EstadoUsuarioForm
+from app.forms.usuario_form import RegistroBibliotecarioForm
 from app.forms.prestamo_form import PrestamoForm
 from app.forms.reporte_form import ReporteForm
 from app.forms.reserva_form import ReservaForm
 from app.models import Categoria, Devolucion, Ejemplar, EscuelaProfesional, Libro, MovimientoInventario, Prestamo, Reserva
-from app.seguridad import bibliotecario_required
+from app.seguridad import administrador_biblioteca_required, bibliotecario_required
 from app.services import inventario as servicio_inventario, libros as servicio_libros, prestamos as servicio_prestamos, reportes as servicio_reportes, reservas as servicio_reservas, usuarios as servicio_usuarios
 from app.services.libros import estado_categoria, guardar_categoria
 from app.services.prestamos import registrar_devolucion, validar_recojo
@@ -41,6 +42,34 @@ def panel(request):
         {'modulo': 'inicio',
             'titulo': 'Vista general',
             **servicio_reportes.resumen_biblioteca()})
+
+
+# Registro exclusivo de bibliotecarios
+
+@sensitive_post_parameters('password', 'password_confirmacion')
+@require_http_methods(['GET', 'POST'])
+@administrador_biblioteca_required
+def registrar_bibliotecario(request):
+    form = RegistroBibliotecarioForm(
+        request.POST if request.method == 'POST' else None
+    )
+    if request.method == 'POST' and form.is_valid():
+        try:
+            servicio_usuarios.registrar_bibliotecario(
+                operador=request.user, **form.cleaned_data,
+            )
+            messages.success(request, 'Bibliotecario registrado correctamente.')
+            return redirect('bib_registrar_bibliotecario')
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        except IntegrityError:
+            form.add_error(None, 'No se pudo registrar la cuenta. Comprueba que el correo no esté registrado.')
+
+    return render(request, 'bibliotecario/bibliotecarios.html', {
+        'modulo': 'registrar_bibliotecario',
+        'titulo': 'Registrar bibliotecarios',
+        'form': form,
+    })
 
 
 # Paginacion de los paneles

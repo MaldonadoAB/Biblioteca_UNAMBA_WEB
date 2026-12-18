@@ -1,0 +1,10 @@
+Hola,
+
+Se solicitó recuperar la contraseña de tu cuenta de Biblioteca UNAMBA.
+
+Abre este enlace para crear una nueva contraseña:
+{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+El enlace vence después de 30 minutos y deja de funcionar cuando cambias tu contraseña.
+
+Si no solicitaste este cambio, ignora este correo.

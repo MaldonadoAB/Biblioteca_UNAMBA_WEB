@@ -1,7 +1,7 @@
 """Rutas del monolito Django, organizadas por área funcional."""
 
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 
 from app.views import bibliotecario, estudiante, inicio, reconocimiento_facial, usuario
 
@@ -19,6 +19,9 @@ urlpatterns = [
     path('registro/', usuario.registro_view, name='registro'),
     path('registro/validar-rostro/', reconocimiento_facial.validar_fotograma, name='validar_rostro'),
     path('logout/', usuario.logout_view, name='logout'),
+
+    # Recuperación de contraseña.
+    path('recuperar/', include('app.recuperacion_urls')),
 
     # Cuenta y servicios del estudiante.
     path('mi-cuenta/', estudiante.mi_cuenta, name='mi_cuenta'),
@@ -65,11 +68,18 @@ urlpatterns = [
     path('bibliotecario/prestamos/', bibliotecario.prestamos, name='bib_prestamos'),
     path('bibliotecario/prestamos/<int:pk>/devolver/', bibliotecario.devolver, name='bib_devolver'),
     path('bibliotecario/devoluciones/', bibliotecario.devoluciones, name='bib_devoluciones'),
+
+    # Registro exclusivo de bibliotecarios.
+    path('bibliotecario/registrar-bibliotecario/', bibliotecario.registrar_bibliotecario, name='bib_registrar_bibliotecario'),
+
+    # Gestión de usuarios, inventario y reportes.
     path('bibliotecario/usuarios/', bibliotecario.usuarios, name='bib_usuarios'),
     path('bibliotecario/usuarios/<int:pk>/', bibliotecario.detalle_usuario, name='bib_usuario_detalle'),
     path('bibliotecario/usuarios/<int:pk>/estado/', bibliotecario.usuario_estado, name='bib_usuario_estado'),
     path('bibliotecario/inventario/', bibliotecario.inventario, name='bib_inventario'),
     path('bibliotecario/reportes/', bibliotecario.reportes, name='bib_reportes'),
+
+    # Recomendaciones.
     path('bibliotecario/recomendaciones/', bibliotecario.recomendaciones_panel, name='bib_recomendaciones'),
     path('bibliotecario/recomendaciones/agregar/', bibliotecario.agregar_recomendacion, name='bib_recomendacion_agregar'),
     path('bibliotecario/recomendaciones/<int:pk>/estado/', bibliotecario.cambiar_estado_recomendacion, name='bib_recomendacion_estado'),

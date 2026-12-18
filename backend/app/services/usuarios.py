@@ -122,6 +122,43 @@ def registrar_estudiante(*, foto_registro=None, captura_token=None,
     return usuario
 
 
+# Registro privado de bibliotecarios
+
+@transaction.atomic
+def registrar_bibliotecario(*, operador, nombres, apellidos, correo,
+                            password, password_confirmacion):
+    exigir_bibliotecario(operador)
+    # Comprobar el permiso vigente en la base de datos, no solo en el menú.
+    autorizado = Usuario.objects.select_for_update().filter(
+        pk=operador.pk, rol='BIBLIOTECARIO', estado='ACTIVO', es_admin=True,
+    ).exists()
+    if not autorizado:
+        raise PermissionDenied('No tienes permiso para registrar bibliotecarios.')
+
+    nombres, apellidos = nombres.strip(), apellidos.strip()
+    correo = correo.strip().lower()
+    if not nombres or not apellidos or len(nombres) > 100 or len(apellidos) > 100:
+        raise ValidationError('Completa los nombres y apellidos (máximo 100 caracteres).')
+    validate_email(correo)
+    if len(correo) > 150:
+        raise ValidationError('El correo es demasiado largo.')
+    if not password or password != password_confirmacion or len(password) > 1024:
+        raise ValidationError('Las contraseñas deben coincidir y ser válidas.')
+    if Usuario.objects.filter(correo__iexact=correo).exists():
+        raise ValidationError('Este correo ya está registrado.')
+
+    # No se aceptan roles ni permisos enviados por el formulario.
+    usuario = Usuario(
+        nombres=nombres, apellidos=apellidos, correo=correo,
+        rol='BIBLIOTECARIO', es_admin=False, estado='ACTIVO',
+    )
+    with override('es'):
+        validate_password(password, user=usuario)
+    usuario.set_password(password)
+    usuario.save(force_insert=True)
+    return usuario
+
+
 # Sesiones locales de desarrollo
 
 SALT = 'biblioteca.desarrollo.local'

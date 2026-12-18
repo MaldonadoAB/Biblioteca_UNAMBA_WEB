@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block panel_content %}
+    <section class="panel formPanelAdmin">
+        <h2>Nuevo bibliotecario</h2>
+        <p>La cuenta podrá ingresar con su correo y contraseña en el inicio de sesión habitual.</p>
+        <form method="post" action="{% url 'bib_registrar_bibliotecario' %}">
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}
+                <p class="notice error" role="alert">{{ error }}</p>
+            {% endfor %}
+            <div class="adminFields">
+                {% for campo in form %}
+                    <div class="field">
+    <label for="{{ campo.id_for_label }}">
+        {{ campo.label }}
+    </label>
+
+    {% if campo.name == 'password' or campo.name == 'password_confirmacion' %}
+
+        <div class="passwordWrap">
+            {{ campo }}
+
+            <button type="button"
+                    class="passwordToggle"
+                    onclick="mostrarPassword(this)"
+                    aria-label="Mostrar contraseña"
+                    aria-pressed="false">
+
+                <svg width="21" height="21"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8">
+
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+
+                </svg>
+            </button>
+        </div>
+
+    {% else %}
+
+        {{ campo }}
+
+    {% endif %}
+
+    {% for error in campo.errors %}
+        <p class="fieldError" role="alert">
+            {{ error }}
+        </p>
+    {% endfor %}
+</div>
+                {% endfor %}
+            </div>
+            <div class="formActions">
+                <button class="btn primary" type="submit">Registrar bibliotecario</button>
+                <a class="btn subtle" href="{% url 'bib_inicio' %}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}
