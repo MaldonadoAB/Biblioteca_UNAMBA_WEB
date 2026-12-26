@@ -3,7 +3,7 @@ from django.contrib.auth.base_user import AbstractBaseUser
 
 
 class Usuario(AbstractBaseUser):
-    # No agregar columnas de autenticación que no existen en la tabla SQL.
+    
     last_login = None
     USERNAME_FIELD = 'correo'
     EMAIL_FIELD = 'correo'

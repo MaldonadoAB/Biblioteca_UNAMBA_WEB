@@ -1,10 +1,57 @@
-# Entorno web verificado: Python 3.11, MySQL 8.
+# Entorno: Python 3.11.9 y MySQL 8
+
+# Framework web y conexión a base de datos
 Django==5.2.19
 mysqlclient==2.3.1
+python-dotenv==1.2.4
+asgiref==3.13.0
+sqlparse==0.6.1
+tzdata==2026.6
 
-# Captura y comparación facial; usar el motor ONNX del entorno existente.
+# Reconocimiento facial e inteligencia artificial
 deepface==0.0.104
+retina-face==0.0.19
 onnxruntime==1.31.1
-numpy==2.2.6
 opencv-python==4.10.0.84
-python-dotenv==1.1.1
+numpy==2.2.6
+pandas==3.1.1
+flatbuffers==25.12.19
+protobuf==7.36.2
+
+# Frameworks y herramientas web instaladas
+djangorestframework==3.18.3
+fastapi==0.165.1
+starlette==1.10.0
+uvicorn==0.55.0
+playwright==1.65.2
+
+# Comunicación HTTP y descarga de recursos
+requests==2.34.2
+urllib3==2.8.0
+certifi==2026.10.23
+charset-normalizer==3.5.2
+idna==3.20
+PySocks==1.7.1
+gdown==6.5.1
+beautifulsoup4==4.15.0
+soupsieve==4.0.1
+
+# Validación de datos y procesamiento asíncrono
+pydantic==2.14.4
+pydantic_core==2.50.5
+annotated-doc==0.0.7
+annotated-types==0.8.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+anyio==4.16.0
+greenlet==3.5.6
+h11==0.16.0
+
+# Dependencias complementarias
+click==8.5.1
+colorama==0.4.6
+filelock==4.2.10
+opentelemetry-api==1.45.3
+packaging==26.3
+python-dateutil==4.0.0
+tqdm==4.70.1

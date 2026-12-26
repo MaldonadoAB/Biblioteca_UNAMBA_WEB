@@ -1,3 +1,4 @@
+
 """Restablecimiento de contraseña para el modelo de negocio Usuario."""
 
 import hashlib
@@ -6,19 +7,24 @@ import logging
 from django import forms
 from django.conf import settings
 from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm
+from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.views import (
     PasswordResetView,
     PasswordResetConfirmView,
     PasswordResetDoneView,
     PasswordResetCompleteView,
 )
+from django.contrib.sites.shortcuts import get_current_site
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator
 from django.http import Http404, HttpResponseRedirect
 from django.urls import reverse_lazy
-from django.utils.encoding import force_str
-from django.utils.http import urlsafe_base64_decode
+from django.utils.encoding import force_str, force_bytes
+from django.utils.http import (
+    urlsafe_base64_decode,
+    urlsafe_base64_encode,
+)
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 
@@ -53,6 +59,69 @@ class SolicitudRecuperacionForm(PasswordResetForm):
 
             if usuario.has_usable_password():
                 yield usuario
+
+    def save(
+        self,
+        domain_override=None,
+        subject_template_name='registration/password_reset_subject.txt',
+        email_template_name='registration/password_reset_email.html',
+        use_https=False,
+        token_generator=default_token_generator,
+        from_email=None,
+        request=None,
+        html_email_template_name=None,
+        extra_email_context=None,
+    ):
+
+        correo = self.cleaned_data['email'].strip()
+
+        # Determinar el dominio del enlace de recuperación.
+
+        if domain_override:
+
+            dominio = domain_override
+            nombre_sitio = 'Biblioteca UNAMBA'
+
+        else:
+
+            sitio = get_current_site(request)
+            dominio = sitio.domain
+            nombre_sitio = sitio.name
+
+        # Generar el enlace para cada usuario válido.
+
+        for usuario in self.get_users(correo):
+
+            # Utilizar la clave primaria del modelo personalizado.
+            # Usuario utiliza id_usuario en lugar de id.
+
+            uid = urlsafe_base64_encode(
+                force_bytes(usuario.pk)
+            )
+
+            token = token_generator.make_token(usuario)
+
+            contexto = {
+                'email': usuario.correo,
+                'domain': dominio,
+                'site_name': nombre_sitio,
+                'uid': uid,
+                'user': usuario,
+                'token': token,
+                'protocol': 'https' if use_https else 'http',
+                **(extra_email_context or {}),
+            }
+
+            # Enviar el correo utilizando el mecanismo de Django.
+
+            self.send_mail(
+                subject_template_name,
+                email_template_name,
+                contexto,
+                from_email,
+                usuario.correo,
+                html_email_template_name,
+            )
 
 
 # Formulario para establecer una nueva contraseña.
