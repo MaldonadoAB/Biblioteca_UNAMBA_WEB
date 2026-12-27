@@ -63,7 +63,7 @@ DATABASES = {
         "ENGINE": "django.db.backends.mysql",
         "NAME": os.getenv("DB_NAME", "biblioteca_unamba"),
         "USER": os.getenv("DB_USER", "root"),
-        "PASSWORD": os.getenv("DB_PASSWORD", "Maldonado@24"),
+        "PASSWORD": os.getenv("DB_PASSWORD", "tu contraseña"),
         "HOST": os.getenv("DB_HOST", "127.0.0.1"),
         "PORT": os.getenv("DB_PORT", "3307"),
         "OPTIONS": {"charset": "utf8mb4"},
